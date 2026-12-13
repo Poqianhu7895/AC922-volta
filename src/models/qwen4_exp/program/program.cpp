@@ -5171,6 +5171,9 @@ private:
                         try {
                             direct_wide_buf_ = DeviceBuffer(work);
                             wide_work_ = std::make_unique<WorkspaceArena>(DeviceSpan{direct_wide_buf_.p, work});
+                            // Same rank-1 attach as the lease path: the staged back half must not
+                            // write its layer tensors into the (card-0) direct buffer across the wire.
+                            wide_work_->attach_rank_storage(DeviceSpan{work_r1_backing_.p, plan_.bytes.workspace_r1});
                             lease_owner_  = cur_;
                             lease_width_  = widest < wide_call() ? widest : 0;
                             lease_work_   = work;
@@ -5262,6 +5265,11 @@ private:
             return_lease();
             throw;
         }
+        // The staged back half allocates every layer tensor from here (run_staged_back activates
+        // rank 1 on it); without a rank-1 backing they would land in the (card-0) lent memory and
+        // every back-half kernel would write them across the wire. work_r1_backing_ is the same
+        // span the static route attaches at the r1-backing block above.
+        wide_work_->attach_rank_storage(DeviceSpan{work_r1_backing_.p, plan_.bytes.workspace_r1});
         ring_first_  = lease_.first + work_frames;
         ring_frames_ = ring;
         ++leases_;

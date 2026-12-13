@@ -22,13 +22,14 @@ upstream front page: [`UPSTREAM-README.md`](UPSTREAM-README.md).
 
 ## Repository layout
 
-- **root** — volta-revival source tree, AC922 working state @ 2026-12-14 01:31 CST
-  (includes `.w4-pre-*` edit backups from the W4 guard-fix iterations)
+- **root** — volta-revival source tree, AC922 working state @ 2026-12-14 01:52 CST
+  (incremental sync; includes `.w4-pre-*` edit backups from the W4 guard-fix
+  iterations through **v9**)
 - **`reports/`** — `BENCH-REPORT.md` (W2), `BENCH-REPORT-W3.md`, `BENCH-REPORT-W4.md`
   (W4 = mid-run snapshot 12-13 23:24; split-4 iteration was still ongoing at archive time)
 - **`results/`** — raw bench JSON: 8080 single-instance runs (W2/W3), 8081 Strata
   4×V100 control, 8090 second instance, `bench-agg-results.json` (dual-instance aggregate)
-- **`logs/`** — every runtime log: build*, convert, curl, serve8080/8090 (W2→W4 s3a–s3m),
+- **`logs/`** — every runtime log: build*, convert, curl, serve8080/8090 (W2→W4 s3a–s3n),
   ComfyUI 8191/8192 restores, bench, monitor, gdb, w3-sha256, memscan, `pre-serve-*`
   free/GPU/nvidia-smi snapshots
 - **`scripts/`** — launchers (`serve8080-launch.sh`, `serve-w3-launch.sh`,
@@ -54,11 +55,12 @@ W3 key finding: the `--cpu-verify-misses` flag (default 6 CPU workers) drops dec
 7.5 tok/s on this box — POWER9 CPU GEMM can't feed the V100 pipeline at 27–35% expert
 residency; the flag must be off. See `reports/BENCH-REPORT-W3.md`.
 
-W4 status at archive time (2026-12-14 01:40 CST): split-4 still iterating (s3a→s3m+);
+W4 status at archive time (2026-12-14 01:52 CST): split-4 still iterating (s3a→s3n+);
 report snapshot 12-13 23:24 has S3 stuck at layer 23 `qsa pool keys: illegal memory
-access` after 5 landed fixes; a fresh `ninfer-serve` was running on :8080. Logs for
-s3j–s3m and the probe numbers above are included; the final W4 report will follow as an
-incremental push.
+access` after 5 landed fixes; a **v9 rebuild of `ninfer-serve` landed 01:37**
+(`logs/w4-v9-build.log`, `program.cpp.w4-pre-v9` backup kept) and a fresh v9
+`ninfer-serve` has been running on :8080 since 01:40. Logs for s3j–s3n and the probe
+numbers above are included; the final W4 report will follow as an incremental push.
 
 ## Rebuild on AC922
 
@@ -77,7 +79,8 @@ ninja -C build -j24
 
 ## Release assets — `ac922-volta-build-v0.24.0`
 
-Compiled ppc64le products from the AC922 build tree (rsynced 2026-12-14 01:31 CST),
+Compiled ppc64le products from the AC922 build tree (rsynced 2026-12-14 01:50 CST;
+`ninfer-serve` and `build-full.tar.gz` carry the W4 **v9** relink of 01:37 CST),
 each > 100 MB so they live in the release, not in git:
 
 | Asset | Size (bytes) | What |

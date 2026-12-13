@@ -1,0 +1,16 @@
+ninja: Entering directory `build'
+[1/6] cd /mnt/hp-ex900/volta/build/src/product && /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/bin/cmake -DSRC_DIR=/mnt/hp-ex900/volta/volta-revival-main -DIN=/mnt/hp-ex900/volta/volta-revival-main/src/product/version/version.cpp.in -DOUT=/mnt/hp-ex900/volta/build/src/product/version/version.cpp -P /mnt/hp-ex900/volta/volta-revival-main/cmake/NinferVersion.cmake
+[2/4] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/program/program.cpp.o
+In file included from /mnt/hp-ex900/volta/volta-revival-main/src/core/device_snapshot.h:6,
+                 from /mnt/hp-ex900/volta/volta-revival-main/src/models/qwen3_5/program/program.h:2,
+                 from /mnt/hp-ex900/volta/volta-revival-main/src/models/qwen4_exp/program/program.h:28,
+                 from /mnt/hp-ex900/volta/volta-revival-main/src/models/qwen4_exp/program/program.cpp:29:
+/mnt/hp-ex900/volta/volta-revival-main/src/models/qwen4_exp/program/program.cpp: In constructor ‘ninfer::models::qwen4_exp::detail::ProgramImpl::ProgramImpl(const ninfer::models::qwen4_exp::execution::Parameters&, ninfer::DeviceContext&, ninfer::models::qwen4_exp::ProgramOptions)’:
+/mnt/hp-ex900/volta/volta-revival-main/src/models/qwen4_exp/program/program.cpp:1418:59: warning: pointer of type ‘void *’ used in arithmetic [-Wpointer-arith]
+ 1418 |                 CUDA_CHECK(cudaMemcpy(state_backing_r1_.p + plan_.slots_at_r1, slots.data(),
+      |                                       ~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+/mnt/hp-ex900/volta/volta-revival-main/src/core/device.h:22:48: note: in definition of macro ‘CUDA_CHECK’
+   22 | #define CUDA_CHECK(expr) ::ninfer::cuda_check((expr), #expr, __FILE__, __LINE__)
+      |                                                ^~~~
+[3/4] Linking CXX static library src/models/libninfer_model_runtime.a
+[4/4] Linking CXX executable apps/ninfer-serve
