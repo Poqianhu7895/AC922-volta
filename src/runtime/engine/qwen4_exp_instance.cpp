@@ -304,10 +304,12 @@ void validate(const EngineOptions& options) {
             }
         }
     }
-    // A single --devices entry selects the card (Engine builds its DeviceContext from it), so it is
-    // honored; more than one entry, or per-stage layer counts, would need pipeline stages.
-    if (options.devices.size() > 1) { refuse("runs on one GPU: pass a single id to --devices"); }
-    if (!options.stage_layers.empty()) { refuse("runs on one GPU with no pipeline stages: remove --stage-layers"); }
+    // Pipeline stages: every --devices entry is one rank, owning a contiguous layer range. The
+    // split comes from --stage-layers (one layer count per device); without it, the layers
+    // split evenly over the devices.
+    if (!options.stage_layers.empty() && options.stage_layers.size() != options.devices.size()) {
+        refuse("--stage-layers entries do not match the --devices count: pass one layer count per device");
+    }
     if (options.flash_next.context_nvme_bytes > kMaxByteOption) { refuse("--context-nvme-mib is at most 1048576"); }
     if (options.prefill_schedule.yield_remaining_ms != 0) {
         refuse("does not pause a prefill for the queue: remove --yield-long-prefill-ms");
@@ -416,7 +418,8 @@ ConstructedQwen4Exp construct_qwen4_exp(const EngineOptions& options, DeviceCont
     // --partial-ram-residency: the text banks stay in the artifact; the Program reads them into its
     // frames and RAM slots.
     const bool partial = next.partial_ram_residency;
-    auto plan      = models::qwen4_exp::plan_load(reader, mtp, vision, next.hot_embedding_rows != 0, partial);
+    auto plan      = models::qwen4_exp::plan_load(reader, mtp, vision, next.hot_embedding_rows != 0, partial,
+                                                  options.stage_layers, options.devices.size());
     binding.complete();
     const auto& config = plan.config();
     report_tag         = models::qwen4_exp::log_tag(config);
@@ -442,6 +445,13 @@ ConstructedQwen4Exp construct_qwen4_exp(const EngineOptions& options, DeviceCont
     program_options.steering        = steering;
     program_options.loras           = loras;
     program_options.device          = device.device;
+    // The pipeline stage split the weights were bound with: --stage-layers, or an even split
+    // over the devices (one stage on one device: the identity). The Program runs its
+    // layers stage by stage across the ranks.
+    program_options.stages              = options.stage_layers.empty()
+                                    ? StagePlan::even(config.num_hidden_layers,
+                                                      options.devices.empty() ? 1 : options.devices.size())
+                                    : StagePlan::from_layer_counts(config.num_hidden_layers, options.stage_layers);
     program_options.max_context     = options.max_context;
     program_options.max_concurrency = options.max_concurrency;
     program_options.prefill_chunk   = options.prefill_chunk;
@@ -591,6 +601,25 @@ ConstructedQwen4Exp construct_qwen4_exp(const EngineOptions& options, DeviceCont
         check_demand.frame_bytes = device_plan.expert_record_stride;
         check_demand.max_frames  = device_plan.max_frames;
         check                    = models::qwen4_exp::size_expert_frames(*before, check_demand);
+        // --stage-split: each card holds its own dense weights and fixed allocations plus its own
+        // share of the expert frames, so the frame pool is bounded by the tighter of the two cards.
+        // device_bytes(1) is zero when the materialization kept everything on rank 0, and the min
+        // then keeps rank 0's sizing, so the single-card path is untouched.
+        if (device_plan.fixed_bytes_r1() > 0) {
+            models::qwen4_exp::VramDemand demand0 = check_demand;
+            models::qwen4_exp::VramDemand demand1 = check_demand;
+            demand0.fixed = dense + (device_plan.fixed_bytes() - device_plan.fixed_bytes_r1());
+            demand1.fixed = plan.device_bytes(1) + device_plan.fixed_bytes_r1();
+            const auto sized0 = models::qwen4_exp::size_expert_frames(*before, demand0);
+            auto       sized1 = sized0;
+            try {
+                auto   vram1 = open_vram_budget_source(device.rank(1).device);
+                sized1 = models::qwen4_exp::size_expert_frames(vram1->query(), demand1);
+            } catch (...) {
+                sized1 = sized0;
+            }
+            check = (sized1.frames < sized0.frames) ? sized1 : sized0;
+        }
         if (check.frame_bytes < 0) {
             throw std::runtime_error(
                 models::qwen4_exp::model_label(config) + " does not fit in device memory: " + std::to_string(mib(before->device_free)) +

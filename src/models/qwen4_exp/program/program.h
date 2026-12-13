@@ -17,6 +17,7 @@
 // outputs use the Qwen3.5 frontend (the same tokenizer and chat template).
 
 #include "core/gdn_replay_records.h"
+#include "core/stage_plan.h"
 #include "models/qwen3_5/frontend/frontend.h"
 #include "models/qwen3_5/frontend/output_session.h"
 #include "models/qwen3_5/frontend/prepared_prompt.h"
@@ -393,11 +394,27 @@ struct ProgramDevicePlan {
     std::uint64_t expert_record_stride = 0; // one expert frame
     std::uint32_t max_frames           = 0; // the most frames the expert cache uses
     std::uint32_t graph_bound          = 0; // CUDA graph executables the Program may instantiate (counts both halves of the split decode)
+    // Stage-split rank 1 (all zero on one device). The second card's KV pool, state sections, work
+    // arena, staging slots and expert-residency table/route log. Rank 1's expert frame pool is sized
+    // per card by the instance's VRAM check, exactly like max_frames. Both cards' residency objects
+    // take the same 40-bank host set and cache only the layers whose routes they see (rank 0 the
+    // front half, rank 1 the back half), so these five are the only extra fixed bytes the split adds.
+    std::uint64_t kv_r1        = 0;
+    std::uint64_t state_r1     = 0;
+    std::uint64_t workspace_r1 = 0;
+    std::uint64_t staging_r1   = 0;
+    std::uint64_t residency_r1 = 0;
 
     [[nodiscard]] std::uint64_t fixed_bytes() const noexcept {
         return kv + workspace + staging + state + io + residency + speculation + shared_expert_workspace +
                mtp_constrained_masks + mtp_draft_probs + hot_embedding + cpu_misses + hc_int8_bytes +
-               steering + lora + ngram_flag_wait + mtp_draft_head + dflash2 + endpoint_staging;
+               steering + lora + ngram_flag_wait + mtp_draft_head + dflash2 + endpoint_staging +
+               kv_r1 + state_r1 + workspace_r1 + staging_r1 + residency_r1;
+    }
+    // The --stage-split rank 1 slice of fixed_bytes(): the second card's state, KV, work, staging and
+    // expert-residency allocations. Everything else is allocated on rank 0's card.
+    [[nodiscard]] std::uint64_t fixed_bytes_r1() const noexcept {
+        return kv_r1 + state_r1 + workspace_r1 + staging_r1 + residency_r1;
     }
 };
 
@@ -409,6 +426,10 @@ struct ProgramOptions {
     // eight); empty: the forward runs no LoRA Op at all.
     std::vector<std::shared_ptr<const LoraAdapter>> loras;
     int device                    = 0;
+    // Pipeline stages: the layer split each rank owns -- --stage-layers (one count per device), or
+    // an even split over --devices. Absent, or a single-stage plan: every layer runs on
+    // `device`, which keeps every consumer a no-op on one GPU.
+    std::optional<StagePlan> stages;
     std::uint32_t max_context     = 0;
     std::uint32_t max_concurrency = 1;
     std::uint32_t prefill_chunk   = 1024;

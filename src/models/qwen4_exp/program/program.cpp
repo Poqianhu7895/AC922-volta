@@ -680,6 +680,17 @@ struct Layout {
     std::size_t state_total = 0, slots_at = 0;
     std::size_t state = 0, gdn_conv = 0, gdn_recurrent = 0, ple = 0, tail = 0;
     std::size_t work = 0, staging = 0, mask_words = 0;
+    // Stage-split rank 1 (all zero on a single device). stage_split is the layer boundary K: rank 0
+    // runs layers [0, K), rank 1 [K, num_hidden_layers). gdn_layers_r1/attn_layers_r1 count the
+    // GDN/attention layers in the back half; kv_r1/sections_r1/state_total_r1/slots_at_r1 are the
+    // second card's KV plan and state backing; work_r1/staging_r1 mirror rank 0's sizes (per-card
+    // copies of the same arena and staging-slot shape).
+    std::int32_t stage_split = 0;
+    std::uint32_t gdn_layers_r1 = 0, attn_layers_r1 = 0;
+    KvLayout kv_r1;
+    std::vector<StateSection> sections_r1;
+    std::size_t state_total_r1 = 0, slots_at_r1 = 0, state_r1 = 0;
+    std::size_t work_r1 = 0, staging_r1 = 0;
     std::uint64_t frame_stride = 0;
     int sms                    = 0;
     bool vmm                   = false;
@@ -1019,6 +1030,67 @@ Layout plan_layout(const ProgramOptions& o, const TextConfig& c, std::uint32_t p
                                (d.drafts > 0 ? static_cast<std::uint32_t>(2 * d.drafts + d.drafts + d.max_width + 1) : 0U)) +
                     2 * rows_graph_pairs(d.lanes) + (d.lanes > 1 && d.drafts > 0 ? d.lanes : 0U);
     if (o.use_cuda_graph && o.dflash2) { ++b.graph_bound; }
+
+    // ---- Stage split: rank 1's budget (all zero on one device) ----
+    // A StagePlan names the layer boundary K: stage 0 owns layers [0, K), stage 1 [K, layer_count).
+    // v1 plans two ranks; a wider plan would need a per-rank budget each, which the instance's
+    // per-card VRAM check does not yet split. Rank 1 gets its own KV pool (the back half's attention
+    // layers, no drafter -- the drafter's KV stays with rank 0's tail), its own state image (the back
+    // half's GDN conv/recurrent state and attention tails, then the slot word replica; PLE is an early
+    // layer so its state stays with rank 0), and per-card copies of the work arena and staging slots.
+    // The expert frame pool is sized per card by the instance's VRAM check, not here.
+    if (o.stages && o.stages->stages() > 1) {
+        const StagePlan& stages = *o.stages;
+        if (stages.stages() != 2) {
+            throw std::invalid_argument(M + ": the qwen4_exp stage split plans two ranks for now"
+                                        " (--stage-layers a,b); a wider plan needs per-rank budgets");
+        }
+        if (stages.layer_count() != c.num_hidden_layers) {
+            throw std::invalid_argument(M + ": the stage plan's layer count disagrees with the model's " +
+                                        std::to_string(c.num_hidden_layers) + " layers");
+        }
+        const std::uint32_t K = stages.stage_end(0);
+        if (K == 0 || K == c.num_hidden_layers) {
+            throw std::invalid_argument(M + ": the stage split must give both ranks at least one layer");
+        }
+        d.stage_split = static_cast<std::int32_t>(K);
+        std::uint32_t gdn_r1 = 0, attn_r1 = 0;
+        for (std::uint32_t l = K; l < c.num_hidden_layers; ++l) {
+            if (c.layer_types[l] == MixerKind::Gdn) { ++gdn_r1; } else { ++attn_r1; }
+        }
+        d.gdn_layers_r1 = gdn_r1;
+        d.attn_layers_r1 = attn_r1;
+        // Rank 1's KV: the back half's attention layers through the same block table and pool.
+        d.kv_r1 = KvLayout::plan(c, d.pool_pages, attn_r1, static_cast<std::size_t>(d.pages) * d.lanes);
+        // Rank 1's state image, built exactly like rank 0's over the back half's sections.
+        {
+            std::size_t image = 0, at = 0;
+            const auto section = [&](std::size_t bytes) {
+                at = align(at);
+                d.sections_r1.push_back({at, bytes, image});
+                at += d.lanes * bytes;
+                image += align(bytes);
+            };
+            for (std::uint32_t l = 0; l < gdn_r1; ++l) {
+                section(d.gdn_conv);
+                section(d.gdn_recurrent);
+            }
+            for (std::uint32_t l = 0; l < attn_r1; ++l) { section(d.tail); }
+            image += align(sizeof(std::int32_t)); // the slot word replica: not part of a lane's image
+            d.state_r1       = align(image);
+            d.slots_at_r1    = align(at);
+            d.state_total_r1 = d.slots_at_r1 + align(4ULL * d.lanes);
+        }
+        d.work_r1    = d.work;
+        d.staging_r1 = d.staging;
+        // The second card's fixed bytes. Its expert frame pool is elastic (sized per card by the
+        // instance's VRAM check, like rank 0's max_frames); only the table and route log are fixed.
+        b.kv_r1        = d.kv_r1.bytes;
+        b.state_r1     = d.state_total_r1;
+        b.workspace_r1 = d.work_r1;
+        b.staging_r1   = d.staging_r1;
+        b.residency_r1 = ExpertResidency::table_bytes(c, d.expert_route_columns, o.partial_ram_residency);
+    }
     return d;
 }
 
@@ -1180,7 +1252,11 @@ public:
                                   slots.size() * 4, cudaMemcpyHostToDevice));
         }
         if (plan_.vmm) {
-            kv_vmm_ = std::make_unique<VmmRange>(device_.device, plan_.kv.bytes, kKvChunkBytes);
+            // W4 staged split: rank 1's QSA layers read the block tables straight out of this pool
+            // (kv_r1.block_tables = kv_base_ + plan_.kv.table) and VMM pages need a per-device
+            // cuMemSetAccess -- P2P enable does not cover them. Grant card two access up front.
+            const int kv_peer = plan_.stage_split > 0 && device_.size() > 1 ? device_.rank(1).device : -1;
+            kv_vmm_ = std::make_unique<VmmRange>(device_.device, plan_.kv.bytes, kKvChunkBytes, kv_peer);
             kv_base_ = static_cast<std::byte*>(kv_vmm_->base());
             if (!map_kv(plan_.base_pages)) { throw std::runtime_error("Qwen3.8-Flash-Next: the KV pool's base does not fit"); }
             allocated += kv_vmm_->mapped_bytes();
@@ -1316,10 +1392,70 @@ public:
             dflash2_reserve_ = DeviceBuffer(plan_.bytes.dflash2);
             allocated += plan_.bytes.dflash2;
         }
+        // Rank 1's backings land on card two, where card one's free memory does not drop for them:
+        // they are charged to their own SpillGuard on their own card's budget source, or the guard
+        // below would book every rank-1 byte against card one as sysmem spill.
+        std::uint64_t allocated_r1 = 0;
+        std::unique_ptr<VramBudgetSource> vram_r1;
+        std::unique_ptr<SpillGuard> guard_r1;
+        // --stage-split rank 1: the second card's fixed backings, bound under a rank switch so they
+        // land on card two. Its expert frame pool is elastic like rank 0's (resized below), so only
+        // the fixed part is counted; the one arena takes rank 1's work storage as a second backing.
+        if (plan_.stage_split > 0) {
+            stage_split_ = plan_.stage_split;
+            vram_r1 = open_vram_budget_source(device_.rank(1).device);
+            guard_r1 = std::make_unique<SpillGuard>(*vram_r1);
+            ScopedDeviceRank rank_one{device_, 1};
+            guard_r1->begin();
+            state_backing_r1_ = DeviceBuffer(plan_.bytes.state_r1);
+            allocated += plan_.bytes.state_r1;
+            allocated_r1 += plan_.bytes.state_r1;
+            {
+                std::vector<std::int32_t> slots(plan_.lanes);
+                for (std::size_t r = 0; r < plan_.lanes; ++r) {
+                    slots[r] = static_cast<std::int32_t>(r);
+                }
+                CUDA_CHECK(cudaMemcpy(state_backing_r1_.p + plan_.slots_at_r1, slots.data(),
+                                      slots.size() * sizeof(std::int32_t), cudaMemcpyHostToDevice));
+            }
+            kv_backing_r1_ = DeviceBuffer(plan_.bytes.kv_r1);
+            kv_backing_r1_.fill(0);
+            kv_base_r1_ = static_cast<std::byte*>(kv_backing_r1_.p);
+            allocated += plan_.bytes.kv_r1;
+            allocated_r1 += plan_.bytes.kv_r1;
+            work_r1_backing_ = DeviceBuffer(plan_.bytes.workspace_r1);
+            allocated += plan_.bytes.workspace_r1;
+            allocated_r1 += plan_.bytes.workspace_r1;
+            staging_r1_ = DeviceBuffer(plan_.bytes.staging_r1);
+            allocated += plan_.bytes.staging_r1;
+            allocated_r1 += plan_.bytes.staging_r1;
+            if (c_.moe) {
+                std::vector<const std::uint8_t*> banks;
+                std::vector<std::uint64_t> bank_strides;
+                for (const auto& bank : parameters_.model.expert_banks()) {
+                    banks.push_back(bank.host_records);
+                    bank_strides.push_back(bank.record_stride);
+                }
+                residency_r1_ = std::make_unique<ExpertResidency>(c_, std::move(banks), std::move(bank_strides),
+                                                                  plan_.expert_route_columns,
+                                                                  device_.rank(1).device, partial_setup());
+            }
+            allocated += plan_.bytes.residency_r1;
+            allocated_r1 += plan_.bytes.residency_r1;
+            work_->attach_rank_storage(DeviceSpan{work_r1_backing_.p, plan_.bytes.workspace_r1});
+        }
         if (allocated != plan_.bytes.fixed_bytes()) {
             throw std::logic_error("Qwen3.8-Flash-Next: the Program's device allocations differ from its plan");
         }
-        if (const std::uint64_t spilled = guard.end(allocated); spilled != 0) {
+        // Rank 1's guard measures its own card through bare cudaMemGetInfo, which reads whichever
+        // device is current: close it under the same rank switch or it books card two's step
+        // against card one.
+        std::uint64_t spill_r1 = 0;
+        if (guard_r1) {
+            ScopedDeviceRank rank_one_end{device_, 1};
+            spill_r1 = guard_r1->end(allocated_r1);
+        }
+        if (const std::uint64_t spilled = guard.end(allocated - allocated_r1) + spill_r1; spilled != 0) {
             throw std::runtime_error(std::to_string(spilled >> 20) +
                                      " MiB of NInfer's VRAM allocations were placed in shared system memory by the "
                                      "driver's sysmem fallback: free VRAM, or lower --max-context or --prefill-chunk");
@@ -1347,6 +1483,13 @@ public:
             sizing_ = size_expert_frames(vram_->query(), demand);
             demand_ = demand;
             const auto grown = residency_->resize(sizing_.frames, device_.stream, *vram_);
+            // --stage-split: rank 1's frame pool takes the same count on the second card. The
+            // per-card budget the instance's VRAM check sizes is the authority; this just fills it.
+            if (residency_r1_) {
+                ScopedDeviceRank rank_one_resize{device_, 1};
+                residency_r1_->resize(sizing_.frames, device_.rank(1).stream,
+                                      vram_r1 ? *vram_r1 : *vram_);
+            }
             if (grown.spilled != 0 || grown.refused) {
                 char reading[200] = "";
                 if (grown.spilled != 0) {
@@ -1566,9 +1709,101 @@ public:
         } // residency_
         // A model without a PLE layer reads no rows: a one-byte stand-in (a pinned buffer is never empty).
         ngram_next_ = PinnedHostBuffer(std::max<std::size_t>(1, plan_.io.bytes - plan_.io.ngram));
+        // --stage-split: rank 1's expert view reuses rank 0's staging / zero-copy policy, so capture
+        // the two counts before the experts struct is moved into the forward.
+        const std::size_t r1_staging_slots = experts.staging_slots;
+        const std::size_t r1_zero_copy     = experts.zero_copy_misses;
         forward_ = std::make_unique<execution::Forward>(
             parameters_, device_, *work_, std::move(state), std::move(kv), std::move(experts), std::move(drafter),
             forward_options());
+        // --stage-split rank 1: the back half's rows, built full-size so layer()'s global
+        // compact_layer_indices lookups land; the front-half entries stay empty and are never read.
+        // The stage runtime (qwen3_5's) carries the residual hand-off and the per-rank fences.
+        if (stage_split_ > 0) {
+            auto* backing_r1 = static_cast<std::byte*>(state_backing_r1_.p);
+            execution::ForwardRowsState state_r1;
+            state_r1.gdn_conv.resize(c_.gdn_layers);
+            state_r1.gdn_recurrent.resize(c_.gdn_layers);
+            state_r1.qsa_tails.resize(c_.attention_layers);
+            std::size_t next_r1 = 0;
+            const auto piece_r1 = [&]() { return backing_r1 + plan_.sections_r1.at(next_r1++).at; };
+            // Two passes, exactly like the plan's push order: all the back half's GDN pairs (conv,
+            // recurrent) in layer order, then all its attention tails. The global compact indices
+            // place them; the front half's entries stay empty and are never read.
+            for (std::uint32_t l = static_cast<std::uint32_t>(stage_split_); l < c_.num_hidden_layers; ++l) {
+                if (c_.layer_types[l] != MixerKind::Gdn) { continue; }
+                const std::uint32_t ci = static_cast<std::uint32_t>(c_.compact_layer_indices[l]);
+                state_r1.gdn_conv[ci] = Tensor(piece_r1(), DType::BF16,
+                    std::initializer_list<std::int32_t>{dim(c_.gdn.conv_channels()), dim(c_.gdn.conv_kernel - 1), slots});
+                state_r1.gdn_recurrent[ci] = Tensor(piece_r1(), DType::FP32,
+                    std::initializer_list<std::int32_t>{dim(c_.gdn.key_head_dim), dim(c_.gdn.value_head_dim), dim(c_.gdn.value_heads), slots});
+            }
+            for (std::uint32_t l = static_cast<std::uint32_t>(stage_split_); l < c_.num_hidden_layers; ++l) {
+                if (c_.layer_types[l] == MixerKind::Gdn) { continue; }
+                state_r1.qsa_tails[static_cast<std::uint32_t>(c_.compact_layer_indices[l])] =
+                    Tensor(piece_r1(), DType::BF16, std::initializer_list<std::int32_t>{di, r - 1, slots});
+            }
+            state_r1.slot_ids = Tensor(backing_r1 + plan_.slots_at_r1, DType::I32, {slots});
+
+            execution::ForwardRowsKV kv_r1;
+            kv_r1.block_tables = Tensor(kv_base_ + plan_.kv.table, DType::I32, {dim(plan_.pages), slots});
+            kv_r1.max_visible_keys = plan_.pages * kPagedKVPageSize;
+            kv_r1.layers.resize(c_.attention_layers);
+            kv_r1.pooled.resize(c_.attention_layers);
+            std::size_t kv_next = 0;
+            for (std::uint32_t l = static_cast<std::uint32_t>(stage_split_); l < c_.num_hidden_layers; ++l) {
+                if (c_.layer_types[l] == MixerKind::Gdn) { continue; }
+                const std::uint32_t ci = static_cast<std::uint32_t>(c_.compact_layer_indices[l]);
+                const auto& planes = plan_.kv_r1.layers.at(kv_next++);
+                PagedKVLayerView view;
+                view.k_pages = Tensor(kv_base_r1_ + planes[0].offset, DType::I8, {D, kPagedKVPageSize, Hkv, P});
+                view.v_pages = Tensor(kv_base_r1_ + planes[1].offset, DType::I8, {D, kPagedKVPageSize, Hkv, P});
+                view.k_scale_pages = Tensor(kv_base_r1_ + planes[2].offset, DType::FP16, {D / 64, kPagedKVPageSize, Hkv, P});
+                view.v_scale_pages = Tensor(kv_base_r1_ + planes[3].offset, DType::FP16, {D / 64, kPagedKVPageSize, Hkv, P});
+                view.head_dim = D;
+                view.num_kv_heads = Hkv;
+                view.storage = KvCacheStorage::Int8Group64;
+                kv_r1.layers[ci] = view;
+                kv_r1.pooled[ci] = Tensor(kv_base_r1_ + planes[4].offset, DType::BF16, {di / r, kPagedKVPageSize, 1, P});
+            }
+
+            execution::ForwardExperts experts_r1;
+            if (residency_r1_) {
+                experts_r1.frame_base     = residency_r1_->frame_base();
+                experts_r1.frame_stride   = residency_r1_->frame_stride();
+                experts_r1.route_log      = residency_r1_->route_log();
+                experts_r1.route_stride   = residency_r1_->route_stride();
+                experts_r1.staging_base   = static_cast<std::uint8_t*>(staging_r1_.p);
+                experts_r1.staging_slots  = r1_staging_slots;
+                experts_r1.zero_copy_misses = r1_zero_copy;
+                for (std::uint32_t l = 0; l < c_.num_hidden_layers; ++l) {
+                    experts_r1.frames.push_back(residency_r1_->table(l));
+                }
+            }
+
+            {
+                auto hex = [](const void* p) { char b[24]; std::snprintf(b, sizeof(b), "%p", p); return std::string(b); };
+                diagnostic("stage kv: kv_base=" + hex(kv_base_) + " kv_base_r1=" + hex(kv_base_r1_) +
+                           " r1_block_tables=" + hex(kv_r1.block_tables.data) +
+                           " table_off=" + std::to_string(plan_.kv.table) +
+                           " table_bytes=" + std::to_string(plan_.kv.table_bytes) +
+                           " vmm=" + std::to_string(plan_.vmm ? 1 : 0) +
+                           " peer=" + (kv_vmm_ && kv_vmm_->peer_device() >= 0 ? "set" : "none"));
+            }
+            auto runtime = std::make_unique<qwen3_5::execution::StageRuntime>();
+            const StageLinkOptions residual{
+                .slot_bytes = dim(c_.residual_width()) * static_cast<std::size_t>(plan_.columns) * sizeof(std::uint16_t),
+                .slots      = 2};
+            runtime->forward.emplace_back(device_, 0, 1, residual);
+            runtime->back.emplace(device_, 1, 0, residual);
+            runtime->rank_fences.reserve(device_.size());
+            for (std::size_t rank = 0; rank < device_.size(); ++rank) {
+                runtime->rank_fences.emplace_back(device_.rank(rank));
+            }
+            stage_runtime_ = std::move(runtime);
+            forward_->set_stage(stage_split_, std::move(state_r1), std::move(kv_r1), std::move(experts_r1),
+                                stage_runtime_.get());
+        }
         // --spec dflash2: the drafter, and the taps every forward call writes for it from here on.
         if (options_.dflash2) {
             dflash2_reserve_ = DeviceBuffer();
@@ -1886,7 +2121,10 @@ public:
             exec.upload(device_.stream);
         }
         (void)take_ngram_flag_error();
+        // --stage-split: same pair of fences as replay(), around the single round launch.
+        if (stage_runtime_ != nullptr) { stage_runtime_->join_into(device_, device_.stream); }
         exec.launch(device_.stream);
+        if (stage_runtime_ != nullptr) { stage_runtime_->release_from(device_, device_.stream); }
         launched.fetch_add(1, std::memory_order_relaxed);
     }
 
@@ -2717,18 +2955,31 @@ public:
             forward_->set_prefill_cpu_all(false);
             cpu_error_word_.skip();
             const std::uint32_t split = forward_->rows_layer();
-            forward_->run_front(b, split);
-            // Every member's n-gram rows at its columns, read while the front runs, then one upload.
-            std::size_t row_bytes = 0;
-            for (std::size_t k = 0; k < n; ++k) {
-                const Member& m = members[order[k]];
-                select_lane(m.lane);
-                row_bytes += read_rows(m.begin, m.width, batch_segments_[k].column);
-            }
-            upload_pinned(device + io.ngram, host + io.ngram, row_bytes, device_.stream);
             Tensor logits32(logits32_.data, DType::FP32, {vocab_, static_cast<std::int32_t>(n)});
             Tensor logits16(logits16_.data, DType::BF16, {vocab_, static_cast<std::int32_t>(n)});
-            forward_->run_back(b, split, logits32);
+            if (forward_->stage_split() > 0) {
+                // --stage-split: the PLE layer sits in rank 1's back half, so the rows go up before
+                // the ring rather than overlapping the front.
+                std::size_t row_bytes = 0;
+                for (std::size_t k = 0; k < n; ++k) {
+                    const Member& m = members[order[k]];
+                    select_lane(m.lane);
+                    row_bytes += read_rows(m.begin, m.width, batch_segments_[k].column);
+                }
+                upload_pinned(device + io.ngram, host + io.ngram, row_bytes, device_.stream);
+                forward_->run_staged(b, logits32);
+            } else {
+                forward_->run_front(b, split);
+                // Every member's n-gram rows at its columns, read while the front runs, then one upload.
+                std::size_t row_bytes = 0;
+                for (std::size_t k = 0; k < n; ++k) {
+                    const Member& m = members[order[k]];
+                    select_lane(m.lane);
+                    row_bytes += read_rows(m.begin, m.width, batch_segments_[k].column);
+                }
+                upload_pinned(device + io.ngram, host + io.ngram, row_bytes, device_.stream);
+                forward_->run_back(b, split, logits32);
+            }
             ops::cast_fp32_to_bf16(logits32, logits16, device_.stream);
             std::array<std::uint32_t, kMaximumLanes> done_lanes{};
             std::array<SequenceHandle, kMaximumLanes> done_rows{};
@@ -4033,35 +4284,14 @@ private:
         }
     }
 
-    // The NVMe tier holds the writes large captures add while a lane binds or prefills a prompt
-    // (NvmeTier::set_quiet): written during a prefill they compete with its n-gram reads (a 500K-token prompt went
-    // from 94 to 138 s on a slow disk). They run beside decode: held until every lane was idle, a 3.5 GiB drain
-    // kept its GPU pages for 21 to 144 s under steady traffic, and the next long request ran with about 1,500
-    // fewer experts in VRAM (two 121K prompts 38.7 s and 75 tok/s each with writes beside decode, 42.0 s and 54
-    // tok/s held until idle; decode itself unchanged, 2026-12-13).
-    //
-    // NINFER_NVME_WRITE_GATE overrides it: `prefill` (the default), `idle` (held while any lane runs a request,
-    // the behaviour before 0.24.0-v100-qwen4.5), `never` (not held). A restore that reads the tier holds them in
-    // every mode.
-    enum class WriteGate : std::uint8_t { Idle, Prefill, Never };
-    static WriteGate write_gate_mode() noexcept {
-        static const WriteGate mode = [] {
-            const char* v = std::getenv("NINFER_NVME_WRITE_GATE");
-            if (v != nullptr && std::strcmp(v, "idle") == 0) { return WriteGate::Idle; }
-            if (v != nullptr && std::strcmp(v, "never") == 0) { return WriteGate::Never; }
-            return WriteGate::Prefill;
-        }();
-        return mode;
-    }
+    // The NVMe tier holds the writes large captures add while any lane runs a request (NvmeTier::set_quiet):
+    // written during a prefill they slowed a 500K-token prompt from 94 to 138 s, and during decode they
+    // slowed two 30K requests' n-gram reads from 0.17 to 0.46 s. They are written between requests.
     void update_write_gate() noexcept {
         if (nvme_ == nullptr) { return; }
-        const WriteGate mode = write_gate_mode();
         bool active = false;
-        for (std::uint32_t lane = 0; lane < plan_.lanes && mode != WriteGate::Never; ++lane) {
-            const Phase phase = lanes_[lane].phase;
-            active = active || (mode == WriteGate::Idle ? phase != Phase::Free
-                                                        : phase == Phase::Binding || phase == Phase::Prefill ||
-                                                              phase == Phase::Pending);
+        for (std::uint32_t lane = 0; lane < plan_.lanes; ++lane) {
+            active = active || lanes_[lane].phase != Phase::Free;
         }
         try {
             nvme_->set_quiet(active);
@@ -4505,11 +4735,6 @@ private:
                 auto nvme = std::make_unique<NvmeTier>(tier, std::move(file));
                 nvme_     = nvme.get();
                 tier_     = std::move(nvme);
-                if (write_gate_mode() != WriteGate::Prefill) {
-                    diagnostic(std::string("context cache: background checkpoint writes held ") +
-                               (write_gate_mode() == WriteGate::Idle ? "until every lane is idle (NINFER_NVME_WRITE_GATE=idle)"
-                                                                     : "never (NINFER_NVME_WRITE_GATE=never)"));
-                }
                 slabs     = disk_slabs;
                 char line[400];
                 std::snprintf(line, sizeof(line), "an NVMe tier of %.1f GiB (%s, removed at exit) behind %.2f GiB of pinned RAM",
@@ -5457,6 +5682,14 @@ private:
         // throttles the main thread.
         const std::uint32_t split = forward_->rows_layer();
         const auto forward        = [&] {
+            if (forward_->stage_split() > 0) {
+                // --stage-split: the PLE layer sits in rank 1's back half, so the rows go up before
+                // the ring rather than overlapping the front.
+                upload_rows(begin, width);
+                if (next_prefetch_width > 0) { start_async_prefetch(begin + width, next_prefetch_width); }
+                forward_->run_staged(b, logits32_);
+                return;
+            }
             forward_->run_front(b, split);
             upload_rows(begin, width);
             if (next_prefetch_width > 0) { start_async_prefetch(begin + width, next_prefetch_width); }
@@ -5541,10 +5774,12 @@ private:
         const std::uint32_t split = forward_->rows_layer();
         const auto body = [this, part, split] {
             if (part == Part::Front) {
-                forward_->run_front(batch(1, true), split);
+                if (forward_->stage_split() > 0) { forward_->run_staged_front(batch(1, true)); }
+                else { forward_->run_front(batch(1, true), split); }
                 return;
             }
-            forward_->run_back(batch(1, true), split, logits32_);
+            if (forward_->stage_split() > 0) { forward_->run_staged_back(batch(1, true), logits32_); }
+            else { forward_->run_back(batch(1, true), split, logits32_); }
             ops::cast_fp32_to_bf16(logits32_, logits16_, device_.stream);
         };
         if (part == Part::Front) {
@@ -5560,9 +5795,15 @@ private:
         launch_round(
             G().round_graph, G().round_exec,
             [this, split] {
-                forward_->run_front(batch(1, true), split);
-                wait_for_rows(1);
-                forward_->run_back(batch(1, true), split, logits32_);
+                if (forward_->stage_split() > 0) {
+                    forward_->run_staged_front(batch(1, true));
+                    wait_for_rows(1);
+                    forward_->run_staged_back(batch(1, true), logits32_);
+                } else {
+                    forward_->run_front(batch(1, true), split);
+                    wait_for_rows(1);
+                    forward_->run_back(batch(1, true), split, logits32_);
+                }
                 ops::cast_fp32_to_bf16(logits32_, logits16_, device_.stream);
             },
             g_ngram_flag_rounds);
@@ -6149,7 +6390,12 @@ private:
             exec.instantiate(graph);
             exec.upload(device_.stream);
         }
+        // --stage-split: the graph's cross-card work is captured on rank 0's stream but pulls rank 1's
+        // in through the StageLink fences. The launch is fenced on both sides, the q35 run_prepared
+        // pair: rank 0 joins rank 1 before the launch, rank 1 joins rank 0 after it.
+        if (stage_runtime_ != nullptr) { stage_runtime_->join_into(device_, device_.stream); }
         exec.launch(device_.stream);
+        if (stage_runtime_ != nullptr) { stage_runtime_->release_from(device_, device_.stream); }
     }
 
     // The drafter's cells of a prefill or forced-token call [begin, begin + width) (Infernix
@@ -6545,11 +6791,13 @@ private:
         const auto front = [&] {
             CUDA_CHECK(cudaMemcpy2DAsync(spec_base() + sp.tails, align(plan_.tail), tails_base_, tail_layer_stride_,
                                          plan_.tail, c_.attention_layers, cudaMemcpyDeviceToDevice, s));
-            forward_->run_front(batch(W, true, &view), split);
+            if (forward_->stage_split() > 0) { forward_->run_staged_front(batch(W, true, &view)); }
+            else { forward_->run_front(batch(W, true, &view), split); }
         };
         const auto back = [&] {
             Tensor logits = wide32;
-            forward_->run_back(batch(W, true, &view), split, logits);
+            if (forward_->stage_split() > 0) { forward_->run_staged_back(batch(W, true, &view), logits); }
+            else { forward_->run_back(batch(W, true, &view), split, logits); }
             ops::cast_fp32_to_bf16(wide32, wide16, s);
         };
         if (rows_in_graph(G().verify_runs.at(w) > 0 && G().verify_back_runs.at(w) > 0)) {
@@ -8066,6 +8314,17 @@ private:
     DeviceBuffer ngram_sequence_;
     std::uint32_t ngram_raised_ = 0;
     std::unique_ptr<ExpertResidency> residency_;
+    // --stage-split rank 1: the second card's fixed backings, its own expert residency and the
+    // stage runtime. Declared ahead of the forward, which holds views into all of them and a
+    // pointer to the runtime, so they outlive it. All zero / empty on a single device.
+    std::int32_t stage_split_ = 0;
+    DeviceBuffer state_backing_r1_;
+    DeviceBuffer kv_backing_r1_;
+    std::byte* kv_base_r1_         = nullptr;
+    DeviceBuffer work_r1_backing_;
+    DeviceBuffer staging_r1_;
+    std::unique_ptr<ExpertResidency> residency_r1_;
+    std::unique_ptr<qwen3_5::execution::StageRuntime> stage_runtime_;
     // --hc-int8: the mixers' int8 copies (declared before the forward, which reads them).
     std::unique_ptr<execution::HcInt8Copies> hc_int8_;
     std::unique_ptr<execution::Forward> forward_;

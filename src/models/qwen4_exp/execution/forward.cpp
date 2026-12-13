@@ -42,6 +42,7 @@
 #include <cmath>
 #include <span>
 #include <stdexcept>
+#include <cstdio>
 #include <string>
 #include <utility>
 
@@ -848,7 +849,10 @@ void Forward::run_front(const ForwardBatch& batch, std::uint32_t end, const Forw
     const cudaStream_t s = device_.stream;
     const std::int32_t T = batch.ids.ne[0], H = dim(config_.hidden_size), W = dim(config_.residual_width());
     if (T <= 0 || batch.positions.ne[0] != T || batch.rope_positions.ne[0] != T || batch.rope_positions.ne[1] != 3 ||
-        batch.block_start_rope.ne[0] != 3 || end > rows_layer()) {
+        batch.block_start_rope.ne[0] != 3 ||
+        // The staged front ends at the stage split, not the rows boundary: rows_layer() is the
+        // first PLE layer and run_staged_front hands off at the split (design A owns the guard).
+        (end > rows_layer() && end != static_cast<std::uint32_t>(stage_split_))) {
         throw std::invalid_argument("Qwen4Exp forward: batch geometry is invalid");
     }
     work_->reset();
@@ -904,12 +908,18 @@ void Forward::layers(std::uint32_t begin, std::uint32_t end, const ForwardBatch&
 
 void Forward::run_back(const ForwardBatch& batch, std::uint32_t begin, Tensor& logits, const ForwardTap* tap) {
     const cudaStream_t s = device_.stream;
-    const std::int32_t T = batch.ids.ne[0], H = dim(config_.hidden_size);
+    const std::int32_t T = batch.ids.ne[0];
     if (residual_.data == nullptr || residual_.ne[1] != T || logits.dtype != DType::FP32 ||
         logits.ne[0] != dim(config_.vocab_size) || logits.ne[1] != batch.logit_columns.ne[0]) {
         throw std::invalid_argument("Qwen4Exp forward: the back part needs its front's batch and FP32 logits");
     }
     layers(begin, config_.num_hidden_layers, batch, tap);
+    run_tail(batch, logits);
+}
+
+void Forward::run_tail(const ForwardBatch& batch, Tensor& logits) {
+    const cudaStream_t s = device_.stream;
+    const std::int32_t H = dim(config_.hidden_size);
     Tensor& residual = residual_;
     if (batch.residual_out.data != nullptr) {
         if (batch.residual_out.bytes() != residual.bytes()) {
@@ -928,6 +938,152 @@ void Forward::run_back(const ForwardBatch& batch, std::uint32_t begin, Tensor& l
     Tensor last    = work_->alloc(DType::BF16, {H, batch.logit_columns.ne[0]});
     ops::gather_columns(final_x, batch.logit_columns, last, s);
     ops::projection_fp32(last, parameters_.output_head, logits, s);
+}
+
+void Forward::set_stage(std::int32_t split, ForwardRowsState state_r1, ForwardRowsKV kv_r1,
+                        ForwardExperts experts_r1, qwen3_5::execution::StageRuntime* runtime) {
+    if (split <= 0 || split >= static_cast<std::int32_t>(config_.num_hidden_layers) || runtime == nullptr) {
+        throw std::invalid_argument("Qwen4Exp forward: set_stage needs a split in (0, num_hidden_layers) and a stage runtime");
+    }
+    // Rank 1's slot-0 views, derived exactly like the Rows ctor's -- the staged ring is single-stream,
+    // so slot 0 is the whole of it. The views reference the rank-1 backing the Program owns.
+    const auto& c        = config_;
+    const std::int32_t C = dim(c.gdn.conv_channels()), K = dim(c.gdn.conv_kernel - 1);
+    const std::int32_t Dk = dim(c.gdn.key_head_dim), Dv = dim(c.gdn.value_head_dim), Hv = dim(c.gdn.value_heads);
+    const std::int32_t Di = dim(c.qsa.index_head_dim), R = dim(c.qsa.compress_ratio);
+    const std::int32_t pages = kv_r1.block_tables.ne[0];
+    ForwardState view;
+    // Rank 1 only fills the back half's sections; the front half's entries stay null and are never
+    // read (layer() looks up the back half's compacts), but the view vectors stay full-size, so the
+    // nulls get placeholder views rather than a slice that would throw out of bounds.
+    for (std::uint32_t l = 0; l < c.gdn_layers; ++l) {
+        if (state_r1.gdn_conv[l].data == nullptr) {
+            view.gdn_conv.push_back(Tensor{});
+            view.gdn_recurrent.push_back(Tensor{});
+            continue;
+        }
+        view.gdn_conv.push_back(state_r1.gdn_conv[l].slice(2, 0, 1).view({C, K}));
+        view.gdn_recurrent.push_back(state_r1.gdn_recurrent[l].slice(3, 0, 1).view({Dk, Dv, Hv}));
+    }
+    view.ple_conv = state_r1.ple_conv;
+    view.ple_slot = state_r1.slot_ids.slice(0, 0, 1);
+    for (std::uint32_t l = 0; l < c.attention_layers; ++l) {
+        if (state_r1.qsa_tails[l].data == nullptr) {
+            view.qsa_tails.push_back(Tensor{});
+            continue;
+        }
+        view.qsa_tails.push_back(state_r1.qsa_tails[l].slice(2, 0, 1).view({Di, R - 1}));
+    }
+    ForwardKV table;
+    table.block_table      = kv_r1.block_tables.slice(1, 0, 1).view({pages});
+    table.pooled           = kv_r1.pooled;
+    table.max_visible_keys = kv_r1.max_visible_keys;
+    for (PagedKVLayerView layer : kv_r1.layers) {
+        layer.block_table = table.block_table;
+        table.layers.push_back(layer);
+    }
+    stage_split_   = split;
+    state_r1_      = std::move(view);
+    kv_r1_         = std::move(table);
+    experts_r1_    = std::move(experts_r1);
+    stage_runtime_ = runtime;
+}
+
+void Forward::run_staged_front(const ForwardBatch& batch, const ForwardTap* tap) {
+    if (stage_split_ == 0 || stage_runtime_ == nullptr) {
+        throw std::invalid_argument("Qwen4Exp forward: run_staged_front needs set_stage() bound first");
+    }
+    const cudaStream_t entry = device_.stream; // rank 0's stream
+    qwen3_5::execution::StageRuntime& rt       = *stage_runtime_;
+    // The slot this handoff uses; run_staged_back rotates it once both halves are done, so the two
+    // graph halves bake the same slot at capture time.
+    const std::uint32_t slot = rt.next_slot;
+    // ---- rank 0: embedding + the front layers [0, split) ----
+    run_front(batch, static_cast<std::uint32_t>(stage_split_), tap);
+    // ---- hand the residual to rank 1 ----
+    rt.forward.front().send(residual_.data, residual_.bytes(), slot, entry);
+}
+
+void Forward::run_staged_back(const ForwardBatch& batch, Tensor& logits, const ForwardTap* tap) {
+    if (stage_split_ == 0 || stage_runtime_ == nullptr) {
+        throw std::invalid_argument("Qwen4Exp forward: run_staged_back needs set_stage() bound first");
+    }
+    const cudaStream_t entry = device_.stream; // rank 0's stream
+    const std::int32_t T     = batch.ids.ne[0];
+    const std::int32_t W     = dim(config_.residual_width());
+    qwen3_5::execution::StageRuntime& rt = *stage_runtime_;
+    const std::uint32_t slot             = rt.next_slot;
+    {
+        static thread_local int dbg = 0;
+        if (dbg < 3) {
+            ++dbg;
+            std::string segs;
+            for (const ForwardSegment& sg : batch.segments) { segs += " seg.slot=" + std::to_string(sg.slot); }
+            std::fprintf(stderr, "[staged-back] #%d next_slot=%u nseg=%zu%s\n", dbg, slot, batch.segments.size(),
+                         segs.c_str());
+            std::fflush(stderr);
+        }
+    }
+    Tensor home = residual_; // the residual on rank 0's arena (run_staged_front's output), the target
+    // ---- rank 1: the back layers [split, N) on the second card ----
+    {
+        ScopedDeviceRank dev_guard(device_, 1); // device 1 current, the stream aliases follow
+        ScopedArenaRank  arena_guard(*work_, 1); // the rank-1 workspace backing
+        Tensor stage_x = work_->alloc(DType::BF16, {W, T});
+        rt.forward.front().recv(stage_x.data, stage_x.bytes(), slot, device_.stream);
+        // The batch's device tensors (positions, rope, the verify path) are read through peer access,
+        // so a value copy of the batch is rank 1's; the state, KV and expert views swap over.
+        ForwardBatch batch_r1 = batch;
+        std::swap(state_, state_r1_);
+        std::swap(kv_, kv_r1_);
+        std::swap(experts_, experts_r1_);
+        residual_ = stage_x;
+        // The GDN/QSA layer paths resolve rows_->slot_*[segment.slot] directly, not the swapped
+        // members: hand this handoff slot's per-segment views to rank 1 for the duration of the
+        // back layers (the captures bake this same slot), then restore them.
+        const bool rows_slot_ok = slot < rows_->slot_kv.size() && slot < rows_->slot_state.size();
+        {
+            std::fprintf(stderr, "[staged-back] slot=%u ring=%zu kv_slots=%zu st_slots=%zu rows_ok=%d",
+                         slot, static_cast<std::size_t>(rt.forward.front().slots()), rows_->slot_kv.size(),
+                         rows_->slot_state.size(), static_cast<int>(rows_slot_ok));
+            if (rows_slot_ok) {
+                const auto& v = rows_->slot_kv[static_cast<std::size_t>(slot)].layers;
+                std::fprintf(stderr, " dst=%p dst_n=%zu", static_cast<const void*>(v.data()), v.size());
+            }
+            std::fprintf(stderr, " src=%p src_n=%zu\n", static_cast<const void*>(kv_.layers.data()),
+                         kv_.layers.size());
+            std::fflush(stderr);
+        }
+        ForwardKV saved_slot_kv;
+        ForwardState saved_slot_state;
+        if (rows_slot_ok) {
+            saved_slot_kv          = rows_->slot_kv[slot];
+            saved_slot_state       = rows_->slot_state[slot];
+            rows_->slot_kv[slot]    = kv_;
+            rows_->slot_state[slot] = state_;
+        }
+        layers(stage_split_, config_.num_hidden_layers, batch_r1, tap);
+        if (rows_slot_ok) {
+            rows_->slot_kv[slot]    = std::move(saved_slot_kv);
+            rows_->slot_state[slot] = std::move(saved_slot_state);
+        }
+        rt.back->send(residual_.data, residual_.bytes(), slot, device_.stream);
+    }
+    // ---- back on rank 0: the views and the residual return, then the head ----
+    std::swap(state_, state_r1_);
+    std::swap(kv_, kv_r1_);
+    std::swap(experts_, experts_r1_);
+    residual_ = home;
+    rt.back->recv(residual_.data, residual_.bytes(), slot, entry);
+    // Rotate the pinned slot now that both halves have used this one, so a late read of one round
+    // cannot overwrite the other's and the next round's send and recv agree.
+    rt.next_slot = (slot + 1) % rt.forward.front().slots();
+    run_tail(batch, logits);
+}
+
+void Forward::run_staged(const ForwardBatch& batch, Tensor& logits, const ForwardTap* tap) {
+    run_staged_front(batch, tap);
+    run_staged_back(batch, logits, tap);
 }
 
 void Forward::layer(std::uint32_t layer, const ForwardBatch& batch, Tensor& residual, const ForwardTap* tap) {
@@ -1319,6 +1475,19 @@ Tensor Forward::attention(const AttentionParameters& p, const Tensor& x, std::ui
             ForwardState& slot    = rows_->slot_state[static_cast<std::size_t>(segment.slot)];
             const PagedKVLayerView& cache = kv.layers.at(index);
             const Tensor positions = batch.positions.slice(0, c0, w);
+            {
+                static thread_local int dbg = 0;
+                if (dbg < 6) {
+                    ++dbg;
+                    char b[224];
+                    std::snprintf(b, sizeof(b),
+                                  "[qsa-seg] #%d layer=%u seg=%zu slot=%d bt=%p pooled=%p tail=%p pos=%p\n", dbg,
+                                  index, i, static_cast<int>(segment.slot), kv.block_table.data,
+                                  kv.pooled.at(index).data, slot.qsa_tails.at(index).data, positions.data);
+                    std::fprintf(stderr, "%s", b);
+                    std::fflush(stderr);
+                }
+            }
             ops::kv_cache_append(kn.slice(2, c0, w), v.slice(2, c0, w), positions, cache, s);
             ops::qsa_pool_keys(ik.slice(1, c0, w), positions, segment_rope_[i], segment.block_start_rope,
                                p.index_key_norm, geometry, kv.block_table, slot.qsa_tails.at(index), kv.pooled.at(index), s);

@@ -28,6 +28,7 @@ void CopyBatch::flush() {
     if (sizes_.empty()) { return; }
     // CUDA 12.8's form (non-const sources and a failure index); a driver that refuses the batched
     // call gets the same copies one by one, in the same stream order.
+#if CUDART_VERSION >= 12080
     cudaMemcpyAttributes attributes{};
     attributes.srcAccessOrder = cudaMemcpySrcAccessOrderStream;
     std::size_t first         = 0;
@@ -48,6 +49,11 @@ void CopyBatch::flush() {
         (void)cudaGetLastError();
         batch_refused_ = true;
     }
+#else
+    // AC922/V100 build: the CUDA 12.4 headers predate cudaMemcpyBatchAsync, so the per-copy
+    // path below performs the same copies in the same stream order.
+    batch_refused_ = true;
+#endif
     if (batch_refused_) {
         for (std::size_t i = 0; i < sizes_.size(); ++i) {
             CUDA_CHECK(cudaMemcpyAsync(destinations_[i], sources_[i], sizes_[i], cudaMemcpyDefault, stream_));

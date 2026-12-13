@@ -51,7 +51,11 @@ private:
 // accessed. Not thread-safe; the owner orders every unmap after the device work that reads it.
 class VmmRange {
 public:
-    VmmRange(int device, std::size_t reserve_bytes, std::size_t chunk_bytes);
+    // `peer_device` (or -1) additionally receives read-write access to every mapped chunk. A staged
+    // pipeline's rank 1 reads the block tables straight out of the pool (its kv_r1.block_tables
+    // points into rank 0's range), and cuMemSetAccess is per-device: enabling P2P does not cover
+    // VMM pages, so the peer access has to be granted here, per chunk map.
+    VmmRange(int device, std::size_t reserve_bytes, std::size_t chunk_bytes, int peer_device = -1);
     ~VmmRange();
     VmmRange(const VmmRange&)            = delete;
     VmmRange& operator=(const VmmRange&) = delete;
@@ -62,6 +66,7 @@ public:
     [[nodiscard]] std::size_t chunk_count() const noexcept { return handles_.size(); }
     [[nodiscard]] std::size_t mapped_bytes() const noexcept { return mapped_ * chunk_; }
     [[nodiscard]] bool mapped(std::size_t chunk) const noexcept { return handles_[chunk] != 0; }
+    [[nodiscard]] int peer_device() const noexcept { return peer_device_; }
 
     // Maps chunk `chunk`; false (nothing mapped) when the device has no memory for it.
     [[nodiscard]] bool map(std::size_t chunk);
@@ -70,6 +75,7 @@ public:
 
 private:
     int device_           = 0;
+    int peer_device_      = -1;
     std::size_t chunk_    = 0;
     std::size_t reserved_ = 0;
     std::size_t mapped_   = 0;

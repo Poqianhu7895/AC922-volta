@@ -10,12 +10,14 @@
 #include "artifact/materializer.h"
 #include "artifact/reader.h"
 #include "core/device.h"
+#include "core/stage_plan.h"
 #include "models/qwen3_5/config.h"
 #include "models/qwen3_5/frontend/resources.h"
 #include "models/qwen3_5/weights.h"
 #include "models/qwen4_exp/config.h"
 #include "models/qwen4_exp/weights.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <filesystem>
 #include <memory>
@@ -55,9 +57,10 @@ public:
 
     [[nodiscard]] const TextConfig& config() const;
     [[nodiscard]] const FrontendResources& resources() const;
-    // Device bytes of the dense weights, and the page-locked Host bytes (the expert banks; with
-    // vision the tower and with hot_embedding the token embedding too).
-    [[nodiscard]] std::uint64_t device_bytes() const;
+    // Device bytes of the dense weights on one rank (0: the first device; with pipeline
+    // stages each rank's arena is accounted separately), and the page-locked Host bytes
+    // (the expert banks; with vision the tower and with hot_embedding the token embedding too).
+    [[nodiscard]] std::uint64_t device_bytes(std::size_t rank = 0) const;
     [[nodiscard]] std::uint64_t pinned_bytes() const;
     // Each layer's expert record stride (the bank's record format).
     [[nodiscard]] const std::vector<std::uint64_t>& expert_record_strides() const;
@@ -71,7 +74,8 @@ public:
 private:
     explicit LoadPlan(std::unique_ptr<Impl> impl);
     std::unique_ptr<Impl> impl_;
-    friend LoadPlan plan_load(const artifact::Reader&, bool, bool, bool, bool);
+    friend LoadPlan plan_load(const artifact::Reader&, bool, bool, bool, bool, std::span<const std::uint32_t>,
+                              std::size_t);
     friend class Model;
     friend std::unique_ptr<class Model> materialize_model(LoadPlan&&, DeviceContext&, const StartupObserver*);
 };
@@ -132,6 +136,9 @@ private:
 // True when the artifact holds the vision tower (component vision).
 [[nodiscard]] bool has_vision(const artifact::Reader& reader);
 
+// `stage_counts` gives the layers each pipeline stage owns (--stage-layers, one entry per
+// device); without it, `stage_count_hint` devices split the layers evenly. The layers of
+// every stage past the first are bound to that stage's device arena.
 // Binds every parameter (dense weights on the device, expert banks in one pinned host block) and
 // the frontend resources, reading nothing but the resources. With `mtp` it binds the MTP drafter
 // too (the artifact must hold it); without, an artifact's drafter is left unread. With `vision` it
@@ -143,7 +150,8 @@ private:
 // ExpertBank names its records' place in the artifact, and the Program reads them into its VRAM frames
 // and RAM slots.
 [[nodiscard]] LoadPlan plan_load(const artifact::Reader& reader, bool mtp = false, bool vision = false,
-                                 bool hot_embedding = false, bool partial = false);
+                                 bool hot_embedding = false, bool partial = false,
+                                 std::span<const std::uint32_t> stage_counts = {}, std::size_t stage_count_hint = 1);
 
 // Materializes a plan. Device memory is allocated before the pinned block.
 [[nodiscard]] std::unique_ptr<Model> materialize_model(LoadPlan&& plan, DeviceContext& device,

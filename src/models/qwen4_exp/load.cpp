@@ -78,6 +78,23 @@ public:
         return parameter(std::move(name), std::move(shape), {}, format);
     }
 
+    // Pipeline stages: offload every device parameter whose name starts with `prefix` to `rank`'s
+    // device arena -- the artifact layer keeps one arena per rank, and finish() sizes the
+    // arenas from the ranks the binder recorded. Parameters not bound in that arena (the
+    // expert banks in the pinned block, the file under partial RAM residency, the vision
+    // tower) stay where they were bound, as does everything the prefix does not cover (the
+    // embedding, the head, MTP).
+    std::size_t place_prefix(const std::string& prefix, std::size_t rank) {
+        std::size_t placed = 0;
+        for (PendingWeight& pending : weights) {
+            if (pending.reference.name.rfind(prefix, 0) != 0) { continue; }
+            if (pending.reference.residency != Residency::Device) { continue; }
+            for (const auto& part : pending.reference.binding.parts) { binder_.device_rank(part.object, rank); }
+            ++placed;
+        }
+        return placed;
+    }
+
     std::vector<PendingWeight> weights;
 
 private:
@@ -489,7 +506,7 @@ LoadPlan::~LoadPlan()                              = default;
 
 const TextConfig& LoadPlan::config() const { return impl_->config; }
 const FrontendResources& LoadPlan::resources() const { return impl_->resources; }
-std::uint64_t LoadPlan::device_bytes() const { return impl_->materialization.device_capacity(0); }
+std::uint64_t LoadPlan::device_bytes(std::size_t rank) const { return impl_->materialization.device_capacity(rank); }
 std::uint64_t LoadPlan::pinned_bytes() const { return impl_->materialization.pinned_capacity_bytes; }
 const std::vector<std::uint64_t>& LoadPlan::expert_record_strides() const { return impl_->strides; }
 QType LoadPlan::token_embedding_format() const { return impl_->token_embedding; }
@@ -513,7 +530,8 @@ bool has_mtp(const artifact::Reader& reader) { return has_mtp_component(reader.d
 
 bool has_vision(const artifact::Reader& reader) { return has_vision_component(reader.directory()); }
 
-LoadPlan plan_load(const artifact::Reader& reader, bool mtp, bool vision, bool hot_embedding, bool partial) {
+LoadPlan plan_load(const artifact::Reader& reader, bool mtp, bool vision, bool hot_embedding, bool partial,
+                   std::span<const std::uint32_t> stage_counts, std::size_t stage_count_hint) {
     auto out    = std::make_unique<LoadPlan::Impl>();
     out->config = parse_config(reader.directory());
     if (mtp && !has_mtp_component(reader.directory())) {
@@ -532,6 +550,24 @@ LoadPlan plan_load(const artifact::Reader& reader, bool mtp, bool vision, bool h
     if (mtp) { out->mtp = bind_mtp(bindings, out->config); }
     // After the expert banks: the tower's groups follow them in the pinned block.
     if (vision) { out->vision = bind_vision(bindings, *out->vision_config, out->config); }
+    // Pipeline stages: every stage past the first owns a contiguous layer range, and those
+    // layers' device parameters move to that stage's device arena (the artifact layer keeps
+    // one arena per rank; finish() sizes them from the ranks the binder recorded). The split
+    // comes from --stage-layers, or splits evenly over the devices; without it, or with a
+    // single device, every layer stays bound where it was (rank 0's arena, the expert banks
+    // in the pinned block).
+    if (!stage_counts.empty() || stage_count_hint > 1) {
+        const StagePlan stages = stage_counts.empty()
+                                     ? StagePlan::even(out->config.num_hidden_layers, stage_count_hint)
+                                     : StagePlan::from_layer_counts(out->config.num_hidden_layers, stage_counts);
+        std::size_t placed = 0;
+        for (std::size_t stage = 1; stage < stages.stages(); ++stage) {
+            for (std::uint32_t layer = stages.stage_begin(stage); layer < stages.stage_end(stage); ++layer) {
+                placed += bindings.place_prefix("text/layers/" + std::to_string(layer) + '/', stage);
+            }
+        }
+        if (placed == 0 && stages.stages() > 1) { throw ArtifactError("the pipeline stage split placed no layer weights"); }
+    }
     out->pending         = std::move(bindings.weights);
     require_text_formats(reader, out->pending, out->weights, hot_embedding);
     out->token_embedding = bound_format(reader, out->pending.at(out->weights.token_embedding.index));

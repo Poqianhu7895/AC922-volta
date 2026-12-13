@@ -57,8 +57,8 @@ bool VmmArena::map_chunk() {
     return true;
 }
 
-VmmRange::VmmRange(int device, std::size_t reserve_bytes, std::size_t chunk_bytes)
-    : device_(device), chunk_(chunk_bytes) {
+VmmRange::VmmRange(int device, std::size_t reserve_bytes, std::size_t chunk_bytes, int peer_device)
+    : device_(device), peer_device_(peer_device), chunk_(chunk_bytes) {
     if (!vmm::supported(device)) { throw std::runtime_error("VMM range: the device lacks virtual memory management"); }
     const std::size_t granularity = vmm::granularity(device);
     if (chunk_bytes == 0 || chunk_bytes % granularity != 0) {
@@ -98,6 +98,19 @@ bool VmmRange::map(std::size_t chunk) {
         (void)cuMemRelease(handle);
         if (vmm::grow_refused(access)) { return false; }
         vmm::check(access, "cuMemSetAccess");
+    }
+    if (peer_device_ >= 0) {
+        // W4 staged split: rank 1 reads this pool's block tables directly; VMM pages honour only
+        // the cuMemSetAccess device list (P2P enable does not cover them), so grant the peer too.
+        CUmemAccessDesc access{};
+        access.location.type = CU_MEM_LOCATION_TYPE_DEVICE;
+        access.location.id   = peer_device_;
+        access.flags         = CU_MEM_ACCESS_FLAGS_PROT_READWRITE;
+        if (const CUresult peer = cuMemSetAccess(va, chunk_, &access, 1); peer != CUDA_SUCCESS) {
+            (void)cuMemUnmap(va, chunk_);
+            (void)cuMemRelease(handle);
+            vmm::check(peer, "cuMemSetAccess(peer)");
+        }
     }
     handles_[chunk] = handle;
     ++mapped_;

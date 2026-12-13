@@ -21,6 +21,7 @@
 #include "core/gdn_replay_records.h"
 #include "core/paged_kv_cache.h"
 #include "core/tensor.h"
+#include "models/qwen3_5/execution/stage_runtime.h"
 #include "models/qwen4_exp/execution/expert_stream.h"
 #include "models/qwen4_exp/execution/hc_int8_copies.h"
 #include "models/qwen4_exp/execution/lora.h"
@@ -550,6 +551,22 @@ public:
     // run_back(0).
     void run_front(const ForwardBatch& batch, std::uint32_t end, const ForwardTap* tap = nullptr);
     void run_back(const ForwardBatch& batch, std::uint32_t begin, Tensor& logits, const ForwardTap* tap = nullptr);
+    // --stage-split: the two-card layer split. set_stage() binds rank 1's back-half views (the slot
+    // views of its rows state and KV) and the stage runtime; run_staged() runs the ring -- rank 0's
+    // front and layers [0, split), a StageLink residual handoff to the second card, rank 1's layers
+    // [split, N) there, the handoff back, and rank 0's head. stage_split() is 0 on one card.
+    void set_stage(std::int32_t split, ForwardRowsState rows_r1, ForwardRowsKV kv_r1,
+                   ForwardExperts experts_r1, qwen3_5::execution::StageRuntime* runtime);
+    void run_staged(const ForwardBatch& batch, Tensor& logits, const ForwardTap* tap = nullptr);
+    // The ring in its two graph halves: run_staged_front is rank 0's front and the handoff out,
+    // run_staged_back is rank 1's back, the handoff back and rank 0's head. The decode graphs capture
+    // the two halves as separate graphs; run_staged() is the pair in one call for the eager paths.
+    void run_staged_front(const ForwardBatch& batch, const ForwardTap* tap = nullptr);
+    void run_staged_back(const ForwardBatch& batch, Tensor& logits, const ForwardTap* tap = nullptr);
+    [[nodiscard]] std::int32_t stage_split() const noexcept { return stage_split_; }
+    // run_back's head half on its own: the residual_out copy, the drafter's cells, the final mixer,
+    // the gather and the projection. run_staged() calls it after the ring hands the residual back.
+    void run_tail(const ForwardBatch& batch, Tensor& logits);
     // The first layer that reads the n-gram rows (the PLE layer); the layer count when none does.
     [[nodiscard]] std::uint32_t rows_layer() const noexcept;
 
@@ -784,6 +801,14 @@ private:
         std::vector<ForwardMtp> slot_mtp; // empty without the drafter
     };
     std::optional<Rows> rows_;
+    // --stage-split rank 1 (stage_split_ > 0): the back half's state, KV and expert views, bound by
+    // set_stage(). run_staged() swaps the active views over for layers [stage_split_, N) and back.
+    // The views reference the rank-1 backing the Program owns, so they stay valid across the swap.
+    std::int32_t stage_split_ = 0;
+    ForwardState state_r1_;
+    ForwardKV kv_r1_;
+    ForwardExperts experts_r1_;
+    qwen3_5::execution::StageRuntime* stage_runtime_ = nullptr;
 };
 
 // The QSA indexer geometry of the configuration.

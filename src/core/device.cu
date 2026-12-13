@@ -252,6 +252,16 @@ DeviceContext::DeviceContext(std::span<const int> device_ids) {
                 if (reachable == 0) { peer_access_ = false; }
             }
         }
+        // W4 probe: the enable result is otherwise silent (the ctor falls back rather than fails,
+        // and forward code reads peer pointers without re-checking the capability).
+        if (ranks > 1) {
+            std::fprintf(stderr, "[p2p-probe] ranks=%zu peer_access=%d matrix=", ranks, peer_access_ ? 1 : 0);
+            for (std::size_t s = 0; s < ranks; ++s) {
+                for (std::size_t d = 0; d < ranks; ++d) { std::fprintf(stderr, "%d", peer_matrix_[s * ranks + d] ? 1 : 0); }
+            }
+            std::fprintf(stderr, "\n");
+            std::fflush(stderr);
+        }
     } catch (...) {
         release();
         throw;
