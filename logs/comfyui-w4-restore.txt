@@ -1,0 +1,25 @@
+== W4 pre-stop ComfyUI restore record  (2026-12-13 21:32:35 CST)
+---- PID 1950940
+    PID    PPID    PGID                  STARTED COMMAND
+1950940       1 1950940 Sat Dec 12 22:02:29 2026 /mnt/nvme/comfy/miniconda3/envs/comfy/bin/python main.py --listen 0.0.0.0 --port 8191 --reserve-vram 3.5
+cwd: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI
+cmdline: /mnt/nvme/comfy/miniconda3/envs/comfy/bin/python main.py --listen 0.0.0.0 --port 8191 --reserve-vram 3.5 
+-- environ (CUDA/CONDA/PYTORCH/HOME/PATH):
+LANG=zh_CN.UTF-8
+XDG_SESSION_ID=27012
+HOME=/root
+XDG_RUNTIME_DIR=/run/user/0
+PATH=/usr/share/Modules/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+CUDA_VISIBLE_DEVICES=1
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+---- PID 2705928
+    PID    PPID    PGID                  STARTED COMMAND
+2705928       1 2705884 Sun Dec 13 15:05:23 2026 /mnt/nvme/comfy/miniconda3/envs/comfy/bin/python main.py --listen 0.0.0.0 --port 8192 --reserve-vram 3.5
+cwd: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI
+cmdline: /mnt/nvme/comfy/miniconda3/envs/comfy/bin/python main.py --listen 0.0.0.0 --port 8192 --reserve-vram 3.5 
+-- environ (CUDA/CONDA/PYTORCH/HOME/PATH):
+LANG=zh_CN.UTF-8
+XDG_SESSION_ID=30041
+HOME=/root
+XDG_RUNTIME_DIR=/run/user/0
+PATH=/usr/share/Modules/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin

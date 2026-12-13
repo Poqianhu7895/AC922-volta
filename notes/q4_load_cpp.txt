@@ -1,0 +1,243 @@
+### src/models/qwen4_exp/load.cpp lines 1-120
+1: // Adapted from Infernix a3edb450 src/models/qwen4_exp/load.cpp (Apache-2.0).
+2: // Modified for NInfer-3090: binds the converter's GGUF-mirroring parameters (GGML block-format
+3: // projections, BF16 gamma attention norms, FP32 multiplier hyper-connection and PLE norms) and
+4: // ggml_expert_record_v1 banks in pinned host memory, and on request the MTP drafter (BF16
+5: // projections, its Q2_0 expert bank in device memory) and the vision tower (Qwen3.5's parameters,
+6: // pinned after the banks in Qwen3.5's overlay groups); no expert scales, proposal head or SSD tier;
+7: // the frontend resources are the Qwen3.5 frontend's.
+8: 
+9: #include "models/qwen4_exp/drafter_formats.h"
+10: #include "models/qwen4_exp/model.h"
+11: 
+12: #include "artifact/binder.h"
+13: #include "artifact/formats.h"
+14: #include "artifact/reader.h"
+15: #include "artifact/views.h"
+16: #include "models/qwen3_5/vision_config.h"
+17: #include "models/qwen4_exp/memory_plan.h"
+18: 
+19: #include <cuda_runtime.h>
+20: 
+21: #include <algorithm>
+22: #include <array>
+23: #include <limits>
+24: #include <map>
+25: #include <string_view>
+26: #include <string>
+27: #include <utility>
+28: 
+29: namespace ninfer::models::qwen4_exp {
+30: namespace {
+31: 
+32: using artifact::ArtifactError;
+33: using artifact::Residency;
+34: using artifact::Shape;
+35: 
+36: ops::LinearPolicy linear_policy(artifact::ActivationPolicy policy) {
+37:     switch (policy) {
+38:     case artifact::ActivationPolicy::A16Only:
+39:         return ops::LinearPolicy::A16Only;
+40:     case artifact::ActivationPolicy::AllowA8:
+41:         return ops::LinearPolicy::AllowA8;
+42:     case artifact::ActivationPolicy::AllowA4:
+43:         return ops::LinearPolicy::AllowA4;
+44:     }
+45:     throw ArtifactError("unknown activation policy");
+46: }
+47: 
+48: struct PendingWeight {
+49:     artifact::ParameterReference reference;
+50:     ops::LinearPolicy policy = ops::LinearPolicy::A16Only;
+51: };
+52: 
+53: // Logical demands of the model; each parameter is declared exactly once.
+54: class Bindings {
+55: public:
+56:     explicit Bindings(artifact::Binder& binder) : binder_(binder) {}
+57: 
+58:     WeightId parameter(std::string name, Shape shape, std::string_view input = {},
+59:                        std::optional<QType> exact_format = {}, Residency residency = Residency::Device) {
+60:         if (ids_.contains(name)) { throw ArtifactError(name + ": duplicate parameter declaration"); }
+61:         PendingWeight pending;
+62:         pending.reference = binder_.parameter(name, std::move(shape), residency, exact_format);
+63:         if (!input.empty()) {
+64:             const auto& use = binder_.use(name, input);
+65:             if (!use.activation_policy) {
+66:                 throw ArtifactError(name + "@" + std::string(input) + ": missing activation policy");
+67:             }
+68:             if (!use.auxiliaries.empty()) { throw ArtifactError(name + ": Qwen4Exp weights carry no Use auxiliaries"); }
+69:             pending.policy = linear_policy(*use.activation_policy);
+70:         }
+71:         const WeightId id{weights.size()};
+72:         ids_.emplace(std::move(name), id);
+73:         weights.push_back(std::move(pending));
+74:         return id;
+75:     }
+76: 
+77:     WeightId direct(std::string name, Shape shape, QType format) {
+78:         return parameter(std::move(name), std::move(shape), {}, format);
+79:     }
+80: 
+81:     std::vector<PendingWeight> weights;
+82: 
+83: private:
+84:     artifact::Binder& binder_;
+85:     std::map<std::string, WeightId, std::less<>> ids_;
+86: };
+87: 
+88: HyperConnectionWeights bind_hc(Bindings& b, const TextConfig& c, const std::string& prefix, bool combine) {
+89:     const std::uint64_t width = c.residual_width(), rank = c.hc.rank;
+90:     HyperConnectionWeights out;
+91:     out.norm = b.direct(prefix + "norm", {width}, QType::FP32);
+92:     out.down = b.parameter(prefix + "down", {rank, width}, prefix + "input", QType::BF16);
+93:     if (combine) { out.inject = b.parameter(prefix + "inject", {c.hc.streams, width}, prefix + "input", QType::BF16); }
+94:     out.up = b.parameter(prefix + "up", {width, rank}, prefix + "mix_activation", QType::BF16);
+95:     return out;
+96: }
+97: 
+98: AttentionWeights bind_attention(Bindings& b, const TextConfig& c, const std::string& prefix) {
+99:     const std::uint64_t h = c.hidden_size, q = c.attention.query_width(), k = c.attention.key_width();
+100:     const std::uint64_t iq = std::uint64_t(c.qsa.index_heads) * c.qsa.index_head_dim;
+101:     const std::string input = prefix + "mixer_input", p = prefix + "attention/", x = prefix + "indexer/";
+102:     AttentionWeights out;
+103:     out.query_gate       = b.parameter(p + "query_gate", {2 * q, h}, input);
+104:     out.key              = b.parameter(p + "key", {k, h}, input);
+105:     out.value            = b.parameter(p + "value", {k, h}, input);
+106:     out.output           = b.parameter(p + "output", {h, q}, p + "gated_output");
+107:     out.query_norm       = b.direct(p + "query_norm", {c.attention.head_dim}, QType::BF16);
+108:     out.key_norm         = b.direct(p + "key_norm", {c.attention.head_dim}, QType::BF16);
+109:     out.index_query      = b.parameter(x + "query", {iq, h}, input, QType::BF16);
+110:     out.index_key        = b.parameter(x + "key", {c.qsa.index_head_dim, h}, input, QType::BF16);
+111:     out.index_query_norm = b.direct(x + "query_norm", {c.qsa.index_head_dim}, QType::BF16);
+112:     out.index_key_norm   = b.direct(x + "key_norm", {c.qsa.index_head_dim}, QType::BF16);
+113:     return out;
+114: }
+115: 
+116: GdnWeights bind_gdn(Bindings& b, const TextConfig& c, const std::string& prefix) {
+117:     const std::uint64_t h = c.hidden_size, kw = c.gdn.key_width(), vw = c.gdn.value_width(), nv = c.gdn.value_heads;
+118:     const std::string input = prefix + "mixer_input", p = prefix + "gdn/";
+119:     GdnWeights out;
+120:     out.qkv          = b.parameter(p + "qkv", {2 * kw + vw, h}, input);
+### src/models/qwen4_exp/load.cpp lines 300-420
+300:     }
+301:     return {begin, end - begin};
+302: }
+303: 
+304: qwen3_5::VisionOverlayLayout vision_layout(const VisionWeights& w, std::span<const BoundWeight> bound,
+305:                                            std::span<const std::byte> block) {
+306:     qwen3_5::VisionOverlayLayout out;
+307:     const std::array prelude{w.patch_embedding, w.patch_embedding_bias, w.position_embedding};
+308:     out.prelude = group_range(prelude, bound, block);
+309:     out.layers.reserve(w.layers.size());
+310:     for (const VisionBlockWeights& l : w.layers) {
+311:         const std::array group{l.norm1.weight, l.norm1.bias, l.norm2.weight, l.norm2.bias, l.query, l.key,
+312:                                l.value, l.query_bias, l.key_bias, l.value_bias, l.output, l.output_bias,
+313:                                l.fc1, l.fc1_bias, l.fc2, l.fc2_bias};
+314:         out.layers.push_back(group_range(group, bound, block));
+315:         out.slot_bytes = std::max(out.slot_bytes, out.layers.back().bytes);
+316:     }
+317:     const std::array merger{w.merger_norm.weight, w.merger_norm.bias, w.merger_fc1, w.merger_fc1_bias,
+318:                             w.merger_fc2, w.merger_fc2_bias};
+319:     out.merger        = group_range(merger, bound, block);
+320:     out.staging_bytes = staging_align(out.prelude.bytes) + staging_align(out.merger.bytes) +
+321:                         2 * staging_align(out.slot_bytes);
+322:     return out;
+323: }
+324: 
+325: PleWeights bind_ple(Bindings& b, const TextConfig& c, const std::string& prefix) {
+326:     const std::uint64_t h = c.hidden_size, width = c.residual_width(), dim = c.ple->embed_dim;
+327:     const std::string p = prefix + "ple/", input = p + "ngram_embedding";
+328:     PleWeights out;
+329:     out.key_projection   = b.parameter(p + "key", {width, dim}, input, QType::BF16);
+330:     out.value_projection = b.parameter(p + "value", {h, dim}, input, QType::BF16);
+331:     out.key_norm         = b.direct(p + "key_norm", {width}, QType::FP32);
+332:     out.query_norm       = b.direct(p + "query_norm", {width}, QType::FP32);
+333:     out.conv_norm        = b.direct(p + "conv_norm", {width}, QType::FP32);
+334:     out.convolution      = b.direct(p + "convolution", {width, c.ple->conv_kernel}, QType::FP32);
+335:     return out;
+336: }
+337: 
+338: TextWeights bind_text(Bindings& b, const TextConfig& c, bool hot_embedding, bool partial) {
+339:     TextWeights out;
+340:     const std::uint64_t h = c.hidden_size, v = c.vocab_size;
+341:     // --hot-embedding-rows: the whole table in the pinned block (mapped), first, before the banks.
+342:     // Their formats are the GGUF's (require_text_formats).
+343:     out.token_embedding = b.parameter("text/token_embedding", {v, h}, {}, std::nullopt,
+344:                                       hot_embedding ? Residency::Pinned : Residency::Device);
+345:     out.output_head     = b.parameter("text/output_head", {v, h}, "text/final_hidden");
+346:     out.final_mixer     = bind_hc(b, c, "text/final_mixer/", false);
+347:     for (std::uint32_t i = 0; i < c.num_hidden_layers; ++i) {
+348:         const std::string prefix = "text/layers/" + std::to_string(i) + "/";
+349:         BlockWeights block;
+350:         if (c.ple && i == c.ple->layer) { block.ple = bind_ple(b, c, prefix); }
+351:         block.attn_hc = bind_hc(b, c, prefix + "attn_hc/", true);
+352:         if (c.layer_types[i] == MixerKind::Attention) {
+353:             block.mixer = bind_attention(b, c, prefix);
+354:         } else {
+355:             block.mixer = bind_gdn(b, c, prefix);
+356:         }
+357:         block.mlp_hc = bind_hc(b, c, prefix + "mlp_hc/", true);
+358:         if (c.moe) {
+359:             block.moe = bind_moe(b, c, prefix, false, partial);
+360:         } else {
+361:             block.dense = bind_dense(b, c, prefix);
+362:         }
+363:         out.layers.push_back(std::move(block));
+364:     }
+365:     return out;
+366: }
+367: 
+368: // The stored format of a parameter bound as one parent.
+369: QType bound_format(const artifact::Reader& reader, const PendingWeight& weight) {
+370:     const auto& parts = weight.reference.binding.parts;
+371:     if (parts.size() != 1) { throw ArtifactError(weight.reference.name + ": must be one complete parent"); }
+372:     return reader.geometry(parts.front().object).format;
+373: }
+374: 
+375: // The token embedding and output head formats the forward runs (ops::embedding and projection_fp32's
+376: // GGML head): the GGUF packs' IQ4_XS, IQ3_S, Q5_K, Q6_K or Q8_0 embedding, and IQ4_XS, Q6_K, Q5_K or Q8_0 head.
+377: void require_text_formats(const artifact::Reader& reader, const std::vector<PendingWeight>& pending,
+378:                           const TextWeights& text, bool hot_embedding) {
+379:     const QType embedding = bound_format(reader, pending.at(text.token_embedding.index));
+380:     if (embedding != QType::GGML_IQ4_XS && embedding != QType::GGML_IQ3_S && embedding != QType::GGML_Q5_K &&
+381:         embedding != QType::GGML_Q6_K && embedding != QType::GGML_Q8_0) {
+382:         throw ArtifactError("text/token_embedding: expected ggml_iq4_xs, ggml_iq3_s, ggml_q5_k, ggml_q6_k or ggml_q8_0 rows, got " +
+383:                             std::string(artifact::format_name(embedding)));
+384:     }
+385:     require_hot_embedding_format(embedding, hot_embedding ? 1U : 0U);
+386:     const QType head = bound_format(reader, pending.at(text.output_head.index));
+387:     if (head != QType::GGML_IQ4_XS && head != QType::GGML_Q6_K && head != QType::GGML_Q5_K && head != QType::GGML_Q8_0) {
+388:         throw ArtifactError("text/output_head: expected ggml_iq4_xs, ggml_q6_k, ggml_q5_k or ggml_q8_0, got " +
+389:                             std::string(artifact::format_name(head)));
+390:     }
+391: }
+392: 
+393: void require_bank_geometry(const WeightGeometry& g, const TextConfig& c, const std::string& name) {
+394:     if (g.layout != QuantLayout::GgmlExpertRecord || g.shape.size() != 3 || g.shape[0] != c.moe->experts ||
+395:         g.shape[1] != c.hidden_size || g.shape[2] != c.moe->intermediate) {
+396:         throw ArtifactError(name + ": expert bank geometry differs from the text config");
+397:     }
+398: }
+399: 
+400: // Partial RAM residency: a bank left in the file, its records' place and format.
+401: ExpertBank file_bank(const artifact::Reader& reader, const PendingWeight& weight, const TextConfig& c) {
+402:     const auto& parts = weight.reference.binding.parts;
+403:     if (parts.size() != 1 || !weight.reference.binding.whole_object) {
+404:         throw ArtifactError(weight.reference.name + ": an expert bank must be one complete parent");
+405:     }
+406:     const auto& g = reader.geometry(parts.front().object);
+407:     require_bank_geometry(g, c, weight.reference.name);
+408:     ExpertBank bank;
+409:     bank.format          = g.format;
+410:     bank.experts         = c.moe->experts;
+411:     bank.record_stride   = g.record_stride;
+412:     bank.artifact_offset = artifact::object_offset(reader.directory().object(parts.front().object));
+413:     return bank;
+414: }
+415: 
+416: ExpertBank expert_bank(const BoundWeight& weight, const TextConfig& c, bool on_device = false) {
+417:     const auto& view = weight.view;
+418:     if (view.parts.size() != 1 || !is_complete_weight(view)) {
+419:         throw ArtifactError(weight.name + ": an expert bank must be one complete parent");
+420:     }

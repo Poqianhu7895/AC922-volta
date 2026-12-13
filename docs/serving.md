@@ -199,10 +199,7 @@ different from the Qwen3.5 models:
   free space cannot be read, is not opened and checkpoints stay in RAM. The host tier above becomes its RAM cache:
   recent checkpoints restore from RAM, older ones from the file. With `--host-context-mib 0` every
   checkpoint lives on disk (disk-only reuse, for a machine with no RAM to spare). A full or failing
-  disk turns the affected checkpoints into cache misses, never into wrong output. Background
-  checkpoint writes to the NVMe tier run beside decode and pause during prefill by default;
-  `NINFER_NVME_WRITE_GATE` overrides this (`prefill` default, `idle` holds writes while any request
-  runs, `never` does not hold them; a restore reading the tier always pauses them).
+  disk turns the affected checkpoints into cache misses, never into wrong output.
 - **Across restarts** (`--context-store DIR`): conversations are written to the context store when
   idle and at shutdown and restored at startup (or when a request for them arrives), exactly as for
   the other models; it needs the host tier or the disk tier. Images are tied to the model file, the
@@ -3241,7 +3238,7 @@ The table lists executable defaults. The startup example selects a long-context 
 | `--device-state-slots N` | extra Device StateImages beyond `max-concurrency` | `max-concurrency` |
 | `--host-context-mib N` | shared pinned Host budget for StateImages, KV and pause snapshots, including in-flight destinations; refused together with `--auto-host-cache`. Inkling-2: the prefix-reuse pool's budget (cached positions and the global KV pages below them, shared between conversations; see [Inkling-2-Mini](maintainer/inkling2-model.md)), lowered to the free host memory less 1 GiB, pinned as it fills | `8192 MiB + 8 native StateImages`; Inkling-2 `8192 MiB` |
 | `--auto-host-cache` | size the Host context budget from the host memory still free once the model has loaded, for a machine that exists to serve; see [automatic host cache](#automatic-host-cache). Refuses an explicit `--host-context-mib` | off |
-| `--context-nvme-mib N` | Qwen3.8-Flash-Next: keep checkpoints in a scratch file of up to N MiB on local disk (removed at exit), with the Host context budget as its RAM cache; `--host-context-mib 0` makes it disk only. `NINFER_NVME_WRITE_GATE` controls when background writes run (`prefill` default: run beside decode, pause during prefill; `idle`: wait until no request runs; `never`: do not pause). See [Qwen3.8-Flash-Next](#qwen38-flash-next-preview) | off |
+| `--context-nvme-mib N` | Qwen3.8-Flash-Next: keep checkpoints in a scratch file of up to N MiB on local disk (removed at exit), with the Host context budget as its RAM cache; `--host-context-mib 0` makes it disk only. See [Qwen3.8-Flash-Next](#qwen38-flash-next-preview) | off |
 | `--context-nvme-dir DIR` | with `--context-nvme-mib`, the directory for the scratch file; put it on NVMe | beside the model |
 | `--host-cache-reserve-mib N` | with `--auto-host-cache`, host memory left unpinned beneath what is available | `3072` |
 | `--host-cache-max-mib N` | with `--auto-host-cache`, the most it may pin, applied after the reserve; for machines whose memory other tenants share | no cap |

@@ -1,0 +1,618 @@
+### src/models/qwen4_exp/execution/forward.cpp lines 790-1000
+790:     for (const auto& block : parameters_.layers) {
+791:         if (block.moe) { bytes = std::max(bytes, shared_expert_scratch_bytes(*block.moe, 1, columns)); }
+792:     }
+793:     return bytes;
+794: }
+795: 
+796: Forward::SideFork::SideFork(const SideStream& side, cudaStream_t main, bool recorded) : side_(side), main_(main) {
+797:     if (!recorded) { CUDA_CHECK(cudaEventRecord(side_.fork, main_)); }
+798:     CUDA_CHECK(cudaStreamWaitEvent(side_.stream, side_.fork, 0));
+799:     delay_side_stream(side_.stream); // test-only (core/side_stream_delay.h); nothing by default
+800: }
+801: 
+802: Forward::SideFork::~SideFork() {
+803:     if (joined_) { return; }
+804:     // An exception left the block: rejoin so the device stream (and a capture) is not left with an
+805:     // open branch; the error that is propagating is the one to report.
+806:     if (cudaEventRecord(side_.join, side_.stream) == cudaSuccess) { (void)cudaStreamWaitEvent(main_, side_.join, 0); }
+807: }
+808: 
+809: void Forward::SideFork::join() {
+810:     joined_ = true;
+811:     CUDA_CHECK(cudaEventRecord(side_.join, side_.stream));
+812:     CUDA_CHECK(cudaStreamWaitEvent(main_, side_.join, 0));
+813: }
+814: 
+815: void Forward::run(const ForwardBatch& batch, Tensor& logits, const ForwardTap* tap) {
+816:     if (logits.dtype != DType::FP32 || logits.ne[0] != dim(config_.vocab_size) ||
+817:         logits.ne[1] != batch.logit_columns.ne[0]) {
+818:         throw std::invalid_argument("Qwen4Exp forward: batch geometry is invalid");
+819:     }
+820:     run_front(batch, 0, tap);
+821:     run_back(batch, 0, logits, tap);
+822: }
+823: 
+824: void Forward::embed(const Tensor& ids, Tensor& x0, cudaStream_t s) const {
+825:     if (hot_embedding_rows_ == 0) {
+826:         ops::embedding(ids, parameters_.token_embedding, x0, s);
+827:     } else {
+828:         ops::embedding_split(ids, hot_embedding_, cold_embedding_, hot_embedding_rows_, x0, s);
+829:     }
+830: }
+831: 
+832: void Forward::head_logits(const Tensor& x, Tensor& logits) const {
+833:     ops::projection_fp32(x, parameters_.output_head, logits, device_.stream);
+834: }
+835: 
+836: void Forward::head_draft_logits(const Tensor& x, Tensor& logits) const {
+837:     ops::projection_fp32(x, draft_head_.qdata != nullptr ? draft_head_ : parameters_.output_head, logits, device_.stream);
+838: }
+839: 
+840: std::uint32_t Forward::rows_layer() const noexcept {
+841:     for (std::uint32_t l = 0; l < config_.num_hidden_layers; ++l) {
+842:         if (parameters_.layers[l].ple) { return l; }
+843:     }
+844:     return config_.num_hidden_layers;
+845: }
+846: 
+847: void Forward::run_front(const ForwardBatch& batch, std::uint32_t end, const ForwardTap* tap) {
+848:     const cudaStream_t s = device_.stream;
+849:     const std::int32_t T = batch.ids.ne[0], H = dim(config_.hidden_size), W = dim(config_.residual_width());
+850:     if (T <= 0 || batch.positions.ne[0] != T || batch.rope_positions.ne[0] != T || batch.rope_positions.ne[1] != 3 ||
+851:         batch.block_start_rope.ne[0] != 3 || end > rows_layer()) {
+852:         throw std::invalid_argument("Qwen4Exp forward: batch geometry is invalid");
+853:     }
+854:     work_->reset();
+855:     if (residual_outside(residual_work_, T)) {
+856:         residual_work_->reset();
+857:         residual_ = residual_work_->alloc(DType::BF16, {W, T});
+858:     } else {
+859:         residual_ = work_->alloc(DType::BF16, {W, T});
+860:     }
+861:     segment_rope_.clear();
+862:     if (!batch.segments.empty()) {
+863:         if (!rows_ || batch.verify != nullptr || batch.vision != nullptr || drafter_taps_ != nullptr ||
+864:             batch.mtp_chunk != nullptr || batch.segments.size() > rows_->slot_state.size()) {
+865:             throw std::invalid_argument("Qwen4Exp forward: a segmented call needs the slotted state, and no verify, "
+866:                                         "vision, drafter taps or call-wide drafter cells");
+867:         }
+868:         std::int32_t at = 0;
+869:         for (const ForwardSegment& segment : batch.segments) {
+870:             if (segment.column != at || segment.width <= 0 || segment.slot < 0 ||
+871:                 segment.slot >= static_cast<std::int32_t>(rows_->slot_state.size()) || segment.block_start_rope.ne[0] != 3) {
+872:                 throw std::invalid_argument("Qwen4Exp forward: the segments do not tile the call");
+873:             }
+874:             at += segment.width;
+875:             Tensor rope = work_->alloc(DType::I32, {segment.width, 3});
+876:             CUDA_CHECK(cudaMemcpy2DAsync(rope.data, 4ULL * segment.width,
+877:                                          static_cast<const std::int32_t*>(batch.rope_positions.data) + segment.column,
+878:                                          4ULL * T, 4ULL * segment.width, 3, cudaMemcpyDeviceToDevice, s));
+879:             segment_rope_.push_back(rope);
+880:         }
+881:         if (at != T) { throw std::invalid_argument("Qwen4Exp forward: the segments do not tile the call"); }
+882:     }
+883:     {
+884:         auto scope = work_->scope();
+885:         Tensor x0  = work_->alloc(DType::BF16, {H, T});
+886:         embed(batch.ids, x0, s);
+887:         if (batch.vision != nullptr && batch.vision->columns.data != nullptr) {
+888:             ops::scatter(batch.vision->embeddings, batch.vision->columns, x0, s);
+889:         }
+890:         ops::hyper_connection_expand(x0, dim(config_.hc.streams), residual_, s);
+891:     }
+892:     layers(0, end, batch, tap);
+893: }
+894: 
+895: void Forward::layers(std::uint32_t begin, std::uint32_t end, const ForwardBatch& batch, const ForwardTap* tap) {
+896:     for (std::uint32_t l = begin; l < end; ++l) {
+897:         try {
+898:             layer(l, batch, residual_, tap);
+899:         } catch (const std::exception& error) {
+900:             throw std::runtime_error("qwen4_exp/layers/" + std::to_string(l) + ": " + error.what());
+901:         }
+902:     }
+903: }
+904: 
+905: void Forward::run_back(const ForwardBatch& batch, std::uint32_t begin, Tensor& logits, const ForwardTap* tap) {
+906:     const cudaStream_t s = device_.stream;
+907:     const std::int32_t T = batch.ids.ne[0], H = dim(config_.hidden_size);
+908:     if (residual_.data == nullptr || residual_.ne[1] != T || logits.dtype != DType::FP32 ||
+909:         logits.ne[0] != dim(config_.vocab_size) || logits.ne[1] != batch.logit_columns.ne[0]) {
+910:         throw std::invalid_argument("Qwen4Exp forward: the back part needs its front's batch and FP32 logits");
+911:     }
+912:     layers(begin, config_.num_hidden_layers, batch, tap);
+913:     Tensor& residual = residual_;
+914:     if (batch.residual_out.data != nullptr) {
+915:         if (batch.residual_out.bytes() != residual.bytes()) {
+916:             throw std::invalid_argument("Qwen4Exp forward: residual_out must be BF16 [S*H, T]");
+917:         }
+918:         CUDA_CHECK(cudaMemcpyAsync(batch.residual_out.data, residual.data, residual.bytes(), cudaMemcpyDeviceToDevice, s));
+919:     }
+920:     if (batch.mtp_chunk != nullptr) { mtp_cells(*batch.mtp_chunk, residual); }
+921:     for (const ForwardSegment& segment : batch.segments) {
+922:         if (segment.mtp_chunk == nullptr) { continue; }
+923:         select_row(segment.slot);
+924:         mtp_cells(*segment.mtp_chunk, residual.slice(1, segment.column, segment.width));
+925:     }
+926:     auto scope       = work_->scope();
+927:     Tensor final_x   = mix(parameters_.final_mixer, residual, nullptr);
+928:     Tensor last    = work_->alloc(DType::BF16, {H, batch.logit_columns.ne[0]});
+929:     ops::gather_columns(final_x, batch.logit_columns, last, s);
+930:     ops::projection_fp32(last, parameters_.output_head, logits, s);
+931: }
+932: 
+933: void Forward::layer(std::uint32_t layer, const ForwardBatch& batch, Tensor& residual, const ForwardTap* tap) {
+934:     const cudaStream_t s = device_.stream;
+935:     const std::int32_t T = batch.ids.ne[0];
+936:     const auto& block    = parameters_.layers[layer];
+937:     auto scope           = work_->scope();
+938:     const LoraLayerScope lora(*this, layer, batch.lora, T);
+939:     if (block.ple) { ple(*block.ple, residual, batch); }
+940:     Tensor inject = work_->alloc(DType::FP32, {dim(config_.hc.streams), T});
+941:     // The mixer's output is allocated before its input and its temporaries, so that those are released before the
+942:     // feed-forward allocates: at prefill widths they were 60 KiB a token of the 161 a wide call's workspace peaked
+943:     // at (in the MoE), and a call's width is what the free VRAM holds of it.
+944:     Tensor y = work_->alloc(DType::BF16, {dim(config_.hidden_size), T});
+945:     {
+946:         auto mixer = work_->scope();
+947:         Tensor xa  = mix(block.attn_hc, residual, &inject);
+948:         drafter_tap(layer, xa);
+949:         const std::uint32_t compact = config_.compact_layer_indices[layer];
+950:         if (config_.layer_types[layer] == MixerKind::Gdn) {
+951:             gdn(std::get<GdnParameters>(block.mixer), xa, compact, batch, y);
+952:         } else {
+953:             attention(std::get<AttentionParameters>(block.mixer), xa, compact, batch, y);
+954:         }
+955:         if (tap != nullptr) {
+956:             copy_tap(tap->mixer_inputs, layer, xa, s);
+957:             copy_tap(tap->mixer_outputs, layer, y, s);
+958:         }
+959:     }
+960:     Tensor* route_tap = tap != nullptr && tap->routes != nullptr && block.moe ? &tap->routes->at(layer) : nullptr;
+961:     const auto [xm, ym] = feed_forward(block, layer, y, inject, residual, route_tap, cpu_channels(batch));
+962:     steer(layer, residual, batch.steer);
+963:     if (tap != nullptr) {
+964:         copy_tap(tap->moe_inputs, layer, xm, s);
+965:         copy_tap(tap->moe_outputs, layer, ym, s);
+966:         copy_tap(tap->residuals, layer, residual, s);
+967:     }
+968: }
+969: 
+970: Forward::LoraLayerScope::LoraLayerScope(Forward& forward, std::uint32_t layer, const Tensor& select,
+971:                                         std::int32_t width)
+972:     : forward_(forward) {
+973:     if (forward.lora_ == nullptr || select.data == nullptr) { return; }
+974:     forward.lora_call_  = lora_call(select, width);
+975:     forward.lora_block_ = &forward.lora_->layers.at(layer);
+976: }
+977: 
+978: Forward::LoraLayerScope::~LoraLayerScope() {
+979:     forward_.lora_call_  = {};
+980:     forward_.lora_block_ = nullptr;
+981: }
+982: 
+983: void Forward::adapt_mixer_output(const Tensor& x, Tensor& y) {
+984:     if (lora_block_ == nullptr || !lora_call_.any()) { return; }
+985:     auto scope = lora_work_->scope();
+986:     apply_lora(lora_block_->mixer_output, x, y, lora_call_, *lora_work_, device_.stream);
+987: }
+988: 
+989: void Forward::drafter_tap(std::uint32_t layer, const Tensor& xa) {
+990:     if (drafter_taps_ == nullptr) { return; }
+991:     const auto& layers = drafter_taps_->layers;
+992:     const auto it      = std::find(layers.begin(), layers.end(), layer);
+993:     if (it == layers.end()) { return; }
+994:     const Tensor& out   = drafter_taps_->out[static_cast<std::size_t>(it - layers.begin())];
+995:     const std::int32_t T = xa.ne[1], k = std::min<std::int32_t>(T, out.ne[1]);
+996:     Tensor to            = out.slice(1, 0, k);
+997:     ops::cast_bf16_to_fp32(xa.slice(1, T - k, k), to, device_.stream);
+998: }
+999: 
+1000: void Forward::steer(std::uint32_t layer, Tensor& residual, const Tensor& select) {
+### src/models/qwen4_exp/execution/forward.cpp lines 1380-1480
+1380:     // once for both.
+1381:     Tensor xm = mix(block.mlp_hc, residual, &inject, &y);
+1382:     // The mixer's output is in the residual now: the MoE's result takes its place.
+1383:     Tensor ym = block.moe ? moe(*block.moe, xm, layer, route_tap, cpu, nullptr, &inject, &residual, &y)
+1384:                           : dense_ffn(*block.dense, xm, inject, residual);
+1385:     return {xm, ym};
+1386: }
+1387: 
+1388: Tensor Forward::dense_ffn(const DenseFfnParameters& p, const Tensor& x, const Tensor& inject, Tensor& residual) {
+1389:     const cudaStream_t s = device_.stream;
+1390:     std::optional<SharedLora> lora;
+1391:     if (lora_block_ != nullptr && lora_call_.any()) { lora = SharedLora{&lora_block_->ffn_down, &lora_call_, lora_work_.get()}; }
+1392:     Tensor y = swiglu(p.gate, p.up, p.down, x, dim(config_.dense->intermediate), dim(config_.hidden_size), *work_,
+1393:                       *work_, s, ggml_decode_mma_, lora ? &*lora : nullptr);
+1394:     ops::hyper_connection_inject(y, inject, residual, s);
+1395:     return y;
+1396: }
+1397: 
+1398: std::size_t Forward::experts_workspace_bytes(std::int32_t hidden, std::int32_t max_jobs, std::int32_t entries,
+1399:                                              std::int32_t columns, bool precast) {
+1400:     if (hidden == ops::offloaded_moe::kQwen4A3bShape.hidden) {
+1401:         return ops::moe_experts_narrow_workspace_bytes(ops::offloaded_moe::kQwen4A3bShape, max_jobs, entries, columns,
+1402:                                                        precast);
+1403:     }
+1404:     return ops::moe_experts_workspace_bytes(max_jobs, entries, columns, precast);
+1405: }
+1406: 
+1407: Tensor Forward::moe(const MoeParameters& p, const Tensor& x, std::uint32_t layer, Tensor* route_tap,
+1408:                     const std::vector<ops::MoeCpuChannel>* cpu_leg, const MoeRead* read, const Tensor* inject,
+1409:                     Tensor* residual, const Tensor* y_out) {
+1410:     const cudaStream_t s = device_.stream;
+1411:     const auto& m        = *config_.moe;
+1412:     const std::int32_t T = x.ne[1], H = dim(config_.hidden_size), E = dim(m.experts), K = dim(m.top_k);
+1413:     const std::int32_t I = dim(m.shared_intermediate);
+1414:     // The selected sequences' LoRA on the shared expert's down projection (none in the drafter,
+1415:     // which calls shared_expert itself).
+1416:     std::optional<SharedLora> shared_lora_value;
+1417:     if (lora_block_ != nullptr && lora_call_.any()) {
+1418:         shared_lora_value = SharedLora{&lora_block_->ffn_down, &lora_call_, lora_work_.get()};
+1419:     }
+1420:     const SharedLora* shared_lora = shared_lora_value ? &*shared_lora_value : nullptr;
+1421:     // With the side stream the shared expert is enqueued first, beside everything below: its tensors
+1422:     // and the carve its Linears take scratch from are allocated before the routed experts' and stay
+1423:     // live until the join, so neither stream reuses memory the other may still be reading.
+1424:     Tensor shared;
+1425:     std::optional<SideFork> fork;
+1426:     if (side_) {
+1427:         // After the fused read the side stream waits for x alone (the fork event the read recorded).
+1428:         fork.emplace(*side_, s, read != nullptr && read->forked);
+1429:         WorkspaceArena scratch(work_->alloc_bytes(shared_expert_scratch_bytes(p, T, T)));
+1430:         shared = shared_expert(p, x, I, H, *work_, scratch, side_->stream, ggml_decode_mma_, shared_lora);
+1431:     }
+1432:     ops::MoeRouting routing;
+1433:     ops::MoeDispatch dispatch;
+1434:     const auto copy_route_tap = [&] {
+1435:         if (route_tap != nullptr &&
+1436:             cudaMemcpyAsync(route_tap->data, routing.ids.data, routing.ids.bytes(), cudaMemcpyDeviceToDevice, s) !=
+1437:                 cudaSuccess) {
+1438:             throw std::runtime_error("Qwen4Exp forward: route tap copy failed");
+1439:         }
+1440:     };
+1441:     ops::MoeA8Input fused_precast{};
+1442:     if (read != nullptr) {
+1443:         // ForwardOptions::hc_fused_read: routed and dispatched (and logged) by the read.
+1444:         routing  = read->routing;
+1445:         dispatch = read->dispatch;
+1446:         copy_route_tap();
+1447:     } else {
+1448:         Tensor logits = work_->alloc(DType::FP32, {E + 1, T});
+1449:         {
+1450:             const Tensor* rows[] = {&p.router, &p.shared_score};
+1451:             ops::projection_fp32(x, rows, logits, s);
+1452:         }
+1453:         routing = {work_->alloc(DType::I32, {K, T}), work_->alloc(DType::FP32, {K, T}), work_->alloc(DType::FP32, {T})};
+1454:         if (!moe_fused_route_) {
+1455:             ops::moe_route(logits, K, routing, s);
+1456:             copy_route_tap();
+1457:         }
+1458:         // The dispatch writes the raw ids to the route log (same layout as routing.ids).
+1459:         std::int32_t* const log         = route_log(layer, static_cast<std::size_t>(K) * T);
+1460:         const DeviceSpan dispatch_bytes = work_->alloc_bytes(ops::moe_dispatch_bytes(E, K * T));
+1461:         dispatch                        = ops::carve_moe_dispatch(dispatch_bytes.data, E, K * T);
+1462:         if (moe_fused_route_) {
+1463:             // ForwardOptions::moe_fused_route: one launch for a call of at most 16 columns, the two Ops
+1464:             // otherwise; the tap then copies the same ids. When staging is bypassed (full VRAM cache)
+1465:             // and precast is active on Qwen4 decode/verify, piggyback precast onto the idle SMs of
+1466:             // route_dispatch_256_kernel so precast_kernel takes 0 ms!
+1467:             if (moe_precast_input_ && experts_.staging_slots == 0 &&
+1468:                 H == ops::offloaded_moe::kQwen4A3bShape.hidden && T <= ops::kMoeRouteDispatchColumns &&
+1469:                 E <= 256 && K * T <= 128) {
+1470:                 const DeviceSpan q_span = work_->alloc_bytes(static_cast<std::size_t>(T) * H);
+1471:                 const DeviceSpan d_span = work_->alloc_bytes(static_cast<std::size_t>(T) * (H / 32) * sizeof(float));
+1472:                 auto* q_ptr             = static_cast<std::int8_t*>(q_span.data);
+1473:                 auto* d_ptr             = static_cast<float*>(d_span.data);
+1474:                 if (ops::moe_route_dispatch_precast(logits, K, routing, dispatch, log, x, q_ptr, d_ptr, s)) {
+1475:                     fused_precast = ops::MoeA8Input{q_ptr, d_ptr};
+1476:                 }
+1477:             } else {
+1478:                 ops::moe_route_dispatch(logits, K, routing, dispatch, log, s);
+1479:             }
+1480:             copy_route_tap();
+### src/models/qwen4_exp/execution/forward.cpp lines 1550-1700
+1550:     // was allocated before the shared expert's tensors and the scope ends with the layer).
+1551:     if (cpu) { ops::moe_experts_cpu_wait(x, dispatch, source, max_jobs, expert_ws.data, outputs, s); }
+1552:     // ForwardOptions::lora: the selected sequences' routed ablation on every routed expert's output.
+1553:     if (lora_ != nullptr && lora_call_.any()) { apply_routed_ablation(*lora_, layer, outputs, K, lora_call_, s); }
+1554:     Tensor y = y_out != nullptr ? *y_out : work_->alloc(DType::BF16, {H, T});
+1555:     if (inject != nullptr && residual != nullptr) {
+1556:         ops::moe_combine_inject(outputs, routing, shared, y, *inject, *residual, s);
+1557:     } else {
+1558:         ops::moe_combine(outputs, routing, shared, y, s);
+1559:     }
+1560:     return y;
+1561: }
+1562: 
+1563: // ------------------------------------------------------------------------- several sequences
+1564: // Column b of a rows call is one decode step of slot slots[b]. The per-column Ops (embedding, the
+1565: // mixers, GGML Linears, norms, RoPE, the index query, MoE and the head) take the B columns as one
+1566: // call; the two BF16 Linears run one column at a time; the convolution windows, recurrent states and
+1567: // PLE histories are updated in each row's slot by the slotted Ops; the QSA Ops that read or write
+1568: // a row's KV, pooled keys and index-key tail run once per row through its own block table.
+1569: 
+1570: void Forward::run_rows(const ForwardRowsBatch& batch, Tensor& logits) {
+1571:     run_rows_front(batch);
+1572:     run_rows_back(batch, logits);
+1573: }
+1574: 
+1575: void Forward::run_rows_front(const ForwardRowsBatch& batch) {
+1576:     if (!rows_) { throw std::logic_error("Qwen4Exp forward: run_rows needs the slotted state"); }
+1577:     const auto B     = static_cast<std::int32_t>(batch.slots.size());
+1578:     const auto slots = static_cast<std::int32_t>(rows_->slot_state.size());
+1579:     bool distinct    = B >= 1 && B <= kMaxForwardRows;
+1580:     for (std::int32_t b = 0; distinct && b < B; ++b) {
+1581:         const std::int32_t slot = batch.slots[static_cast<std::size_t>(b)];
+1582:         distinct = slot >= 0 && slot < slots &&
+1583:                    std::find(batch.slots.begin(), batch.slots.begin() + b, slot) == batch.slots.begin() + b;
+1584:     }
+1585:     if (!distinct || batch.slot_ids.numel() != B || batch.ids.ne[0] != B || batch.positions.ne[0] != B ||
+1586:         batch.rope_positions.ne[0] != B || batch.rope_positions.ne[1] != 3 || batch.row_rope.ne[0] != 3 ||
+1587:         batch.row_rope.ne[1] != B || batch.block_start_rope.ne[0] != 3 || batch.block_start_rope.ne[1] != B ||
+1588:         (config_.ple && batch.ngram_rows.ne[2] != B)) { // no n-gram rows without a PLE layer
+1589:         throw std::invalid_argument("Qwen4Exp forward: rows batch geometry is invalid");
+1590:     }
+1591:     const cudaStream_t s = device_.stream;
+1592:     const std::int32_t H = dim(config_.hidden_size), W = dim(config_.residual_width());
+1593:     work_->reset();
+1594:     residual_ = work_->alloc(DType::BF16, {W, B});
+1595:     {
+1596:         auto scope = work_->scope();
+1597:         Tensor x0  = work_->alloc(DType::BF16, {H, B});
+1598:         embed(batch.ids, x0, s);
+1599:         ops::hyper_connection_expand(x0, dim(config_.hc.streams), residual_, s);
+1600:     }
+1601:     const std::uint32_t split = rows_layer();
+1602:     for (std::uint32_t l = 0; l < split; ++l) {
+1603:         try {
+1604:             layer_rows(l, batch);
+1605:         } catch (const std::exception& error) {
+1606:             throw std::runtime_error("qwen4_exp/rows/layers/" + std::to_string(l) + ": " + error.what());
+1607:         }
+1608:     }
+1609: }
+1610: 
+1611: void Forward::run_rows_back(const ForwardRowsBatch& batch, Tensor& logits) {
+1612:     const auto B = static_cast<std::int32_t>(batch.slots.size());
+1613:     if (residual_.data == nullptr || residual_.ne[1] != B || logits.dtype != DType::FP32 ||
+1614:         logits.ne[0] != dim(config_.vocab_size) || logits.ne[1] != B) {
+1615:         throw std::invalid_argument("Qwen4Exp forward: the rows back part needs its front's batch and FP32 logits");
+1616:     }
+1617:     const cudaStream_t s = device_.stream;
+1618:     for (std::uint32_t l = rows_layer(); l < config_.num_hidden_layers; ++l) {
+1619:         try {
+1620:             layer_rows(l, batch);
+1621:         } catch (const std::exception& error) {
+1622:             throw std::runtime_error("qwen4_exp/rows/layers/" + std::to_string(l) + ": " + error.what());
+1623:         }
+1624:     }
+1625:     if (batch.residual_out.data != nullptr) {
+1626:         if (batch.residual_out.bytes() != residual_.bytes()) {
+1627:             throw std::invalid_argument("Qwen4Exp forward: residual_out must be BF16 [S*H, B]");
+1628:         }
+1629:         CUDA_CHECK(cudaMemcpyAsync(batch.residual_out.data, residual_.data, residual_.bytes(),
+1630:                                    cudaMemcpyDeviceToDevice, s));
+1631:     }
+1632:     {
+1633:         auto scope     = work_->scope();
+1634:         Tensor final_x = mix(parameters_.final_mixer, residual_, nullptr);
+1635:         ops::projection_fp32(final_x, parameters_.output_head, logits, s);
+1636:     }
+1637:     residual_ = Tensor{};
+1638: }
+1639: 
+1640: void Forward::layer_rows(std::uint32_t layer, const ForwardRowsBatch& batch) {
+1641:     const cudaStream_t s = device_.stream;
+1642:     const std::int32_t B = residual_.ne[1];
+1643:     const auto& block    = parameters_.layers[layer];
+1644:     auto scope           = work_->scope();
+1645:     const LoraLayerScope lora(*this, layer, batch.lora, 1);
+1646:     if (block.ple) {
+1647:         ple_inject(*block.ple, residual_, batch.ngram_rows, /*columnwise=*/true, nullptr, rows_->state.ple_conv,
+1648:                    batch.slot_ids, batch.slot_ids);
+1649:     }
+1650:     Tensor inject = work_->alloc(DType::FP32, {dim(config_.hc.streams), B});
+1651:     Tensor xa     = mix(block.attn_hc, residual_, &inject);
+1652:     drafter_tap(layer, xa);
+1653:     const std::uint32_t compact = config_.compact_layer_indices[layer];
+1654:     Tensor y = config_.layer_types[layer] == MixerKind::Gdn
+1655:                    ? gdn_rows(std::get<GdnParameters>(block.mixer), xa, compact, batch)
+1656:                    : attention_rows(std::get<AttentionParameters>(block.mixer), xa, compact, batch);
+1657:     feed_forward(block, layer, y, inject, residual_, nullptr, /*cpu=*/nullptr);
+1658:     steer(layer, residual_, batch.steer);
+1659: }
+1660: 
+1661: Tensor Forward::gdn_rows(const GdnParameters& p, const Tensor& x, std::uint32_t index, const ForwardRowsBatch& batch) {
+1662:     const cudaStream_t s = device_.stream;
+1663:     const auto& g        = config_.gdn;
+1664:     const std::int32_t B = x.ne[1], H = dim(config_.hidden_size);
+1665:     const std::int32_t C = dim(g.conv_channels()), KW = dim(g.key_width()), VW = dim(g.value_width());
+1666:     const std::int32_t NV = dim(g.value_heads), NK = dim(g.key_heads), DK = dim(g.key_head_dim),
+1667:                        DV = dim(g.value_head_dim);
+1668:     Tensor qkv = work_->alloc(DType::BF16, {C, B});
+1669:     Tensor z   = work_->alloc(DType::BF16, {VW, B});
+1670:     project_pair(x, p.qkv, p.z, qkv, z, *work_, s, ggml_decode_mma_);
+1671:     Tensor ab = work_->alloc(DType::BF16, {2 * NV, B});
+1672:     project_verify(x, p.control, ab, /*columnwise=*/true);
+1673:     Tensor gate = work_->alloc(DType::FP32, {NV, B});
+1674:     Tensor beta = work_->alloc(DType::FP32, {NV, B});
+1675:     // a and b straight from the control projection's halves (no split), at the gate job's head counts.
+1676:     if (NV == 48 || NV == 32) {
+1677:         ops::gdn_gating_decay_packed(ab, p.decay, p.dt_bias, gate, beta, s);
+1678:     } else {
+1679:         Tensor a = work_->alloc(DType::BF16, {NV, B});
+1680:         Tensor b = work_->alloc(DType::BF16, {NV, B});
+1681:         Tensor* parts[] = {&a, &b};
+1682:         ops::split_rows(ab, parts, s);
+1683:         ops::gdn_gating_decay(a, b, p.decay, p.dt_bias, gate, beta, s);
+1684:     }
+1685: 
+1686:     // Each row's convolution window, read and replaced in its slot (the snapshot form at one column
+1687:     // per row: the same arithmetic as the single-sequence split form).
+1688:     Tensor conv     = work_->alloc(DType::BF16, {C, B});
+1689:     Tensor conv_out = conv.view({C, 1, B});
+1690:     ops::causal_conv1d_silu_snapshot(qkv.view({C, 1, B}), p.convolution, rows_->state.gdn_conv.at(index), Tensor{},
+1691:                                      batch.slot_ids, batch.slot_ids, conv_out, s);
+1692:     Tensor q = work_->alloc(DType::BF16, {KW, B});
+1693:     Tensor k = work_->alloc(DType::BF16, {KW, B});
+1694:     Tensor v = work_->alloc(DType::BF16, {VW, B});
+1695:     {
+1696:         Tensor* parts[] = {&q, &k, &v};
+1697:         ops::split_rows(conv, parts, s);
+1698:     }
+1699:     const GdnQk qk     = gdn_qk(q, k, DK, NK, NV, B, gdn_head_map_, *work_, s);
+1700:     const std::int32_t NQ = qk.q.ne[1];
+### src/models/qwen4_exp/execution/forward.cpp lines 1780-1930
+1780:                            p.index_key_norm, geometry, kv.block_table, tail, pooled, s);
+1781:         Tensor row_selected = selected.slice(1, b, 1);
+1782:         Tensor row_count    = counts.slice(0, b, 1);
+1783:         ops::qsa_select_blocks(iq.slice(2, b, 1), position, kv.block_table, pooled, geometry, {kv.max_visible_keys},
+1784:                                *work_, row_selected, row_count, device_.execution_view());
+1785:         Tensor row_out = out.slice(2, b, 1);
+1786:         ops::qsa_attention(qn.slice(2, b, 1), position, row_selected, row_count, {D, NH, KVH}, geometry, scale, cache,
+1787:                            *work_, row_out, device_.execution_view());
+1788:     }
+1789:     ops::sigmoid_mul(gate, out, s);
+1790:     Tensor y = work_->alloc(DType::BF16, {H, B});
+1791:     project(out.view({QW, B}), p.output, y, *work_, s, ggml_decode_mma_);
+1792:     adapt_mixer_output(out.view({QW, B}), y);
+1793:     return y;
+1794: }
+1795: 
+1796: // --------------------------------------------------------------------- a speculative round over several lanes
+1797: // Several rows' MTP verification at once (docs/maintainer/mtp-multi-row-lanes-design.md): row b's W
+1798: // columns batch into the dense Ops and the GDN recurrence (gated_delta_net_replay_record already
+1799: // takes a row dimension), and loop per row for QSA (no batched block-selection kernel exists; this
+1800: // reuses the exact single-sequence verify Ops ForwardVerify already uses for one row at W columns).
+1801: 
+1802: void Forward::run_rows_verify(const ForwardRowsVerifyBatch& batch, Tensor& logits) {
+1803:     run_rows_verify_front(batch);
+1804:     run_rows_verify_back(batch, logits);
+1805: }
+1806: 
+1807: void Forward::run_rows_verify_front(const ForwardRowsVerifyBatch& batch) {
+1808:     if (!rows_) { throw std::logic_error("Qwen4Exp forward: run_rows_verify needs the slotted state"); }
+1809:     if (batch.verify == nullptr) { throw std::invalid_argument("Qwen4Exp forward: run_rows_verify needs its verify scratch"); }
+1810:     const auto B     = static_cast<std::int32_t>(batch.slots.size());
+1811:     const auto W     = batch.width;
+1812:     const auto slots = static_cast<std::int32_t>(rows_->slot_state.size());
+1813:     bool distinct     = B >= 1 && W >= 1 && B <= kMaxForwardRows / std::max(W, 1);
+1814:     for (std::int32_t b = 0; distinct && b < B; ++b) {
+1815:         const std::int32_t slot = batch.slots[static_cast<std::size_t>(b)];
+1816:         distinct = slot >= 0 && slot < slots &&
+1817:                    std::find(batch.slots.begin(), batch.slots.begin() + b, slot) == batch.slots.begin() + b;
+1818:     }
+1819:     const std::int32_t T = B * W;
+1820:     if (!distinct || batch.slot_ids.numel() != B || batch.ids.ne[0] != T || batch.positions.ne[0] != T ||
+1821:         batch.rope_positions.ne[0] != T || batch.rope_positions.ne[1] != 3 || batch.block_start_rope.ne[0] != 3 ||
+1822:         batch.block_start_rope.ne[1] != B || (config_.ple && batch.ngram_rows.ne[2] != T)) {
+1823:         throw std::invalid_argument("Qwen4Exp forward: rows verify batch geometry is invalid");
+1824:     }
+1825:     const cudaStream_t s = device_.stream;
+1826:     const std::int32_t H = dim(config_.hidden_size), W32 = dim(config_.residual_width());
+1827:     work_->reset();
+1828:     residual_ = work_->alloc(DType::BF16, {W32, T});
+1829:     {
+1830:         auto scope = work_->scope();
+1831:         Tensor x0  = work_->alloc(DType::BF16, {H, T});
+1832:         embed(batch.ids, x0, s);
+1833:         ops::hyper_connection_expand(x0, dim(config_.hc.streams), residual_, s);
+1834:     }
+1835:     const std::uint32_t split = rows_layer();
+1836:     for (std::uint32_t l = 0; l < split; ++l) {
+1837:         try {
+1838:             layer_rows_verify(l, batch);
+1839:         } catch (const std::exception& error) {
+1840:             throw std::runtime_error("qwen4_exp/rows_verify/layers/" + std::to_string(l) + ": " + error.what());
+1841:         }
+1842:     }
+1843: }
+1844: 
+1845: void Forward::run_rows_verify_back(const ForwardRowsVerifyBatch& batch, Tensor& logits) {
+1846:     const auto B = static_cast<std::int32_t>(batch.slots.size()), W = batch.width, T = B * W;
+1847:     if (residual_.data == nullptr || residual_.ne[1] != T || logits.dtype != DType::FP32 ||
+1848:         logits.ne[0] != dim(config_.vocab_size) || logits.ne[1] != T) {
+1849:         throw std::invalid_argument("Qwen4Exp forward: the rows verify back part needs its front's batch and FP32 logits");
+1850:     }
+1851:     const cudaStream_t s = device_.stream;
+1852:     for (std::uint32_t l = rows_layer(); l < config_.num_hidden_layers; ++l) {
+1853:         try {
+1854:             layer_rows_verify(l, batch);
+1855:         } catch (const std::exception& error) {
+1856:             throw std::runtime_error("qwen4_exp/rows_verify/layers/" + std::to_string(l) + ": " + error.what());
+1857:         }
+1858:     }
+1859:     if (batch.residual_out.data != nullptr) {
+1860:         if (batch.residual_out.bytes() != residual_.bytes()) {
+1861:             throw std::invalid_argument("Qwen4Exp forward: residual_out must be BF16 [S*H, B*W]");
+1862:         }
+1863:         CUDA_CHECK(cudaMemcpyAsync(batch.residual_out.data, residual_.data, residual_.bytes(),
+1864:                                    cudaMemcpyDeviceToDevice, s));
+1865:     }
+1866:     {
+1867:         auto scope     = work_->scope();
+1868:         Tensor final_x = mix(parameters_.final_mixer, residual_, nullptr);
+1869:         ops::projection_fp32(final_x, parameters_.output_head, logits, s);
+1870:     }
+1871:     residual_ = Tensor{};
+1872: }
+1873: 
+1874: void Forward::layer_rows_verify(std::uint32_t layer, const ForwardRowsVerifyBatch& batch) {
+1875:     const cudaStream_t s = device_.stream;
+1876:     const std::int32_t T = residual_.ne[1];
+1877:     const auto& block    = parameters_.layers[layer];
+1878:     auto scope           = work_->scope();
+1879:     const LoraLayerScope lora(*this, layer, batch.lora,
+1880:                               batch.lora.data != nullptr ? T / static_cast<std::int32_t>(batch.lora.numel()) : 1);
+1881:     if (block.ple) {
+1882:         // The round's inputs are recorded for the commit fold (per row, [C, W, B] -- matching what
+1883:         // ple_conv_commit wants later); the forward call here needs the same storage flattened to
+1884:         // [C, T], since ple_gate/ple_conv_inject process every row's columns in one dense call. The
+1885:         // live PLE history is read but left unchanged (an empty destination), as the single-row
+1886:         // verify path does; source_slots is correctly one entry per row (ple_conv_inject takes
+1887:         // I32[sequences], not one per column). The records hold every lane ([C, W, lanes]); a round of
+1888:         // B < lanes rows uses the first B, so only those are flattened.
+1889:         const Tensor& records = batch.verify->ple_inputs;
+1890:         const auto rows       = static_cast<std::int32_t>(batch.slots.size());
+1891:         Tensor flat           = records.slice(2, 0, rows).view({records.ne[0], T});
+1892:         ple_inject(*block.ple, residual_, batch.ngram_rows, /*columnwise=*/true, &flat, rows_->state.ple_conv,
+1893:                   batch.slot_ids, Tensor{});
+1894:     }
+1895:     Tensor inject = work_->alloc(DType::FP32, {dim(config_.hc.streams), T});
+1896:     Tensor xa     = mix(block.attn_hc, residual_, &inject);
+1897:     drafter_tap(layer, xa);
+1898:     const std::uint32_t compact = config_.compact_layer_indices[layer];
+1899:     Tensor y = config_.layer_types[layer] == MixerKind::Gdn
+1900:                    ? gdn_rows_verify(std::get<GdnParameters>(block.mixer), xa, compact, batch)
+1901:                    : attention_rows_verify(std::get<AttentionParameters>(block.mixer), xa, compact, batch);
+1902:     // A rows-verify call always has batch.verify set (rows_verify_batch always supplies it, unlike
+1903:     // the single-row path's ForwardBatch), so the CPU-miss channel cpu_channels() would select for
+1904:     // it is unconditionally experts_.cpu -- passing nullptr here (as the original version did)
+1905:     // silently dropped every CPU-miss expert's contribution to a rows-verify round's logits instead
+1906:     // of routing it through the configured fallback (codepulse, PR #451).
+1907:     feed_forward(block, layer, y, inject, residual_, nullptr, &experts_.cpu);
+1908:     steer(layer, residual_, batch.steer);
+1909: }
+1910: 
+1911: Tensor Forward::gdn_rows_verify(const GdnParameters& p, const Tensor& x, std::uint32_t index,
+1912:                                 const ForwardRowsVerifyBatch& batch) {
+1913:     const cudaStream_t s = device_.stream;
+1914:     const auto& g        = config_.gdn;
+1915:     const std::int32_t B = static_cast<std::int32_t>(batch.slots.size()), W = batch.width;
+1916:     const std::int32_t T = x.ne[1], H = dim(config_.hidden_size);
+1917:     const std::int32_t C = dim(g.conv_channels()), KW = dim(g.key_width()), VW = dim(g.value_width());
+1918:     const std::int32_t NV = dim(g.value_heads), NK = dim(g.key_heads), DK = dim(g.key_head_dim), DV = dim(g.value_head_dim);
+1919:     GdnReplayRecordLayer records = batch.verify->gdn.layer(static_cast<std::int32_t>(index), B);
+1920:     // The round's inputs are projected straight into the replay records (recorded, per row), as the
+1921:     // single-row verify path does.
+1922:     Tensor qkv = records.conv.view({C, T});
+1923:     Tensor z   = work_->alloc(DType::BF16, {VW, T});
+1924:     project_pair(x, p.qkv, p.z, qkv, z, *work_, s, ggml_decode_mma_);
+1925:     Tensor ab = work_->alloc(DType::BF16, {2 * NV, T});
+1926:     project_verify(x, p.control, ab, /*columnwise=*/true);
+1927:     Tensor gate = work_->alloc(DType::FP32, {NV, T});
+1928:     Tensor beta = work_->alloc(DType::FP32, {NV, T});
+1929:     // a and b straight from the control projection's halves (no split), at the gate job's head counts.
+1930:     if (NV == 48 || NV == 32) {

@@ -1,0 +1,64 @@
+{
+ "simultaneous": [
+  {
+   "run": 0,
+   "wall_s": 32.43,
+   "per_port": {
+    "8080": {
+     "prompt_tokens": 29558,
+     "completion_tokens": 47,
+     "ttft_s": 25.976,
+     "decode_tps_wall": 71.2,
+     "prefill_tps_wall": 1137.9
+    },
+    "8090": {
+     "prompt_tokens": 29558,
+     "completion_tokens": 47,
+     "ttft_s": 31.336,
+     "decode_tps_wall": 42.9,
+     "prefill_tps_wall": 943.2
+    }
+   },
+   "agg_decode_tps_approx": 113.7
+  },
+  {
+   "run": 1,
+   "wall_s": 34.37,
+   "per_port": {
+    "8080": {
+     "prompt_tokens": 30960,
+     "completion_tokens": 69,
+     "ttft_s": 27.492,
+     "decode_tps_wall": 76.3,
+     "prefill_tps_wall": 1126.2
+    },
+    "8090": {
+     "prompt_tokens": 30960,
+     "completion_tokens": 69,
+     "ttft_s": 32.873,
+     "decode_tps_wall": 46.1,
+     "prefill_tps_wall": 941.8
+    }
+   },
+   "agg_decode_tps_approx": 122.1
+  }
+ ],
+ "solo": [
+  {
+   "port": "8080",
+   "prompt_tokens": 6,
+   "completion_tokens": 69,
+   "ttft_s": 0.083,
+   "decode_tps_wall": 78.6,
+   "prefill_tps_wall": 72.4
+  },
+  {
+   "port": "8090",
+   "prompt_tokens": 6,
+   "completion_tokens": 69,
+   "ttft_s": 0.126,
+   "decode_tps_wall": 46.9,
+   "prefill_tps_wall": 47.8
+  }
+ ]
+}

@@ -1,0 +1,769 @@
+
+---
+events:
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeDetermineSystem.cmake:205 (message)"
+      - "CMakeLists.txt:23 (project)"
+    message: |
+      The system is: Linux - 4.18.0-553.el8_10.ppc64le - ppc64le
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeDetermineCCompiler.cmake:123 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:23 (project)"
+    message: |
+      Compiling the C compiler identification source file "CMakeCCompilerId.c" succeeded.
+      Compiler: /opt/rh/gcc-toolset-12/root/usr/bin/gcc 
+      Build flags: 
+      Id flags:  
+      
+      The output was:
+      0
+      
+      
+      Compilation of the C compiler identification source "CMakeCCompilerId.c" produced "a.out"
+      
+      The C compiler identification is GNU, found in:
+        /mnt/hp-ex900/volta/build-hostonly/CMakeFiles/3.31.10/CompilerIdC/a.out
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeDetermineCXXCompiler.cmake:126 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:23 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" succeeded.
+      Compiler: /opt/rh/gcc-toolset-12/root/usr/bin/g++ 
+      Build flags: 
+      Id flags:  
+      
+      The output was:
+      0
+      
+      
+      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "a.out"
+      
+      The CXX compiler identification is GNU, found in:
+        /mnt/hp-ex900/volta/build-hostonly/CMakeFiles/3.31.10/CompilerIdCXX/a.out
+      
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeDetermineCompilerABI.cmake:74 (try_compile)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:23 (project)"
+    checks:
+      - "Detecting C compiler ABI info"
+    directories:
+      source: "/mnt/hp-ex900/volta/build-hostonly/CMakeFiles/CMakeScratch/TryCompile-XCK5u1"
+      binary: "/mnt/hp-ex900/volta/build-hostonly/CMakeFiles/CMakeScratch/TryCompile-XCK5u1"
+    cmakeVariables:
+      CMAKE_CUDA_ARCHITECTURES: "86"
+      CMAKE_C_FLAGS: ""
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-L/mnt/nvme/comfy/miniconda3/envs/comfy/lib -L/mnt/hp-ex900/deps/curl/lib -Wl,-rpath,/mnt/nvme/comfy/miniconda3/envs/comfy/lib -Wl,-rpath,/mnt/hp-ex900/deps/curl/lib"
+    buildResult:
+      variable: "CMAKE_C_ABI_COMPILED"
+      cached: true
+      stdout: |
+        Change Dir: '/mnt/hp-ex900/volta/build-hostonly/CMakeFiles/CMakeScratch/TryCompile-XCK5u1'
+        
+        Run Build Command(s): /usr/bin/ninja-build -v cmTC_a4a50
+        [1/2] /opt/rh/gcc-toolset-12/root/usr/bin/gcc   -v -o CMakeFiles/cmTC_a4a50.dir/CMakeCCompilerABI.c.o -c /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeCCompilerABI.c
+        Using built-in specs.
+        COLLECT_GCC=/opt/rh/gcc-toolset-12/root/usr/bin/gcc
+        OFFLOAD_TARGET_NAMES=nvptx-none
+        OFFLOAD_TARGET_DEFAULT=1
+        Target: ppc64le-redhat-linux
+        Configured with: ../configure --enable-bootstrap --enable-languages=c,c++,fortran,lto --prefix=/opt/rh/gcc-toolset-12/root/usr --mandir=/opt/rh/gcc-toolset-12/root/usr/share/man --infodir=/opt/rh/gcc-toolset-12/root/usr/share/info --with-bugurl=http://bugzilla.redhat.com/bugzilla --enable-shared --enable-threads=posix --enable-checking=release --enable-targets=powerpcle-linux --disable-multilib --with-system-zlib --enable-__cxa_atexit --disable-libunwind-exceptions --enable-gnu-unique-object --enable-linker-build-id --with-gcc-major-version-only --enable-libstdcxx-backtrace --with-linker-hash-style=gnu --enable-plugin --enable-initfini-array --with-isl=/builddir/build/BUILD/gcc-12.2.1-20221121/obj-ppc64le-redhat-linux/isl-install --enable-offload-targets=nvptx-none --without-cuda-driver --enable-offload-defaulted --enable-gnu-indirect-function --enable-secureplt --with-long-double-128 --with-long-double-format=ibm --with-cpu-32=power8 --with-tune-32=power8 --with-cpu-64=power8 --with-tune-64=power8 --build=ppc64le-redhat-linux
+        Thread model: posix
+        Supported LTO compression algorithms: zlib zstd
+        gcc version 12.2.1 20221121 (Red Hat 12.2.1-7) (GCC) 
+        COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_a4a50.dir/CMakeCCompilerABI.c.o' '-c' '-mtune=power8' '-mcpu=power8' '-dumpdir' 'CMakeFiles/cmTC_a4a50.dir/'
+         /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/cc1 -quiet -v /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeCCompilerABI.c -msecure-plt -quiet -dumpdir CMakeFiles/cmTC_a4a50.dir/ -dumpbase CMakeCCompilerABI.c.c -dumpbase-ext .c -mtune=power8 -mcpu=power8 -version -o /tmp/ccV3L65u.s
+        GNU C17 (GCC) version 12.2.1 20221121 (Red Hat 12.2.1-7) (ppc64le-redhat-linux)
+        	compiled by GNU C version 12.2.1 20221121 (Red Hat 12.2.1-7), GMP version 6.1.2, MPFR version 3.1.6-p2, MPC version 1.1.0, isl version isl-0.24-GMP
+        
+        warning: GMP header version 6.1.2 differs from library version 6.3.0.
+        GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
+        ignoring nonexistent directory "/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/include-fixed"
+        ignoring nonexistent directory "/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../ppc64le-redhat-linux/include"
+        #include "..." search starts here:
+        #include <...> search starts here:
+         /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/include
+         /usr/local/include
+         /opt/rh/gcc-toolset-12/root/usr/include
+         /usr/include
+        End of search list.
+        GNU C17 (GCC) version 12.2.1 20221121 (Red Hat 12.2.1-7) (ppc64le-redhat-linux)
+        	compiled by GNU C version 12.2.1 20221121 (Red Hat 12.2.1-7), GMP version 6.1.2, MPFR version 3.1.6-p2, MPC version 1.1.0, isl version isl-0.24-GMP
+        
+        warning: GMP header version 6.1.2 differs from library version 6.3.0.
+        GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
+        Compiler executable checksum: 755d5a85e1c38e277abee2992774f491
+        COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_a4a50.dir/CMakeCCompilerABI.c.o' '-c' '-mtune=power8' '-mcpu=power8' '-dumpdir' 'CMakeFiles/cmTC_a4a50.dir/'
+         /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/as -v -a64 -mpower8 -many -mlittle -o CMakeFiles/cmTC_a4a50.dir/CMakeCCompilerABI.c.o /tmp/ccV3L65u.s
+        GNU assembler version 2.38 (ppc64le-redhat-linux) using BFD version version 2.38-17.el8
+        COMPILER_PATH=/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/
+        LIBRARY_PATH=/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../:/lib/:/usr/lib/
+        COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_a4a50.dir/CMakeCCompilerABI.c.o' '-c' '-mtune=power8' '-mcpu=power8' '-dumpdir' 'CMakeFiles/cmTC_a4a50.dir/CMakeCCompilerABI.c.'
+        [2/2] : && /opt/rh/gcc-toolset-12/root/usr/bin/gcc  -L/mnt/nvme/comfy/miniconda3/envs/comfy/lib -L/mnt/hp-ex900/deps/curl/lib -Wl,-rpath,/mnt/nvme/comfy/miniconda3/envs/comfy/lib -Wl,-rpath,/mnt/hp-ex900/deps/curl/lib -v -Wl,-v CMakeFiles/cmTC_a4a50.dir/CMakeCCompilerABI.c.o -o cmTC_a4a50   && :
+        Using built-in specs.
+        COLLECT_GCC=/opt/rh/gcc-toolset-12/root/usr/bin/gcc
+        COLLECT_LTO_WRAPPER=/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/lto-wrapper
+        OFFLOAD_TARGET_NAMES=nvptx-none
+        OFFLOAD_TARGET_DEFAULT=1
+        Target: ppc64le-redhat-linux
+        Configured with: ../configure --enable-bootstrap --enable-languages=c,c++,fortran,lto --prefix=/opt/rh/gcc-toolset-12/root/usr --mandir=/opt/rh/gcc-toolset-12/root/usr/share/man --infodir=/opt/rh/gcc-toolset-12/root/usr/share/info --with-bugurl=http://bugzilla.redhat.com/bugzilla --enable-shared --enable-threads=posix --enable-checking=release --enable-targets=powerpcle-linux --disable-multilib --with-system-zlib --enable-__cxa_atexit --disable-libunwind-exceptions --enable-gnu-unique-object --enable-linker-build-id --with-gcc-major-version-only --enable-libstdcxx-backtrace --with-linker-hash-style=gnu --enable-plugin --enable-initfini-array --with-isl=/builddir/build/BUILD/gcc-12.2.1-20221121/obj-ppc64le-redhat-linux/isl-install --enable-offload-targets=nvptx-none --without-cuda-driver --enable-offload-defaulted --enable-gnu-indirect-function --enable-secureplt --with-long-double-128 --with-long-double-format=ibm --with-cpu-32=power8 --with-tune-32=power8 --with-cpu-64=power8 --with-tune-64=power8 --build=ppc64le-redhat-linux
+        Thread model: posix
+        Supported LTO compression algorithms: zlib zstd
+        gcc version 12.2.1 20221121 (Red Hat 12.2.1-7) (GCC) 
+        COMPILER_PATH=/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/
+        LIBRARY_PATH=/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../:/lib/:/usr/lib/
+        COLLECT_GCC_OPTIONS='-L/mnt/nvme/comfy/miniconda3/envs/comfy/lib' '-L/mnt/hp-ex900/deps/curl/lib' '-v' '-o' 'cmTC_a4a50' '-mtune=power8' '-mcpu=power8' '-dumpdir' 'cmTC_a4a50.'
+         /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/collect2 -plugin /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/liblto_plugin.so -plugin-opt=/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/lto-wrapper -plugin-opt=-fresolution=/tmp/cceC9QhU.res -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -V -m elf64lppc -dynamic-linker /lib64/ld64.so.2 -o cmTC_a4a50 /lib/../lib64/crt1.o /lib/../lib64/crti.o /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtbegin.o -L/mnt/nvme/comfy/miniconda3/envs/comfy/lib -L/mnt/hp-ex900/deps/curl/lib -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12 -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../.. -rpath /mnt/nvme/comfy/miniconda3/envs/comfy/lib -rpath /mnt/hp-ex900/deps/curl/lib -v CMakeFiles/cmTC_a4a50.dir/CMakeCCompilerABI.c.o -lgcc --push-state --as-needed -lgcc_s --pop-state -lc -lgcc --push-state --as-needed -lgcc_s --pop-state /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtend.o /lib/../lib64/crtn.o
+        collect2 version 12.2.1 20221121 (Red Hat 12.2.1-7)
+        /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/ld -plugin /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/liblto_plugin.so -plugin-opt=/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/lto-wrapper -plugin-opt=-fresolution=/tmp/cceC9QhU.res -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -V -m elf64lppc -dynamic-linker /lib64/ld64.so.2 -o cmTC_a4a50 /lib/../lib64/crt1.o /lib/../lib64/crti.o /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtbegin.o -L/mnt/nvme/comfy/miniconda3/envs/comfy/lib -L/mnt/hp-ex900/deps/curl/lib -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12 -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../.. -rpath /mnt/nvme/comfy/miniconda3/envs/comfy/lib -rpath /mnt/hp-ex900/deps/curl/lib -v CMakeFiles/cmTC_a4a50.dir/CMakeCCompilerABI.c.o -lgcc --push-state --as-needed -lgcc_s --pop-state -lc -lgcc --push-state --as-needed -lgcc_s --pop-state /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtend.o /lib/../lib64/crtn.o
+        GNU ld version 2.38-17.el8
+          Supported emulations:
+           elf64lppc
+           elf32lppc
+           elf32lppclinux
+           elf32lppcsim
+           elf64ppc
+           elf32ppc
+           elf32ppclinux
+           elf32ppcsim
+           elf32_spu
+           i386pep
+           i386pe
+           elf64bpf
+        GNU ld version 2.38-17.el8
+        COLLECT_GCC_OPTIONS='-L/mnt/nvme/comfy/miniconda3/envs/comfy/lib' '-L/mnt/hp-ex900/deps/curl/lib' '-v' '-o' 'cmTC_a4a50' '-mtune=power8' '-mcpu=power8' '-dumpdir' 'cmTC_a4a50.'
+        
+      exitCode: 0
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeDetermineCompilerABI.cmake:182 (message)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:23 (project)"
+    message: |
+      Parsed C implicit include dir info: rv=done
+        found start of include info
+        found start of implicit include info
+          add: [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/include]
+          add: [/usr/local/include]
+          add: [/opt/rh/gcc-toolset-12/root/usr/include]
+          add: [/usr/include]
+        end of search list found
+        collapse include dir [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/include] ==> [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/include]
+        collapse include dir [/usr/local/include] ==> [/usr/local/include]
+        collapse include dir [/opt/rh/gcc-toolset-12/root/usr/include] ==> [/opt/rh/gcc-toolset-12/root/usr/include]
+        collapse include dir [/usr/include] ==> [/usr/include]
+        implicit include dirs: [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/include;/usr/local/include;/opt/rh/gcc-toolset-12/root/usr/include;/usr/include]
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeDetermineCompilerABI.cmake:218 (message)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:23 (project)"
+    message: |
+      Parsed C implicit link information:
+        link line regex: [^( *|.*[/\\])(ld[0-9]*(\\.[a-z]+)?|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
+        linker tool regex: [^[ 	]*(->|")?[ 	]*(([^"]*[/\\])?(ld[0-9]*(\\.[a-z]+)?))("|,| |$)]
+        ignore line: [Change Dir: '/mnt/hp-ex900/volta/build-hostonly/CMakeFiles/CMakeScratch/TryCompile-XCK5u1']
+        ignore line: []
+        ignore line: [Run Build Command(s): /usr/bin/ninja-build -v cmTC_a4a50]
+        ignore line: [[1/2] /opt/rh/gcc-toolset-12/root/usr/bin/gcc   -v -o CMakeFiles/cmTC_a4a50.dir/CMakeCCompilerABI.c.o -c /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeCCompilerABI.c]
+        ignore line: [Using built-in specs.]
+        ignore line: [COLLECT_GCC=/opt/rh/gcc-toolset-12/root/usr/bin/gcc]
+        ignore line: [OFFLOAD_TARGET_NAMES=nvptx-none]
+        ignore line: [OFFLOAD_TARGET_DEFAULT=1]
+        ignore line: [Target: ppc64le-redhat-linux]
+        ignore line: [Configured with: ../configure --enable-bootstrap --enable-languages=c c++ fortran lto --prefix=/opt/rh/gcc-toolset-12/root/usr --mandir=/opt/rh/gcc-toolset-12/root/usr/share/man --infodir=/opt/rh/gcc-toolset-12/root/usr/share/info --with-bugurl=http://bugzilla.redhat.com/bugzilla --enable-shared --enable-threads=posix --enable-checking=release --enable-targets=powerpcle-linux --disable-multilib --with-system-zlib --enable-__cxa_atexit --disable-libunwind-exceptions --enable-gnu-unique-object --enable-linker-build-id --with-gcc-major-version-only --enable-libstdcxx-backtrace --with-linker-hash-style=gnu --enable-plugin --enable-initfini-array --with-isl=/builddir/build/BUILD/gcc-12.2.1-20221121/obj-ppc64le-redhat-linux/isl-install --enable-offload-targets=nvptx-none --without-cuda-driver --enable-offload-defaulted --enable-gnu-indirect-function --enable-secureplt --with-long-double-128 --with-long-double-format=ibm --with-cpu-32=power8 --with-tune-32=power8 --with-cpu-64=power8 --with-tune-64=power8 --build=ppc64le-redhat-linux]
+        ignore line: [Thread model: posix]
+        ignore line: [Supported LTO compression algorithms: zlib zstd]
+        ignore line: [gcc version 12.2.1 20221121 (Red Hat 12.2.1-7) (GCC) ]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_a4a50.dir/CMakeCCompilerABI.c.o' '-c' '-mtune=power8' '-mcpu=power8' '-dumpdir' 'CMakeFiles/cmTC_a4a50.dir/']
+        ignore line: [ /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/cc1 -quiet -v /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeCCompilerABI.c -msecure-plt -quiet -dumpdir CMakeFiles/cmTC_a4a50.dir/ -dumpbase CMakeCCompilerABI.c.c -dumpbase-ext .c -mtune=power8 -mcpu=power8 -version -o /tmp/ccV3L65u.s]
+        ignore line: [GNU C17 (GCC) version 12.2.1 20221121 (Red Hat 12.2.1-7) (ppc64le-redhat-linux)]
+        ignore line: [	compiled by GNU C version 12.2.1 20221121 (Red Hat 12.2.1-7)  GMP version 6.1.2  MPFR version 3.1.6-p2  MPC version 1.1.0  isl version isl-0.24-GMP]
+        ignore line: []
+        ignore line: [warning: GMP header version 6.1.2 differs from library version 6.3.0.]
+        ignore line: [GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072]
+        ignore line: [ignoring nonexistent directory "/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/include-fixed"]
+        ignore line: [ignoring nonexistent directory "/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../ppc64le-redhat-linux/include"]
+        ignore line: [#include "..." search starts here:]
+        ignore line: [#include <...> search starts here:]
+        ignore line: [ /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/include]
+        ignore line: [ /usr/local/include]
+        ignore line: [ /opt/rh/gcc-toolset-12/root/usr/include]
+        ignore line: [ /usr/include]
+        ignore line: [End of search list.]
+        ignore line: [GNU C17 (GCC) version 12.2.1 20221121 (Red Hat 12.2.1-7) (ppc64le-redhat-linux)]
+        ignore line: [	compiled by GNU C version 12.2.1 20221121 (Red Hat 12.2.1-7)  GMP version 6.1.2  MPFR version 3.1.6-p2  MPC version 1.1.0  isl version isl-0.24-GMP]
+        ignore line: []
+        ignore line: [warning: GMP header version 6.1.2 differs from library version 6.3.0.]
+        ignore line: [GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072]
+        ignore line: [Compiler executable checksum: 755d5a85e1c38e277abee2992774f491]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_a4a50.dir/CMakeCCompilerABI.c.o' '-c' '-mtune=power8' '-mcpu=power8' '-dumpdir' 'CMakeFiles/cmTC_a4a50.dir/']
+        ignore line: [ /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/as -v -a64 -mpower8 -many -mlittle -o CMakeFiles/cmTC_a4a50.dir/CMakeCCompilerABI.c.o /tmp/ccV3L65u.s]
+        ignore line: [GNU assembler version 2.38 (ppc64le-redhat-linux) using BFD version version 2.38-17.el8]
+        ignore line: [COMPILER_PATH=/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/]
+        ignore line: [LIBRARY_PATH=/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../:/lib/:/usr/lib/]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_a4a50.dir/CMakeCCompilerABI.c.o' '-c' '-mtune=power8' '-mcpu=power8' '-dumpdir' 'CMakeFiles/cmTC_a4a50.dir/CMakeCCompilerABI.c.']
+        ignore line: [[2/2] : && /opt/rh/gcc-toolset-12/root/usr/bin/gcc  -L/mnt/nvme/comfy/miniconda3/envs/comfy/lib -L/mnt/hp-ex900/deps/curl/lib -Wl -rpath /mnt/nvme/comfy/miniconda3/envs/comfy/lib -Wl -rpath /mnt/hp-ex900/deps/curl/lib -v -Wl -v CMakeFiles/cmTC_a4a50.dir/CMakeCCompilerABI.c.o -o cmTC_a4a50   && :]
+        ignore line: [Using built-in specs.]
+        ignore line: [COLLECT_GCC=/opt/rh/gcc-toolset-12/root/usr/bin/gcc]
+        ignore line: [COLLECT_LTO_WRAPPER=/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/lto-wrapper]
+        ignore line: [OFFLOAD_TARGET_NAMES=nvptx-none]
+        ignore line: [OFFLOAD_TARGET_DEFAULT=1]
+        ignore line: [Target: ppc64le-redhat-linux]
+        ignore line: [Configured with: ../configure --enable-bootstrap --enable-languages=c c++ fortran lto --prefix=/opt/rh/gcc-toolset-12/root/usr --mandir=/opt/rh/gcc-toolset-12/root/usr/share/man --infodir=/opt/rh/gcc-toolset-12/root/usr/share/info --with-bugurl=http://bugzilla.redhat.com/bugzilla --enable-shared --enable-threads=posix --enable-checking=release --enable-targets=powerpcle-linux --disable-multilib --with-system-zlib --enable-__cxa_atexit --disable-libunwind-exceptions --enable-gnu-unique-object --enable-linker-build-id --with-gcc-major-version-only --enable-libstdcxx-backtrace --with-linker-hash-style=gnu --enable-plugin --enable-initfini-array --with-isl=/builddir/build/BUILD/gcc-12.2.1-20221121/obj-ppc64le-redhat-linux/isl-install --enable-offload-targets=nvptx-none --without-cuda-driver --enable-offload-defaulted --enable-gnu-indirect-function --enable-secureplt --with-long-double-128 --with-long-double-format=ibm --with-cpu-32=power8 --with-tune-32=power8 --with-cpu-64=power8 --with-tune-64=power8 --build=ppc64le-redhat-linux]
+        ignore line: [Thread model: posix]
+        ignore line: [Supported LTO compression algorithms: zlib zstd]
+        ignore line: [gcc version 12.2.1 20221121 (Red Hat 12.2.1-7) (GCC) ]
+        ignore line: [COMPILER_PATH=/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/]
+        ignore line: [LIBRARY_PATH=/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../:/lib/:/usr/lib/]
+        ignore line: [COLLECT_GCC_OPTIONS='-L/mnt/nvme/comfy/miniconda3/envs/comfy/lib' '-L/mnt/hp-ex900/deps/curl/lib' '-v' '-o' 'cmTC_a4a50' '-mtune=power8' '-mcpu=power8' '-dumpdir' 'cmTC_a4a50.']
+        link line: [ /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/collect2 -plugin /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/liblto_plugin.so -plugin-opt=/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/lto-wrapper -plugin-opt=-fresolution=/tmp/cceC9QhU.res -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -V -m elf64lppc -dynamic-linker /lib64/ld64.so.2 -o cmTC_a4a50 /lib/../lib64/crt1.o /lib/../lib64/crti.o /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtbegin.o -L/mnt/nvme/comfy/miniconda3/envs/comfy/lib -L/mnt/hp-ex900/deps/curl/lib -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12 -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../.. -rpath /mnt/nvme/comfy/miniconda3/envs/comfy/lib -rpath /mnt/hp-ex900/deps/curl/lib -v CMakeFiles/cmTC_a4a50.dir/CMakeCCompilerABI.c.o -lgcc --push-state --as-needed -lgcc_s --pop-state -lc -lgcc --push-state --as-needed -lgcc_s --pop-state /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtend.o /lib/../lib64/crtn.o]
+          arg [/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/collect2] ==> ignore
+          arg [-plugin] ==> ignore
+          arg [/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/liblto_plugin.so] ==> ignore
+          arg [-plugin-opt=/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/lto-wrapper] ==> ignore
+          arg [-plugin-opt=-fresolution=/tmp/cceC9QhU.res] ==> ignore
+          arg [-plugin-opt=-pass-through=-lgcc] ==> ignore
+          arg [-plugin-opt=-pass-through=-lgcc_s] ==> ignore
+          arg [-plugin-opt=-pass-through=-lc] ==> ignore
+          arg [-plugin-opt=-pass-through=-lgcc] ==> ignore
+          arg [-plugin-opt=-pass-through=-lgcc_s] ==> ignore
+          arg [--build-id] ==> ignore
+          arg [--no-add-needed] ==> ignore
+          arg [--eh-frame-hdr] ==> ignore
+          arg [--hash-style=gnu] ==> ignore
+          arg [-V] ==> ignore
+          arg [-m] ==> ignore
+          arg [elf64lppc] ==> ignore
+          arg [-dynamic-linker] ==> ignore
+          arg [/lib64/ld64.so.2] ==> ignore
+          arg [-o] ==> ignore
+          arg [cmTC_a4a50] ==> ignore
+          arg [/lib/../lib64/crt1.o] ==> obj [/lib/../lib64/crt1.o]
+          arg [/lib/../lib64/crti.o] ==> obj [/lib/../lib64/crti.o]
+          arg [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtbegin.o] ==> obj [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtbegin.o]
+          arg [-L/mnt/nvme/comfy/miniconda3/envs/comfy/lib] ==> dir [/mnt/nvme/comfy/miniconda3/envs/comfy/lib]
+          arg [-L/mnt/hp-ex900/deps/curl/lib] ==> dir [/mnt/hp-ex900/deps/curl/lib]
+          arg [-L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12] ==> dir [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12]
+          arg [-L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../lib64] ==> dir [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../lib64]
+          arg [-L/lib/../lib64] ==> dir [/lib/../lib64]
+          arg [-L/usr/lib/../lib64] ==> dir [/usr/lib/../lib64]
+          arg [-L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../..] ==> dir [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../..]
+          arg [-rpath] ==> ignore
+          arg [/mnt/nvme/comfy/miniconda3/envs/comfy/lib] ==> ignore
+          arg [-rpath] ==> ignore
+          arg [/mnt/hp-ex900/deps/curl/lib] ==> ignore
+          arg [-v] ==> ignore
+          arg [CMakeFiles/cmTC_a4a50.dir/CMakeCCompilerABI.c.o] ==> ignore
+          arg [-lgcc] ==> lib [gcc]
+          arg [--push-state] ==> ignore
+          arg [--as-needed] ==> ignore
+          arg [-lgcc_s] ==> lib [gcc_s]
+          arg [--pop-state] ==> ignore
+          arg [-lc] ==> lib [c]
+          arg [-lgcc] ==> lib [gcc]
+          arg [--push-state] ==> ignore
+          arg [--as-needed] ==> ignore
+          arg [-lgcc_s] ==> lib [gcc_s]
+          arg [--pop-state] ==> ignore
+          arg [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtend.o] ==> obj [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtend.o]
+          arg [/lib/../lib64/crtn.o] ==> obj [/lib/../lib64/crtn.o]
+        ignore line: [collect2 version 12.2.1 20221121 (Red Hat 12.2.1-7)]
+        ignore line: [/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/ld -plugin /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/liblto_plugin.so -plugin-opt=/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/lto-wrapper -plugin-opt=-fresolution=/tmp/cceC9QhU.res -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -V -m elf64lppc -dynamic-linker /lib64/ld64.so.2 -o cmTC_a4a50 /lib/../lib64/crt1.o /lib/../lib64/crti.o /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtbegin.o -L/mnt/nvme/comfy/miniconda3/envs/comfy/lib -L/mnt/hp-ex900/deps/curl/lib -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12 -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../.. -rpath /mnt/nvme/comfy/miniconda3/envs/comfy/lib -rpath /mnt/hp-ex900/deps/curl/lib -v CMakeFiles/cmTC_a4a50.dir/CMakeCCompilerABI.c.o -lgcc --push-state --as-needed -lgcc_s --pop-state -lc -lgcc --push-state --as-needed -lgcc_s --pop-state /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtend.o /lib/../lib64/crtn.o]
+        linker tool for 'C': /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/ld
+        collapse obj [/lib/../lib64/crt1.o] ==> [/lib64/crt1.o]
+        collapse obj [/lib/../lib64/crti.o] ==> [/lib64/crti.o]
+        collapse obj [/lib/../lib64/crtn.o] ==> [/lib64/crtn.o]
+        collapse library dir [/mnt/nvme/comfy/miniconda3/envs/comfy/lib] ==> [/mnt/nvme/comfy/miniconda3/envs/comfy/lib]
+        collapse library dir [/mnt/hp-ex900/deps/curl/lib] ==> [/mnt/hp-ex900/deps/curl/lib]
+        collapse library dir [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12] ==> [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12]
+        collapse library dir [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../lib64] ==> [/opt/rh/gcc-toolset-12/root/usr/lib64]
+        collapse library dir [/lib/../lib64] ==> [/lib64]
+        collapse library dir [/usr/lib/../lib64] ==> [/usr/lib64]
+        collapse library dir [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../..] ==> [/opt/rh/gcc-toolset-12/root/usr/lib]
+        implicit libs: [gcc;gcc_s;c;gcc;gcc_s]
+        implicit objs: [/lib64/crt1.o;/lib64/crti.o;/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtbegin.o;/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtend.o;/lib64/crtn.o]
+        implicit dirs: [/mnt/nvme/comfy/miniconda3/envs/comfy/lib;/mnt/hp-ex900/deps/curl/lib;/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12;/opt/rh/gcc-toolset-12/root/usr/lib64;/lib64;/usr/lib64;/opt/rh/gcc-toolset-12/root/usr/lib]
+        implicit fwks: []
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/Internal/CMakeDetermineLinkerId.cmake:40 (message)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeDetermineCompilerABI.cmake:255 (cmake_determine_linker_id)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:23 (project)"
+    message: |
+      Running the C compiler's linker: "/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/ld" "-v"
+      GNU ld version 2.38-17.el8
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeDetermineCompilerABI.cmake:74 (try_compile)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:23 (project)"
+    checks:
+      - "Detecting CXX compiler ABI info"
+    directories:
+      source: "/mnt/hp-ex900/volta/build-hostonly/CMakeFiles/CMakeScratch/TryCompile-asGKqG"
+      binary: "/mnt/hp-ex900/volta/build-hostonly/CMakeFiles/CMakeScratch/TryCompile-asGKqG"
+    cmakeVariables:
+      CMAKE_CUDA_ARCHITECTURES: "86"
+      CMAKE_CXX_FLAGS: ""
+      CMAKE_CXX_FLAGS_DEBUG: "-g"
+      CMAKE_CXX_SCAN_FOR_MODULES: "OFF"
+      CMAKE_EXE_LINKER_FLAGS: "-L/mnt/nvme/comfy/miniconda3/envs/comfy/lib -L/mnt/hp-ex900/deps/curl/lib -Wl,-rpath,/mnt/nvme/comfy/miniconda3/envs/comfy/lib -Wl,-rpath,/mnt/hp-ex900/deps/curl/lib"
+    buildResult:
+      variable: "CMAKE_CXX_ABI_COMPILED"
+      cached: true
+      stdout: |
+        Change Dir: '/mnt/hp-ex900/volta/build-hostonly/CMakeFiles/CMakeScratch/TryCompile-asGKqG'
+        
+        Run Build Command(s): /usr/bin/ninja-build -v cmTC_54289
+        [1/2] /opt/rh/gcc-toolset-12/root/usr/bin/g++   -v -o CMakeFiles/cmTC_54289.dir/CMakeCXXCompilerABI.cpp.o -c /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeCXXCompilerABI.cpp
+        Using built-in specs.
+        COLLECT_GCC=/opt/rh/gcc-toolset-12/root/usr/bin/g++
+        OFFLOAD_TARGET_NAMES=nvptx-none
+        OFFLOAD_TARGET_DEFAULT=1
+        Target: ppc64le-redhat-linux
+        Configured with: ../configure --enable-bootstrap --enable-languages=c,c++,fortran,lto --prefix=/opt/rh/gcc-toolset-12/root/usr --mandir=/opt/rh/gcc-toolset-12/root/usr/share/man --infodir=/opt/rh/gcc-toolset-12/root/usr/share/info --with-bugurl=http://bugzilla.redhat.com/bugzilla --enable-shared --enable-threads=posix --enable-checking=release --enable-targets=powerpcle-linux --disable-multilib --with-system-zlib --enable-__cxa_atexit --disable-libunwind-exceptions --enable-gnu-unique-object --enable-linker-build-id --with-gcc-major-version-only --enable-libstdcxx-backtrace --with-linker-hash-style=gnu --enable-plugin --enable-initfini-array --with-isl=/builddir/build/BUILD/gcc-12.2.1-20221121/obj-ppc64le-redhat-linux/isl-install --enable-offload-targets=nvptx-none --without-cuda-driver --enable-offload-defaulted --enable-gnu-indirect-function --enable-secureplt --with-long-double-128 --with-long-double-format=ibm --with-cpu-32=power8 --with-tune-32=power8 --with-cpu-64=power8 --with-tune-64=power8 --build=ppc64le-redhat-linux
+        Thread model: posix
+        Supported LTO compression algorithms: zlib zstd
+        gcc version 12.2.1 20221121 (Red Hat 12.2.1-7) (GCC) 
+        COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_54289.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=power8' '-mcpu=power8' '-dumpdir' 'CMakeFiles/cmTC_54289.dir/'
+         /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/cc1plus -quiet -v -D_GNU_SOURCE /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeCXXCompilerABI.cpp -msecure-plt -quiet -dumpdir CMakeFiles/cmTC_54289.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mtune=power8 -mcpu=power8 -version -o /tmp/ccknObmY.s
+        GNU C++17 (GCC) version 12.2.1 20221121 (Red Hat 12.2.1-7) (ppc64le-redhat-linux)
+        	compiled by GNU C version 12.2.1 20221121 (Red Hat 12.2.1-7), GMP version 6.1.2, MPFR version 3.1.6-p2, MPC version 1.1.0, isl version isl-0.24-GMP
+        
+        warning: GMP header version 6.1.2 differs from library version 6.3.0.
+        GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
+        ignoring nonexistent directory "/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/include-fixed"
+        ignoring nonexistent directory "/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../ppc64le-redhat-linux/include"
+        #include "..." search starts here:
+        #include <...> search starts here:
+         /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../include/c++/12
+         /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../include/c++/12/ppc64le-redhat-linux
+         /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../include/c++/12/backward
+         /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/include
+         /usr/local/include
+         /opt/rh/gcc-toolset-12/root/usr/include
+         /usr/include
+        End of search list.
+        GNU C++17 (GCC) version 12.2.1 20221121 (Red Hat 12.2.1-7) (ppc64le-redhat-linux)
+        	compiled by GNU C version 12.2.1 20221121 (Red Hat 12.2.1-7), GMP version 6.1.2, MPFR version 3.1.6-p2, MPC version 1.1.0, isl version isl-0.24-GMP
+        
+        warning: GMP header version 6.1.2 differs from library version 6.3.0.
+        GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
+        Compiler executable checksum: c6b35b1dc7167c1ec582ab935bcaae79
+        COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_54289.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=power8' '-mcpu=power8' '-dumpdir' 'CMakeFiles/cmTC_54289.dir/'
+         /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/as -v -a64 -mpower8 -many -mlittle -o CMakeFiles/cmTC_54289.dir/CMakeCXXCompilerABI.cpp.o /tmp/ccknObmY.s
+        GNU assembler version 2.38 (ppc64le-redhat-linux) using BFD version version 2.38-17.el8
+        COMPILER_PATH=/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/
+        LIBRARY_PATH=/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../:/lib/:/usr/lib/
+        COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_54289.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=power8' '-mcpu=power8' '-dumpdir' 'CMakeFiles/cmTC_54289.dir/CMakeCXXCompilerABI.cpp.'
+        [2/2] : && /opt/rh/gcc-toolset-12/root/usr/bin/g++  -L/mnt/nvme/comfy/miniconda3/envs/comfy/lib -L/mnt/hp-ex900/deps/curl/lib -Wl,-rpath,/mnt/nvme/comfy/miniconda3/envs/comfy/lib -Wl,-rpath,/mnt/hp-ex900/deps/curl/lib -v -Wl,-v CMakeFiles/cmTC_54289.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_54289   && :
+        Using built-in specs.
+        COLLECT_GCC=/opt/rh/gcc-toolset-12/root/usr/bin/g++
+        COLLECT_LTO_WRAPPER=/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/lto-wrapper
+        OFFLOAD_TARGET_NAMES=nvptx-none
+        OFFLOAD_TARGET_DEFAULT=1
+        Target: ppc64le-redhat-linux
+        Configured with: ../configure --enable-bootstrap --enable-languages=c,c++,fortran,lto --prefix=/opt/rh/gcc-toolset-12/root/usr --mandir=/opt/rh/gcc-toolset-12/root/usr/share/man --infodir=/opt/rh/gcc-toolset-12/root/usr/share/info --with-bugurl=http://bugzilla.redhat.com/bugzilla --enable-shared --enable-threads=posix --enable-checking=release --enable-targets=powerpcle-linux --disable-multilib --with-system-zlib --enable-__cxa_atexit --disable-libunwind-exceptions --enable-gnu-unique-object --enable-linker-build-id --with-gcc-major-version-only --enable-libstdcxx-backtrace --with-linker-hash-style=gnu --enable-plugin --enable-initfini-array --with-isl=/builddir/build/BUILD/gcc-12.2.1-20221121/obj-ppc64le-redhat-linux/isl-install --enable-offload-targets=nvptx-none --without-cuda-driver --enable-offload-defaulted --enable-gnu-indirect-function --enable-secureplt --with-long-double-128 --with-long-double-format=ibm --with-cpu-32=power8 --with-tune-32=power8 --with-cpu-64=power8 --with-tune-64=power8 --build=ppc64le-redhat-linux
+        Thread model: posix
+        Supported LTO compression algorithms: zlib zstd
+        gcc version 12.2.1 20221121 (Red Hat 12.2.1-7) (GCC) 
+        COMPILER_PATH=/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/
+        LIBRARY_PATH=/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../:/lib/:/usr/lib/
+        COLLECT_GCC_OPTIONS='-L/mnt/nvme/comfy/miniconda3/envs/comfy/lib' '-L/mnt/hp-ex900/deps/curl/lib' '-v' '-o' 'cmTC_54289' '-shared-libgcc' '-mtune=power8' '-mcpu=power8' '-dumpdir' 'cmTC_54289.'
+         /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/collect2 -plugin /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/liblto_plugin.so -plugin-opt=/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/lto-wrapper -plugin-opt=-fresolution=/tmp/ccaHmo3M.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -V -m elf64lppc -dynamic-linker /lib64/ld64.so.2 -o cmTC_54289 /lib/../lib64/crt1.o /lib/../lib64/crti.o /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtbegin.o -L/mnt/nvme/comfy/miniconda3/envs/comfy/lib -L/mnt/hp-ex900/deps/curl/lib -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12 -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../.. -rpath /mnt/nvme/comfy/miniconda3/envs/comfy/lib -rpath /mnt/hp-ex900/deps/curl/lib -v CMakeFiles/cmTC_54289.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -lc -lgcc_s -lgcc /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtend.o /lib/../lib64/crtn.o
+        collect2 version 12.2.1 20221121 (Red Hat 12.2.1-7)
+        /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/ld -plugin /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/liblto_plugin.so -plugin-opt=/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/lto-wrapper -plugin-opt=-fresolution=/tmp/ccaHmo3M.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -V -m elf64lppc -dynamic-linker /lib64/ld64.so.2 -o cmTC_54289 /lib/../lib64/crt1.o /lib/../lib64/crti.o /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtbegin.o -L/mnt/nvme/comfy/miniconda3/envs/comfy/lib -L/mnt/hp-ex900/deps/curl/lib -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12 -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../.. -rpath /mnt/nvme/comfy/miniconda3/envs/comfy/lib -rpath /mnt/hp-ex900/deps/curl/lib -v CMakeFiles/cmTC_54289.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -lc -lgcc_s -lgcc /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtend.o /lib/../lib64/crtn.o
+        GNU ld version 2.38-17.el8
+          Supported emulations:
+           elf64lppc
+           elf32lppc
+           elf32lppclinux
+           elf32lppcsim
+           elf64ppc
+           elf32ppc
+           elf32ppclinux
+           elf32ppcsim
+           elf32_spu
+           i386pep
+           i386pe
+           elf64bpf
+        GNU ld version 2.38-17.el8
+        COLLECT_GCC_OPTIONS='-L/mnt/nvme/comfy/miniconda3/envs/comfy/lib' '-L/mnt/hp-ex900/deps/curl/lib' '-v' '-o' 'cmTC_54289' '-shared-libgcc' '-mtune=power8' '-mcpu=power8' '-dumpdir' 'cmTC_54289.'
+        
+      exitCode: 0
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeDetermineCompilerABI.cmake:182 (message)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:23 (project)"
+    message: |
+      Parsed CXX implicit include dir info: rv=done
+        found start of include info
+        found start of implicit include info
+          add: [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../include/c++/12]
+          add: [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../include/c++/12/ppc64le-redhat-linux]
+          add: [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../include/c++/12/backward]
+          add: [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/include]
+          add: [/usr/local/include]
+          add: [/opt/rh/gcc-toolset-12/root/usr/include]
+          add: [/usr/include]
+        end of search list found
+        collapse include dir [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../include/c++/12] ==> [/opt/rh/gcc-toolset-12/root/usr/include/c++/12]
+        collapse include dir [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../include/c++/12/ppc64le-redhat-linux] ==> [/opt/rh/gcc-toolset-12/root/usr/include/c++/12/ppc64le-redhat-linux]
+        collapse include dir [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../include/c++/12/backward] ==> [/opt/rh/gcc-toolset-12/root/usr/include/c++/12/backward]
+        collapse include dir [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/include] ==> [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/include]
+        collapse include dir [/usr/local/include] ==> [/usr/local/include]
+        collapse include dir [/opt/rh/gcc-toolset-12/root/usr/include] ==> [/opt/rh/gcc-toolset-12/root/usr/include]
+        collapse include dir [/usr/include] ==> [/usr/include]
+        implicit include dirs: [/opt/rh/gcc-toolset-12/root/usr/include/c++/12;/opt/rh/gcc-toolset-12/root/usr/include/c++/12/ppc64le-redhat-linux;/opt/rh/gcc-toolset-12/root/usr/include/c++/12/backward;/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/include;/usr/local/include;/opt/rh/gcc-toolset-12/root/usr/include;/usr/include]
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeDetermineCompilerABI.cmake:218 (message)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:23 (project)"
+    message: |
+      Parsed CXX implicit link information:
+        link line regex: [^( *|.*[/\\])(ld[0-9]*(\\.[a-z]+)?|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
+        linker tool regex: [^[ 	]*(->|")?[ 	]*(([^"]*[/\\])?(ld[0-9]*(\\.[a-z]+)?))("|,| |$)]
+        ignore line: [Change Dir: '/mnt/hp-ex900/volta/build-hostonly/CMakeFiles/CMakeScratch/TryCompile-asGKqG']
+        ignore line: []
+        ignore line: [Run Build Command(s): /usr/bin/ninja-build -v cmTC_54289]
+        ignore line: [[1/2] /opt/rh/gcc-toolset-12/root/usr/bin/g++   -v -o CMakeFiles/cmTC_54289.dir/CMakeCXXCompilerABI.cpp.o -c /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeCXXCompilerABI.cpp]
+        ignore line: [Using built-in specs.]
+        ignore line: [COLLECT_GCC=/opt/rh/gcc-toolset-12/root/usr/bin/g++]
+        ignore line: [OFFLOAD_TARGET_NAMES=nvptx-none]
+        ignore line: [OFFLOAD_TARGET_DEFAULT=1]
+        ignore line: [Target: ppc64le-redhat-linux]
+        ignore line: [Configured with: ../configure --enable-bootstrap --enable-languages=c c++ fortran lto --prefix=/opt/rh/gcc-toolset-12/root/usr --mandir=/opt/rh/gcc-toolset-12/root/usr/share/man --infodir=/opt/rh/gcc-toolset-12/root/usr/share/info --with-bugurl=http://bugzilla.redhat.com/bugzilla --enable-shared --enable-threads=posix --enable-checking=release --enable-targets=powerpcle-linux --disable-multilib --with-system-zlib --enable-__cxa_atexit --disable-libunwind-exceptions --enable-gnu-unique-object --enable-linker-build-id --with-gcc-major-version-only --enable-libstdcxx-backtrace --with-linker-hash-style=gnu --enable-plugin --enable-initfini-array --with-isl=/builddir/build/BUILD/gcc-12.2.1-20221121/obj-ppc64le-redhat-linux/isl-install --enable-offload-targets=nvptx-none --without-cuda-driver --enable-offload-defaulted --enable-gnu-indirect-function --enable-secureplt --with-long-double-128 --with-long-double-format=ibm --with-cpu-32=power8 --with-tune-32=power8 --with-cpu-64=power8 --with-tune-64=power8 --build=ppc64le-redhat-linux]
+        ignore line: [Thread model: posix]
+        ignore line: [Supported LTO compression algorithms: zlib zstd]
+        ignore line: [gcc version 12.2.1 20221121 (Red Hat 12.2.1-7) (GCC) ]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_54289.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=power8' '-mcpu=power8' '-dumpdir' 'CMakeFiles/cmTC_54289.dir/']
+        ignore line: [ /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/cc1plus -quiet -v -D_GNU_SOURCE /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeCXXCompilerABI.cpp -msecure-plt -quiet -dumpdir CMakeFiles/cmTC_54289.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mtune=power8 -mcpu=power8 -version -o /tmp/ccknObmY.s]
+        ignore line: [GNU C++17 (GCC) version 12.2.1 20221121 (Red Hat 12.2.1-7) (ppc64le-redhat-linux)]
+        ignore line: [	compiled by GNU C version 12.2.1 20221121 (Red Hat 12.2.1-7)  GMP version 6.1.2  MPFR version 3.1.6-p2  MPC version 1.1.0  isl version isl-0.24-GMP]
+        ignore line: []
+        ignore line: [warning: GMP header version 6.1.2 differs from library version 6.3.0.]
+        ignore line: [GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072]
+        ignore line: [ignoring nonexistent directory "/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/include-fixed"]
+        ignore line: [ignoring nonexistent directory "/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../ppc64le-redhat-linux/include"]
+        ignore line: [#include "..." search starts here:]
+        ignore line: [#include <...> search starts here:]
+        ignore line: [ /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../include/c++/12]
+        ignore line: [ /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../include/c++/12/ppc64le-redhat-linux]
+        ignore line: [ /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../include/c++/12/backward]
+        ignore line: [ /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/include]
+        ignore line: [ /usr/local/include]
+        ignore line: [ /opt/rh/gcc-toolset-12/root/usr/include]
+        ignore line: [ /usr/include]
+        ignore line: [End of search list.]
+        ignore line: [GNU C++17 (GCC) version 12.2.1 20221121 (Red Hat 12.2.1-7) (ppc64le-redhat-linux)]
+        ignore line: [	compiled by GNU C version 12.2.1 20221121 (Red Hat 12.2.1-7)  GMP version 6.1.2  MPFR version 3.1.6-p2  MPC version 1.1.0  isl version isl-0.24-GMP]
+        ignore line: []
+        ignore line: [warning: GMP header version 6.1.2 differs from library version 6.3.0.]
+        ignore line: [GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072]
+        ignore line: [Compiler executable checksum: c6b35b1dc7167c1ec582ab935bcaae79]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_54289.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=power8' '-mcpu=power8' '-dumpdir' 'CMakeFiles/cmTC_54289.dir/']
+        ignore line: [ /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/as -v -a64 -mpower8 -many -mlittle -o CMakeFiles/cmTC_54289.dir/CMakeCXXCompilerABI.cpp.o /tmp/ccknObmY.s]
+        ignore line: [GNU assembler version 2.38 (ppc64le-redhat-linux) using BFD version version 2.38-17.el8]
+        ignore line: [COMPILER_PATH=/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/]
+        ignore line: [LIBRARY_PATH=/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../:/lib/:/usr/lib/]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_54289.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=power8' '-mcpu=power8' '-dumpdir' 'CMakeFiles/cmTC_54289.dir/CMakeCXXCompilerABI.cpp.']
+        ignore line: [[2/2] : && /opt/rh/gcc-toolset-12/root/usr/bin/g++  -L/mnt/nvme/comfy/miniconda3/envs/comfy/lib -L/mnt/hp-ex900/deps/curl/lib -Wl -rpath /mnt/nvme/comfy/miniconda3/envs/comfy/lib -Wl -rpath /mnt/hp-ex900/deps/curl/lib -v -Wl -v CMakeFiles/cmTC_54289.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_54289   && :]
+        ignore line: [Using built-in specs.]
+        ignore line: [COLLECT_GCC=/opt/rh/gcc-toolset-12/root/usr/bin/g++]
+        ignore line: [COLLECT_LTO_WRAPPER=/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/lto-wrapper]
+        ignore line: [OFFLOAD_TARGET_NAMES=nvptx-none]
+        ignore line: [OFFLOAD_TARGET_DEFAULT=1]
+        ignore line: [Target: ppc64le-redhat-linux]
+        ignore line: [Configured with: ../configure --enable-bootstrap --enable-languages=c c++ fortran lto --prefix=/opt/rh/gcc-toolset-12/root/usr --mandir=/opt/rh/gcc-toolset-12/root/usr/share/man --infodir=/opt/rh/gcc-toolset-12/root/usr/share/info --with-bugurl=http://bugzilla.redhat.com/bugzilla --enable-shared --enable-threads=posix --enable-checking=release --enable-targets=powerpcle-linux --disable-multilib --with-system-zlib --enable-__cxa_atexit --disable-libunwind-exceptions --enable-gnu-unique-object --enable-linker-build-id --with-gcc-major-version-only --enable-libstdcxx-backtrace --with-linker-hash-style=gnu --enable-plugin --enable-initfini-array --with-isl=/builddir/build/BUILD/gcc-12.2.1-20221121/obj-ppc64le-redhat-linux/isl-install --enable-offload-targets=nvptx-none --without-cuda-driver --enable-offload-defaulted --enable-gnu-indirect-function --enable-secureplt --with-long-double-128 --with-long-double-format=ibm --with-cpu-32=power8 --with-tune-32=power8 --with-cpu-64=power8 --with-tune-64=power8 --build=ppc64le-redhat-linux]
+        ignore line: [Thread model: posix]
+        ignore line: [Supported LTO compression algorithms: zlib zstd]
+        ignore line: [gcc version 12.2.1 20221121 (Red Hat 12.2.1-7) (GCC) ]
+        ignore line: [COMPILER_PATH=/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/]
+        ignore line: [LIBRARY_PATH=/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../:/lib/:/usr/lib/]
+        ignore line: [COLLECT_GCC_OPTIONS='-L/mnt/nvme/comfy/miniconda3/envs/comfy/lib' '-L/mnt/hp-ex900/deps/curl/lib' '-v' '-o' 'cmTC_54289' '-shared-libgcc' '-mtune=power8' '-mcpu=power8' '-dumpdir' 'cmTC_54289.']
+        link line: [ /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/collect2 -plugin /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/liblto_plugin.so -plugin-opt=/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/lto-wrapper -plugin-opt=-fresolution=/tmp/ccaHmo3M.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -V -m elf64lppc -dynamic-linker /lib64/ld64.so.2 -o cmTC_54289 /lib/../lib64/crt1.o /lib/../lib64/crti.o /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtbegin.o -L/mnt/nvme/comfy/miniconda3/envs/comfy/lib -L/mnt/hp-ex900/deps/curl/lib -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12 -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../.. -rpath /mnt/nvme/comfy/miniconda3/envs/comfy/lib -rpath /mnt/hp-ex900/deps/curl/lib -v CMakeFiles/cmTC_54289.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -lc -lgcc_s -lgcc /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtend.o /lib/../lib64/crtn.o]
+          arg [/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/collect2] ==> ignore
+          arg [-plugin] ==> ignore
+          arg [/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/liblto_plugin.so] ==> ignore
+          arg [-plugin-opt=/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/lto-wrapper] ==> ignore
+          arg [-plugin-opt=-fresolution=/tmp/ccaHmo3M.res] ==> ignore
+          arg [-plugin-opt=-pass-through=-lgcc_s] ==> ignore
+          arg [-plugin-opt=-pass-through=-lgcc] ==> ignore
+          arg [-plugin-opt=-pass-through=-lc] ==> ignore
+          arg [-plugin-opt=-pass-through=-lgcc_s] ==> ignore
+          arg [-plugin-opt=-pass-through=-lgcc] ==> ignore
+          arg [--build-id] ==> ignore
+          arg [--no-add-needed] ==> ignore
+          arg [--eh-frame-hdr] ==> ignore
+          arg [--hash-style=gnu] ==> ignore
+          arg [-V] ==> ignore
+          arg [-m] ==> ignore
+          arg [elf64lppc] ==> ignore
+          arg [-dynamic-linker] ==> ignore
+          arg [/lib64/ld64.so.2] ==> ignore
+          arg [-o] ==> ignore
+          arg [cmTC_54289] ==> ignore
+          arg [/lib/../lib64/crt1.o] ==> obj [/lib/../lib64/crt1.o]
+          arg [/lib/../lib64/crti.o] ==> obj [/lib/../lib64/crti.o]
+          arg [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtbegin.o] ==> obj [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtbegin.o]
+          arg [-L/mnt/nvme/comfy/miniconda3/envs/comfy/lib] ==> dir [/mnt/nvme/comfy/miniconda3/envs/comfy/lib]
+          arg [-L/mnt/hp-ex900/deps/curl/lib] ==> dir [/mnt/hp-ex900/deps/curl/lib]
+          arg [-L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12] ==> dir [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12]
+          arg [-L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../lib64] ==> dir [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../lib64]
+          arg [-L/lib/../lib64] ==> dir [/lib/../lib64]
+          arg [-L/usr/lib/../lib64] ==> dir [/usr/lib/../lib64]
+          arg [-L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../..] ==> dir [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../..]
+          arg [-rpath] ==> ignore
+          arg [/mnt/nvme/comfy/miniconda3/envs/comfy/lib] ==> ignore
+          arg [-rpath] ==> ignore
+          arg [/mnt/hp-ex900/deps/curl/lib] ==> ignore
+          arg [-v] ==> ignore
+          arg [CMakeFiles/cmTC_54289.dir/CMakeCXXCompilerABI.cpp.o] ==> ignore
+          arg [-lstdc++] ==> lib [stdc++]
+          arg [-lm] ==> lib [m]
+          arg [-lgcc_s] ==> lib [gcc_s]
+          arg [-lgcc] ==> lib [gcc]
+          arg [-lc] ==> lib [c]
+          arg [-lgcc_s] ==> lib [gcc_s]
+          arg [-lgcc] ==> lib [gcc]
+          arg [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtend.o] ==> obj [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtend.o]
+          arg [/lib/../lib64/crtn.o] ==> obj [/lib/../lib64/crtn.o]
+        ignore line: [collect2 version 12.2.1 20221121 (Red Hat 12.2.1-7)]
+        ignore line: [/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/ld -plugin /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/liblto_plugin.so -plugin-opt=/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/lto-wrapper -plugin-opt=-fresolution=/tmp/ccaHmo3M.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -V -m elf64lppc -dynamic-linker /lib64/ld64.so.2 -o cmTC_54289 /lib/../lib64/crt1.o /lib/../lib64/crti.o /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtbegin.o -L/mnt/nvme/comfy/miniconda3/envs/comfy/lib -L/mnt/hp-ex900/deps/curl/lib -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12 -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../.. -rpath /mnt/nvme/comfy/miniconda3/envs/comfy/lib -rpath /mnt/hp-ex900/deps/curl/lib -v CMakeFiles/cmTC_54289.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -lc -lgcc_s -lgcc /opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtend.o /lib/../lib64/crtn.o]
+        linker tool for 'CXX': /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/ld
+        collapse obj [/lib/../lib64/crt1.o] ==> [/lib64/crt1.o]
+        collapse obj [/lib/../lib64/crti.o] ==> [/lib64/crti.o]
+        collapse obj [/lib/../lib64/crtn.o] ==> [/lib64/crtn.o]
+        collapse library dir [/mnt/nvme/comfy/miniconda3/envs/comfy/lib] ==> [/mnt/nvme/comfy/miniconda3/envs/comfy/lib]
+        collapse library dir [/mnt/hp-ex900/deps/curl/lib] ==> [/mnt/hp-ex900/deps/curl/lib]
+        collapse library dir [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12] ==> [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12]
+        collapse library dir [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../../../lib64] ==> [/opt/rh/gcc-toolset-12/root/usr/lib64]
+        collapse library dir [/lib/../lib64] ==> [/lib64]
+        collapse library dir [/usr/lib/../lib64] ==> [/usr/lib64]
+        collapse library dir [/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/../../..] ==> [/opt/rh/gcc-toolset-12/root/usr/lib]
+        implicit libs: [stdc++;m;gcc_s;gcc;c;gcc_s;gcc]
+        implicit objs: [/lib64/crt1.o;/lib64/crti.o;/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtbegin.o;/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12/crtend.o;/lib64/crtn.o]
+        implicit dirs: [/mnt/nvme/comfy/miniconda3/envs/comfy/lib;/mnt/hp-ex900/deps/curl/lib;/opt/rh/gcc-toolset-12/root/usr/lib/gcc/ppc64le-redhat-linux/12;/opt/rh/gcc-toolset-12/root/usr/lib64;/lib64;/usr/lib64;/opt/rh/gcc-toolset-12/root/usr/lib]
+        implicit fwks: []
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/Internal/CMakeDetermineLinkerId.cmake:40 (message)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeDetermineCompilerABI.cmake:255 (cmake_determine_linker_id)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:23 (project)"
+    message: |
+      Running the CXX compiler's linker: "/opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/ld" "-v"
+      GNU ld version 2.38-17.el8
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/FindCUDAToolkit.cmake:681 (message)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/FindCUDAToolkit.cmake:814 (_CUDAToolkit_find_root_dir)"
+      - "cmake/Dependencies.cmake:1 (find_package)"
+      - "CMakeLists.txt:174 (include)"
+    message: |
+      Executed nvcc to extract CUDAToolkit information:
+      #$ _NVVM_BRANCH_=nvvm
+      #$ _NVVM_BRANCH_SUFFIX_=
+      #$ _SPACE_= 
+      #$ _CUDART_=cudart
+      #$ _HERE_=/usr/local/bin
+      #$ _THERE_=/usr/local/bin
+      #$ _TARGET_SIZE_=
+      #$ _TARGET_DIR_=
+      #$ _TARGET_DIR_=targets/ppc64le-linux
+      #$ TOP=/usr/local/bin/..
+      #$ NVVMIR_LIBRARY_DIR=/usr/local/bin/../nvvm/libdevice
+      #$ LD_LIBRARY_PATH=/usr/local/bin/../lib:
+      #$ PATH=/usr/local/bin/../nvvm/bin:/usr/local/bin:/opt/rh/gcc-toolset-12/root/usr/bin:/root/.local/bin:/usr/share/Modules/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+      #$ INCLUDES="-I/usr/local/bin/../targets/ppc64le-linux/include"  
+      #$ LIBRARIES=  "-L/usr/local/bin/../targets/ppc64le-linux/lib/stubs" "-L/usr/local/bin/../targets/ppc64le-linux/lib"
+      #$ CUDAFE_FLAGS=
+      #$ PTXAS_FLAGS=
+      nvcc fatal   : Don't know what to do with '__cmake_determine_cuda'
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/FindCUDAToolkit.cmake:685 (message)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/FindCUDAToolkit.cmake:814 (_CUDAToolkit_find_root_dir)"
+      - "cmake/Dependencies.cmake:1 (find_package)"
+      - "CMakeLists.txt:174 (include)"
+    message: |
+      Parsed CUDAToolkit nvcc location:
+      /usr/local/bin
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/FindCUDAToolkit.cmake:710 (message)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/FindCUDAToolkit.cmake:814 (_CUDAToolkit_find_root_dir)"
+      - "cmake/Dependencies.cmake:1 (find_package)"
+      - "CMakeLists.txt:174 (include)"
+    message: |
+      Parsed CUDAToolkit nvcc implicit include information:
+      /usr/local/targets/ppc64le-linux/include
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/FindCUDAToolkit.cmake:724 (message)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/FindCUDAToolkit.cmake:814 (_CUDAToolkit_find_root_dir)"
+      - "cmake/Dependencies.cmake:1 (find_package)"
+      - "CMakeLists.txt:174 (include)"
+    message: |
+      Parsed CUDAToolkit nvcc implicit link information:
+        link line regex: [^( *|.*[/\\])(ld[0-9]*(\\.[a-z]+)?|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
+        link line: [cuda-fake-ld   "-L/usr/local/bin/../targets/ppc64le-linux/lib/stubs" "-L/usr/local/bin/../targets/ppc64le-linux/lib"]
+          arg [cuda-fake-ld] ==> ignore
+          arg [-L/usr/local/bin/../targets/ppc64le-linux/lib/stubs] ==> dir [/usr/local/bin/../targets/ppc64le-linux/lib/stubs]
+          arg [-L/usr/local/bin/../targets/ppc64le-linux/lib] ==> dir [/usr/local/bin/../targets/ppc64le-linux/lib]
+        collapse library dir [/usr/local/bin/../targets/ppc64le-linux/lib/stubs] ==> [/usr/local/targets/ppc64le-linux/lib/stubs]
+        collapse library dir [/usr/local/bin/../targets/ppc64le-linux/lib] ==> [/usr/local/targets/ppc64le-linux/lib]
+        implicit libs: []
+        implicit objs: []
+        implicit dirs: [/usr/local/targets/ppc64le-linux/lib/stubs;/usr/local/targets/ppc64le-linux/lib]
+        implicit fwks: []
+      
+      /usr/local/targets/ppc64le-linux/lib/stubs;/usr/local/targets/ppc64le-linux/lib
+      
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/Internal/CheckSourceCompiles.cmake:108 (try_compile)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CheckCSourceCompiles.cmake:58 (cmake_check_source_compiles)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/FindThreads.cmake:97 (CHECK_C_SOURCE_COMPILES)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/FindThreads.cmake:163 (_threads_check_libc)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/FindCUDAToolkit.cmake:1219 (find_package)"
+      - "cmake/Dependencies.cmake:1 (find_package)"
+      - "CMakeLists.txt:174 (include)"
+    checks:
+      - "Performing Test CMAKE_HAVE_LIBC_PTHREAD"
+    directories:
+      source: "/mnt/hp-ex900/volta/build-hostonly/CMakeFiles/CMakeScratch/TryCompile-D6yT12"
+      binary: "/mnt/hp-ex900/volta/build-hostonly/CMakeFiles/CMakeScratch/TryCompile-D6yT12"
+    cmakeVariables:
+      CMAKE_CUDA_ARCHITECTURES: "86"
+      CMAKE_C_FLAGS: ""
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-L/mnt/nvme/comfy/miniconda3/envs/comfy/lib -L/mnt/hp-ex900/deps/curl/lib -Wl,-rpath,/mnt/nvme/comfy/miniconda3/envs/comfy/lib -Wl,-rpath,/mnt/hp-ex900/deps/curl/lib"
+    buildResult:
+      variable: "CMAKE_HAVE_LIBC_PTHREAD"
+      cached: true
+      stdout: |
+        Change Dir: '/mnt/hp-ex900/volta/build-hostonly/CMakeFiles/CMakeScratch/TryCompile-D6yT12'
+        
+        Run Build Command(s): /usr/bin/ninja-build -v cmTC_80724
+        [1/2] /opt/rh/gcc-toolset-12/root/usr/bin/gcc -DCMAKE_HAVE_LIBC_PTHREAD   -o CMakeFiles/cmTC_80724.dir/src.c.o -c /mnt/hp-ex900/volta/build-hostonly/CMakeFiles/CMakeScratch/TryCompile-D6yT12/src.c
+        [2/2] : && /opt/rh/gcc-toolset-12/root/usr/bin/gcc  -L/mnt/nvme/comfy/miniconda3/envs/comfy/lib -L/mnt/hp-ex900/deps/curl/lib -Wl,-rpath,/mnt/nvme/comfy/miniconda3/envs/comfy/lib -Wl,-rpath,/mnt/hp-ex900/deps/curl/lib CMakeFiles/cmTC_80724.dir/src.c.o -o cmTC_80724   && :
+        FAILED: cmTC_80724 
+        : && /opt/rh/gcc-toolset-12/root/usr/bin/gcc  -L/mnt/nvme/comfy/miniconda3/envs/comfy/lib -L/mnt/hp-ex900/deps/curl/lib -Wl,-rpath,/mnt/nvme/comfy/miniconda3/envs/comfy/lib -Wl,-rpath,/mnt/hp-ex900/deps/curl/lib CMakeFiles/cmTC_80724.dir/src.c.o -o cmTC_80724   && :
+        /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/ld: CMakeFiles/cmTC_80724.dir/src.c.o: in function `main':
+        src.c:(.text+0x64): undefined reference to `pthread_create'
+        /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/ld: src.c:(.text+0x74): undefined reference to `pthread_detach'
+        /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/ld: src.c:(.text+0x84): undefined reference to `pthread_cancel'
+        /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/ld: src.c:(.text+0x98): undefined reference to `pthread_join'
+        collect2: error: ld returned 1 exit status
+        ninja: build stopped: subcommand failed.
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CheckLibraryExists.cmake:78 (try_compile)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/FindThreads.cmake:112 (CHECK_LIBRARY_EXISTS)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/FindThreads.cmake:175 (_threads_check_lib)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/FindCUDAToolkit.cmake:1219 (find_package)"
+      - "cmake/Dependencies.cmake:1 (find_package)"
+      - "CMakeLists.txt:174 (include)"
+    checks:
+      - "Looking for pthread_create in pthreads"
+    directories:
+      source: "/mnt/hp-ex900/volta/build-hostonly/CMakeFiles/CMakeScratch/TryCompile-797rQ6"
+      binary: "/mnt/hp-ex900/volta/build-hostonly/CMakeFiles/CMakeScratch/TryCompile-797rQ6"
+    cmakeVariables:
+      CMAKE_CUDA_ARCHITECTURES: "86"
+      CMAKE_C_FLAGS: ""
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-L/mnt/nvme/comfy/miniconda3/envs/comfy/lib -L/mnt/hp-ex900/deps/curl/lib -Wl,-rpath,/mnt/nvme/comfy/miniconda3/envs/comfy/lib -Wl,-rpath,/mnt/hp-ex900/deps/curl/lib"
+    buildResult:
+      variable: "CMAKE_HAVE_PTHREADS_CREATE"
+      cached: true
+      stdout: |
+        Change Dir: '/mnt/hp-ex900/volta/build-hostonly/CMakeFiles/CMakeScratch/TryCompile-797rQ6'
+        
+        Run Build Command(s): /usr/bin/ninja-build -v cmTC_f6ee3
+        [1/2] /opt/rh/gcc-toolset-12/root/usr/bin/gcc   -DCHECK_FUNCTION_EXISTS=pthread_create -o CMakeFiles/cmTC_f6ee3.dir/CheckFunctionExists.c.o -c /mnt/hp-ex900/volta/build-hostonly/CMakeFiles/CMakeScratch/TryCompile-797rQ6/CheckFunctionExists.c
+        [2/2] : && /opt/rh/gcc-toolset-12/root/usr/bin/gcc -DCHECK_FUNCTION_EXISTS=pthread_create -L/mnt/nvme/comfy/miniconda3/envs/comfy/lib -L/mnt/hp-ex900/deps/curl/lib -Wl,-rpath,/mnt/nvme/comfy/miniconda3/envs/comfy/lib -Wl,-rpath,/mnt/hp-ex900/deps/curl/lib CMakeFiles/cmTC_f6ee3.dir/CheckFunctionExists.c.o -o cmTC_f6ee3  -lpthreads && :
+        FAILED: cmTC_f6ee3 
+        : && /opt/rh/gcc-toolset-12/root/usr/bin/gcc -DCHECK_FUNCTION_EXISTS=pthread_create -L/mnt/nvme/comfy/miniconda3/envs/comfy/lib -L/mnt/hp-ex900/deps/curl/lib -Wl,-rpath,/mnt/nvme/comfy/miniconda3/envs/comfy/lib -Wl,-rpath,/mnt/hp-ex900/deps/curl/lib CMakeFiles/cmTC_f6ee3.dir/CheckFunctionExists.c.o -o cmTC_f6ee3  -lpthreads && :
+        /opt/rh/gcc-toolset-12/root/usr/libexec/gcc/ppc64le-redhat-linux/12/ld: 找不到 -lpthreads: No such file or directory
+        collect2: error: ld returned 1 exit status
+        ninja: build stopped: subcommand failed.
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/CheckLibraryExists.cmake:78 (try_compile)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/FindThreads.cmake:112 (CHECK_LIBRARY_EXISTS)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/FindThreads.cmake:176 (_threads_check_lib)"
+      - "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/FindCUDAToolkit.cmake:1219 (find_package)"
+      - "cmake/Dependencies.cmake:1 (find_package)"
+      - "CMakeLists.txt:174 (include)"
+    checks:
+      - "Looking for pthread_create in pthread"
+    directories:
+      source: "/mnt/hp-ex900/volta/build-hostonly/CMakeFiles/CMakeScratch/TryCompile-1eXNnc"
+      binary: "/mnt/hp-ex900/volta/build-hostonly/CMakeFiles/CMakeScratch/TryCompile-1eXNnc"
+    cmakeVariables:
+      CMAKE_CUDA_ARCHITECTURES: "86"
+      CMAKE_C_FLAGS: ""
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-L/mnt/nvme/comfy/miniconda3/envs/comfy/lib -L/mnt/hp-ex900/deps/curl/lib -Wl,-rpath,/mnt/nvme/comfy/miniconda3/envs/comfy/lib -Wl,-rpath,/mnt/hp-ex900/deps/curl/lib"
+    buildResult:
+      variable: "CMAKE_HAVE_PTHREAD_CREATE"
+      cached: true
+      stdout: |
+        Change Dir: '/mnt/hp-ex900/volta/build-hostonly/CMakeFiles/CMakeScratch/TryCompile-1eXNnc'
+        
+        Run Build Command(s): /usr/bin/ninja-build -v cmTC_97ecc
+        [1/2] /opt/rh/gcc-toolset-12/root/usr/bin/gcc   -DCHECK_FUNCTION_EXISTS=pthread_create -o CMakeFiles/cmTC_97ecc.dir/CheckFunctionExists.c.o -c /mnt/hp-ex900/volta/build-hostonly/CMakeFiles/CMakeScratch/TryCompile-1eXNnc/CheckFunctionExists.c
+        [2/2] : && /opt/rh/gcc-toolset-12/root/usr/bin/gcc -DCHECK_FUNCTION_EXISTS=pthread_create -L/mnt/nvme/comfy/miniconda3/envs/comfy/lib -L/mnt/hp-ex900/deps/curl/lib -Wl,-rpath,/mnt/nvme/comfy/miniconda3/envs/comfy/lib -Wl,-rpath,/mnt/hp-ex900/deps/curl/lib CMakeFiles/cmTC_97ecc.dir/CheckFunctionExists.c.o -o cmTC_97ecc  -lpthread && :
+        
+      exitCode: 0
+...

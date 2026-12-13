@@ -1,6 +1,7 @@
 #include "core/stage_link.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -185,12 +186,15 @@ void StageLink::mark_filled(std::size_t slot, cudaStream_t from_stream) {
     ring_[slot].pieces = 1;
     DeviceBinding bind(from_device_);
     check(cudaEventRecord(ring_[slot].filled[0], from_stream), "mark_filled");
+    ring_[slot].filled_capture[0] = capture_id(from_stream);
 }
 
 void StageLink::wait_filled(std::size_t slot, cudaStream_t to_stream) {
     check_slot(slot, 0);
     DeviceBinding bind(to_device_);
+    const unsigned long long capture = capture_id(to_stream);
     for (std::size_t piece = 0; piece < ring_[slot].pieces; ++piece) {
+        if (ring_[slot].filled_capture[piece] != capture) { continue; }
         check(cudaStreamWaitEvent(to_stream, ring_[slot].filled[piece], 0), "wait_filled");
     }
 }
@@ -219,6 +223,7 @@ void StageLink::send(const void* source, std::size_t bytes, std::size_t slot,
                                         ? cudaMemcpyDeviceToHost
                                         : cudaMemcpyDeviceToDevice;
     DeviceBinding bind(from_device_);
+    const unsigned long long capture = capture_id(from_stream);
     for (std::size_t piece = 0; piece < pieces; ++piece) {
         const std::size_t offset = std::min(piece * piece_bytes, bytes);
         const std::size_t length = std::min(piece_bytes, bytes - offset);
@@ -229,6 +234,7 @@ void StageLink::send(const void* source, std::size_t bytes, std::size_t slot,
                   "send");
         }
         check(cudaEventRecord(target.filled[piece], from_stream), "send fence");
+        target.filled_capture[piece] = capture;
     }
 }
 
@@ -243,12 +249,25 @@ void StageLink::recv(void* destination, std::size_t bytes, std::size_t slot,
                                         ? cudaMemcpyHostToDevice
                                         : cudaMemcpyDeviceToDevice;
     DeviceBinding bind(to_device_);
+    const unsigned long long capture = capture_id(to_stream);
     for (std::size_t piece = 0; piece < pieces; ++piece) {
         const std::size_t offset = std::min(piece * piece_bytes, bytes);
         const std::size_t length = std::min(piece_bytes, bytes - offset);
-        check(cudaStreamWaitEvent(to_stream, source.filled[piece], 0), "recv wait");
+        // The wait is only legal when the slot's last `filled` record happened in this stream's
+        // capture (class comment); a wait on an event last recorded elsewhere fails with
+        // cudaErrorInvalidValue. Rounds are serialized by the engine's per-round synchronize, so
+        // a skipped wait means the payload is already in the slot -- same as `wait_drained`.
+        if (source.filled_capture[piece] == capture) {
+            check(cudaStreamWaitEvent(to_stream, source.filled[piece], 0), "recv wait");
+        } else {
+            std::fprintf(stderr,
+                         "[stage-recv] link=%p slot=%zu piece=%zu skip wait cap=%llu last=%llu\n",
+                         static_cast<const void*>(this), slot, piece,
+                         static_cast<unsigned long long>(capture),
+                         static_cast<unsigned long long>(source.filled_capture[piece]));
+            std::fflush(stderr);
+        }
         // Read after the wait: only then is `to_stream` part of the capture the send was in.
-        const unsigned long long capture = capture_id(to_stream);
         if (length != 0) {
             check(cudaMemcpyAsync(static_cast<std::byte*>(destination) + offset,
                                   static_cast<const std::byte*>(source.data) + offset, length,

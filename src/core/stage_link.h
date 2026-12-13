@@ -114,6 +114,11 @@ private:
         // The capture that made each `drained` event's most recent record call, or 0 for an eager
         // record (and for an event never recorded, which is legal to wait on: it is satisfied).
         std::array<unsigned long long, kLinkPipelineDepth> drained_capture{};
+        // The capture that made each `filled` event's most recent record call, or 0 for an eager
+        // record. A wait may only target an event whose last record shares the waiting stream's
+        // capture (class comment); recv/wait_filled skip the wait otherwise, exactly as
+        // wait_drained skips one it could not legally issue.
+        std::array<unsigned long long, kLinkPipelineDepth> filled_capture{};
         // Pieces the most recent send used. The receiver's `mark_drained` records the same count.
         std::size_t pieces = 1;
     };

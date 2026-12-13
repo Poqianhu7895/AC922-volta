@@ -1,0 +1,575 @@
+[32m[INFO][0m setup plugin alembic.autogenerate.schemas
+[32m[INFO][0m setup plugin alembic.autogenerate.tables
+[32m[INFO][0m setup plugin alembic.autogenerate.types
+[32m[INFO][0m setup plugin alembic.autogenerate.constraints
+[32m[INFO][0m setup plugin alembic.autogenerate.defaults
+[32m[INFO][0m setup plugin alembic.autogenerate.comments
+[32m[INFO][0m setup plugin alembic.ext.checkconstraint_byname
+[32m[INFO][0m comfy-aimdo failed to load: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/comfy_aimdo/aimdo.so: cannot open shared object file: No such file or directory
+[32m[INFO][0m NOTE: comfy-aimdo currently only supports Nvidia and AMD GPUs
+[32m[INFO][0m 
+Prestartup times for custom nodes:
+[32m[INFO][0m    0.0 seconds: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/comfyui-easy-use
+[32m[INFO][0m 
+[1m[33m[WARNING][0m WARNING: You need pytorch with cu130 or higher to use optimized CUDA operations.
+WARNING WARNING WARNING
+If you are on nvidia 20 series and above it is required that you update your pytorch to cu130 or higher.
+
+[32m[INFO][0m Found comfy_kitchen backend eager: {'available': True, 'disabled': False, 'unavailable_reason': None, 'capabilities': ['adaln', 'apply_rope', 'apply_rope1', 'apply_rope1_', 'apply_rope_', 'apply_rope_split_half', 'apply_rope_split_half1', 'apply_rope_split_half1_', 'apply_rope_split_half_', 'convrot_w4a4_linear', 'dequantize_convrot_w4a4_weight', 'dequantize_int8_convrot_weight', 'dequantize_int8_convrot_weight_dtype', 'dequantize_int8_embedding', 'dequantize_int8_simple', 'dequantize_int8_simple_dtype', 'dequantize_mxfp8', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'dequantize_w4a8_int8_weight', 'fp16_conv3d', 'fp16_conv3d_out', 'fp16_linear', 'gemv_awq_w4a16', 'group_norm_silu_pad3d', 'group_norm_silu_pad3d_out', 'group_norm_stats3d', 'int8_linear', 'int8_linear_modulated', 'int8_linear_rms_modulated', 'na3d', 'prepare_int4_weight_for_int8_linear', 'quantize_and_rotate_rowwise', 'quantize_convrot_w4a4_weight', 'quantize_int8_convrot_weight', 'quantize_int8_rowwise', 'quantize_int8_tensorwise', 'quantize_mxfp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'quantize_svdquant_w4a4', 'quantize_w4a8_int8_weight', 'rms_adaln', 'rms_gated_residual', 'rms_rope', 'rms_rope1', 'rms_rope1_', 'rms_rope_', 'rms_rope_split_half', 'rms_rope_split_half1', 'rms_rope_split_half1_', 'rms_rope_split_half_', 'rotate_int8_convrot_weight', 'scaled_mm_mxfp8', 'scaled_mm_nvfp4', 'scaled_mm_svdquant_w4a4', 'sol_attn', 'stochastic_rounding_fp8', 'w4a8_int8_linear', 'w4a8_packed_linear', 'window_attention']}
+[32m[INFO][0m Found comfy_kitchen backend triton: {'available': False, 'disabled': True, 'unavailable_reason': "ImportError: No module named 'triton'", 'capabilities': []}
+[32m[INFO][0m Found comfy_kitchen backend cuda: {'available': False, 'disabled': True, 'unavailable_reason': 'Extension file not found: /mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/comfy_kitchen/backends/cuda/_C.abi3.so', 'capabilities': []}
+[32m[INFO][0m Found comfy_kitchen backend hip: {'available': False, 'disabled': False, 'unavailable_reason': 'PyTorch ROCm/HIP runtime not available', 'capabilities': []}
+[32m[INFO][0m Found comfy_kitchen backend ascend: {'available': False, 'disabled': False, 'unavailable_reason': "torch-npu is not installed: No module named 'torch_npu'", 'capabilities': []}
+[32m[INFO][0m Checkpoint files will always be loaded safely.
+[32m[INFO][0m Total VRAM 15360 MB, total RAM 349642 MB
+[32m[INFO][0m pytorch version: 2.10.0
+[32m[INFO][0m Set vram state to: NORMAL_VRAM
+[32m[INFO][0m Device: cuda:0 Tesla V100-SXM2-16GB : native
+[32m[INFO][0m Device: cuda:1 Tesla V100-SXM2-16GB : native
+[32m[INFO][0m Device: cuda:2 Tesla V100-SXM2-16GB : native
+[32m[INFO][0m Device: cuda:3 Tesla V100-SXM2-16GB : native
+[32m[INFO][0m Device: cuda:4 Tesla V100-SXM2-16GB : native
+[32m[INFO][0m Device: cuda:5 Tesla V100-SXM2-16GB : native
+[32m[INFO][0m Using async weight offloading with 2 streams
+[32m[INFO][0m Enabled pinned memory 314677.0
+[32m[INFO][0m Using pytorch attention
+[1m[33m[WARNING][0m No working comfy-aimdo install detected. DynamicVRAM support disabled. Falling back to legacy ModelPatcher. VRAM estimates may be unreliable especially on Windows
+[32m[INFO][0m Python version: 3.12.16 (main, Oct 26 2026, 11:32:25) [GCC 15.3.0]
+[32m[INFO][0m ComfyUI version: 0.45.0
+[32m[INFO][0m comfy-aimdo version: 0.6.0
+[32m[INFO][0m comfy-kitchen version: 0.2.41
+[32m[INFO][0m comfyui-frontend-package version: 1.58.5
+[32m[INFO][0m comfyui-workflow-templates version: 0.11.105
+[32m[INFO][0m comfyui-embedded-docs version: 0.5.16
+[32m[INFO][0m comfy-aimdo version: 0.6.0
+[32m[INFO][0m comfy-kitchen version: 0.2.41
+[32m[INFO][0m [Prompt Server] web root: /mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/comfyui_frontend_package/static
+[1m[33m[WARNING][0m Traceback (most recent call last):
+  File "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/nodes.py", line 2276, in load_custom_node
+    module_spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/comfy_extras/nodes_latent.py", line 2, in <module>
+    import comfy_extras.nodes_post_processing
+  File "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/comfy_extras/nodes_post_processing.py", line 9, in <module>
+    import kornia
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/__init__.py", line 28, in <module>
+    from . import filters
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/filters/__init__.py", line 40, in <module>
+    from .in_range import InRange, in_range
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/filters/in_range.py", line 25, in <module>
+    from kornia.image.utils import perform_keep_shape_image
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/image/__init__.py", line 26, in <module>
+    from .image import Image
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/image/image.py", line 37, in <module>
+    from kornia.io.io import ImageLoadType, load_image, write_image
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/io/__init__.py", line 23, in <module>
+    from .io import ImageLoadType, load_image, write_image
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/io/io.py", line 24, in <module>
+    import kornia_rs
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia_rs/__init__.py", line 1, in <module>
+    from .kornia_rs import *
+ImportError: /lib64/glibc-hwcaps/power9/libm-2.28.so: version `GLIBC_2.29' not found (required by /mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia_rs/kornia_rs.cpython-312-powerpc64le-linux-gnu.so)
+
+[1m[33m[WARNING][0m Cannot import /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/comfy_extras/nodes_latent.py module for custom nodes: /lib64/glibc-hwcaps/power9/libm-2.28.so: version `GLIBC_2.29' not found (required by /mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia_rs/kornia_rs.cpython-312-powerpc64le-linux-gnu.so)
+[1m[33m[WARNING][0m Traceback (most recent call last):
+  File "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/nodes.py", line 2276, in load_custom_node
+    module_spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/comfy_extras/nodes_post_processing.py", line 9, in <module>
+    import kornia
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/__init__.py", line 28, in <module>
+    from . import filters
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/filters/__init__.py", line 40, in <module>
+    from .in_range import InRange, in_range
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/filters/in_range.py", line 25, in <module>
+    from kornia.image.utils import perform_keep_shape_image
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/image/__init__.py", line 26, in <module>
+    from .image import Image
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/image/image.py", line 37, in <module>
+    from kornia.io.io import ImageLoadType, load_image, write_image
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/io/__init__.py", line 23, in <module>
+    from .io import ImageLoadType, load_image, write_image
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/io/io.py", line 24, in <module>
+    import kornia_rs
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia_rs/__init__.py", line 1, in <module>
+    from .kornia_rs import *
+ImportError: /lib64/glibc-hwcaps/power9/libm-2.28.so: version `GLIBC_2.29' not found (required by /mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia_rs/kornia_rs.cpython-312-powerpc64le-linux-gnu.so)
+
+[1m[33m[WARNING][0m Cannot import /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/comfy_extras/nodes_post_processing.py module for custom nodes: /lib64/glibc-hwcaps/power9/libm-2.28.so: version `GLIBC_2.29' not found (required by /mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia_rs/kornia_rs.cpython-312-powerpc64le-linux-gnu.so)
+[1m[33m[WARNING][0m Traceback (most recent call last):
+  File "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/nodes.py", line 2276, in load_custom_node
+    module_spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/comfy_extras/nodes_canny.py", line 1, in <module>
+    from kornia.filters import canny
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/__init__.py", line 28, in <module>
+    from . import filters
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/filters/__init__.py", line 40, in <module>
+    from .in_range import InRange, in_range
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/filters/in_range.py", line 25, in <module>
+    from kornia.image.utils import perform_keep_shape_image
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/image/__init__.py", line 26, in <module>
+    from .image import Image
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/image/image.py", line 37, in <module>
+    from kornia.io.io import ImageLoadType, load_image, write_image
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/io/__init__.py", line 23, in <module>
+    from .io import ImageLoadType, load_image, write_image
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/io/io.py", line 24, in <module>
+    import kornia_rs
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia_rs/__init__.py", line 1, in <module>
+    from .kornia_rs import *
+ImportError: /lib64/glibc-hwcaps/power9/libm-2.28.so: version `GLIBC_2.29' not found (required by /mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia_rs/kornia_rs.cpython-312-powerpc64le-linux-gnu.so)
+
+[1m[33m[WARNING][0m Cannot import /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/comfy_extras/nodes_canny.py module for custom nodes: /lib64/glibc-hwcaps/power9/libm-2.28.so: version `GLIBC_2.29' not found (required by /mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia_rs/kornia_rs.cpython-312-powerpc64le-linux-gnu.so)
+[1m[33m[WARNING][0m Traceback (most recent call last):
+  File "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/nodes.py", line 2276, in load_custom_node
+    module_spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/comfy_extras/nodes_morphology.py", line 6, in <module>
+    from kornia.morphology import dilation, erosion, opening, closing, gradient, top_hat, bottom_hat
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/__init__.py", line 28, in <module>
+    from . import filters
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/filters/__init__.py", line 40, in <module>
+    from .in_range import InRange, in_range
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/filters/in_range.py", line 25, in <module>
+    from kornia.image.utils import perform_keep_shape_image
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/image/__init__.py", line 26, in <module>
+    from .image import Image
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/image/image.py", line 37, in <module>
+    from kornia.io.io import ImageLoadType, load_image, write_image
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/io/__init__.py", line 23, in <module>
+    from .io import ImageLoadType, load_image, write_image
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/io/io.py", line 24, in <module>
+    import kornia_rs
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia_rs/__init__.py", line 1, in <module>
+    from .kornia_rs import *
+ImportError: /lib64/glibc-hwcaps/power9/libm-2.28.so: version `GLIBC_2.29' not found (required by /mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia_rs/kornia_rs.cpython-312-powerpc64le-linux-gnu.so)
+
+[1m[33m[WARNING][0m Cannot import /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/comfy_extras/nodes_morphology.py module for custom nodes: /lib64/glibc-hwcaps/power9/libm-2.28.so: version `GLIBC_2.29' not found (required by /mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia_rs/kornia_rs.cpython-312-powerpc64le-linux-gnu.so)
+[1m[33m[WARNING][0m Traceback (most recent call last):
+  File "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/nodes.py", line 2276, in load_custom_node
+    module_spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/comfy_extras/nodes_glsl.py", line 12, in <module>
+    import comfy_angle
+ModuleNotFoundError: No module named 'comfy_angle'
+
+[1m[33m[WARNING][0m Cannot import /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/comfy_extras/nodes_glsl.py module for custom nodes: No module named 'comfy_angle'
+[32m[INFO][0m ComfyUI-GGUF: Allowing full torch compile
+[1m[33m[WARNING][0m Traceback (most recent call last):
+  File "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/nodes.py", line 2276, in load_custom_node
+    module_spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/ComfyUI-LTXVideo/__init__.py", line 5, in <module>
+    from .easy_samplers import (
+  File "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/ComfyUI-LTXVideo/easy_samplers.py", line 13, in <module>
+    from .guide import blur_internal
+  File "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/ComfyUI-LTXVideo/guide.py", line 3, in <module>
+    import comfy_extras.nodes_post_processing as post_processing
+  File "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/comfy_extras/nodes_post_processing.py", line 9, in <module>
+    import kornia
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/__init__.py", line 28, in <module>
+    from . import filters
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/filters/__init__.py", line 40, in <module>
+    from .in_range import InRange, in_range
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/filters/in_range.py", line 25, in <module>
+    from kornia.image.utils import perform_keep_shape_image
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/image/__init__.py", line 26, in <module>
+    from .image import Image
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/image/image.py", line 37, in <module>
+    from kornia.io.io import ImageLoadType, load_image, write_image
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/io/__init__.py", line 23, in <module>
+    from .io import ImageLoadType, load_image, write_image
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia/io/io.py", line 24, in <module>
+    import kornia_rs
+  File "/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia_rs/__init__.py", line 1, in <module>
+    from .kornia_rs import *
+ImportError: /lib64/glibc-hwcaps/power9/libm-2.28.so: version `GLIBC_2.29' not found (required by /mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia_rs/kornia_rs.cpython-312-powerpc64le-linux-gnu.so)
+
+[1m[33m[WARNING][0m Cannot import /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/ComfyUI-LTXVideo module for custom nodes: /lib64/glibc-hwcaps/power9/libm-2.28.so: version `GLIBC_2.29' not found (required by /mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/kornia_rs/kornia_rs.cpython-312-powerpc64le-linux-gnu.so)
+[1m[33m[WARNING][0m KJNodes: PatchTritonVAE node could not be imported. PatchTritonVAE will be unavailable.
+Traceback (most recent call last):
+  File "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/comfyui-kjnodes/nodes/triton_vae.py", line 10, in <module>
+    import triton
+ModuleNotFoundError: No module named 'triton'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/comfyui-kjnodes/__init__.py", line 392, in <module>
+    from .nodes.triton_vae import PatchTritonVAE
+  File "/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/comfyui-kjnodes/nodes/triton_vae.py", line 13, in <module>
+    raise ImportError("PatchTritonVAE requires triton (pip install triton, or triton-windows)") from e
+ImportError: PatchTritonVAE requires triton (pip install triton, or triton-windows)
+[32m[INFO][0m 
+Import times for custom nodes:
+[32m[INFO][0m    0.0 seconds: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/websocket_image_save.py
+[32m[INFO][0m    0.0 seconds: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/MiniMaxH3_SecondPassSegmentSelector
+[32m[INFO][0m    0.0 seconds: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/MiniMaxH3_SegmentControl
+[32m[INFO][0m    0.0 seconds: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/MiniMaxH3_CPUAppendV2
+[32m[INFO][0m    0.0 seconds: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/ComfyUI-MiniMaxH3-FP16Safe
+[32m[INFO][0m    0.0 seconds: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/MiniMaxH3_LowVRAM_Continuation_V2
+[32m[INFO][0m    0.0 seconds: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/comfyui-v100-sxm2-minimax-h3
+[32m[INFO][0m    0.0 seconds: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/ComfyUI-FreeMemory
+[32m[INFO][0m    0.0 seconds: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/ComfyUI-Frame-Interpolation
+[32m[INFO][0m    0.0 seconds: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/MiniMaxH3_SecondPassCPUCache
+[32m[INFO][0m    0.0 seconds (IMPORT FAILED): /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/ComfyUI-LTXVideo
+[32m[INFO][0m    0.0 seconds: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/gosick_233_3nodes_fixed
+[32m[INFO][0m    0.0 seconds: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/ComfyUI-Minimax-H3-Continuation-main
+[32m[INFO][0m    0.0 seconds: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/ComfyUI-ModelMirror
+[32m[INFO][0m    0.1 seconds: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/comfyui-kjnodes
+[32m[INFO][0m    0.1 seconds: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/ComfyUI-AnimateDiff-Evolved
+[32m[INFO][0m    0.1 seconds: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/minimaxh3-director
+[32m[INFO][0m    0.2 seconds: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/comfyui-videohelpersuite
+[32m[INFO][0m    0.3 seconds: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/ComfyUI-GGUF
+[32m[INFO][0m    0.5 seconds: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/comfyui-easy-use
+[32m[INFO][0m    0.5 seconds: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/ComfyUI-YiRanTech
+[32m[INFO][0m 
+[1m[33m[WARNING][0m WARNING: some comfy_extras/ nodes did not import correctly. This may be because they are missing some dependencies.
+
+[1m[33m[WARNING][0m IMPORT FAILED: nodes_latent.py
+[1m[33m[WARNING][0m IMPORT FAILED: nodes_post_processing.py
+[1m[33m[WARNING][0m IMPORT FAILED: nodes_canny.py
+[1m[33m[WARNING][0m IMPORT FAILED: nodes_morphology.py
+[1m[33m[WARNING][0m IMPORT FAILED: nodes_glsl.py
+[1m[33m[WARNING][0m 
+This issue might be caused by new missing dependencies added the last time you updated ComfyUI.
+[1m[33m[WARNING][0m Please do a: pip install -r requirements.txt
+[1m[33m[WARNING][0m 
+[32m[INFO][0m PATCHED: disabled cudnn (V100/volta conv engine unavailable in this build)
+[32m[INFO][0m Using RAM pressure cache.
+[32m[INFO][0m ComfyUI is developed by Comfy Org. We also offer commercial products to deploy ComfyUI as scalable cloud endpoints. Visit platform.comfy.org/ascii for more information.
+[32m[INFO][0m Starting server
+
+[32m[INFO][0m To see the GUI go to: http://0.0.0.0:8192
+[32m[INFO][0m got prompt
+[32m[INFO][0m Model storage policy: fast_disk=False paths=['/mnt/sdb-ro/comfy-models/vae/minimax_h3_audio_vae_fp32.safetensors']
+[32m[INFO][0m VAE load device: cuda:0, offload device: cpu, dtype: torch.float32
+[32m[INFO][0m Model storage policy: fast_disk=False paths=['/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/models/vae/minimax_h3_video_vae_fp16.safetensors']
+[32m[INFO][0m VAE load device: cuda:0, offload device: cpu, dtype: torch.float16
+[32m[INFO][0m Found quantization metadata version 1
+[32m[INFO][0m Using MixedPrecisionOps for text encoder
+[32m[INFO][0m Model storage policy: fast_disk=False paths=['/mnt/sdb-ro/comfy-models/clip/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors']
+[32m[INFO][0m CLIP/text encoder model load device: cuda:0, offload device: cpu, current: cpu, dtype: torch.float16
+[32m[INFO][0m Requested to load MiniMaxH3TEModel_
+[32m[INFO][0m loaded partially; 9237.86 MB usable, 8526.92 MB loaded, 6432.28 MB offloaded, 710.94 MB buffer reserved, lowvram patches: 0
+[32m[INFO][0m Found quantization metadata version 1
+[32m[INFO][0m Detected mixed precision quantization
+[32m[INFO][0m Using mixed precision operations
+[32m[INFO][0m Native ops: int8_tensorwise, w6a8_int8, convrot_w4a4, asym_w4a8_int8 , emulated ops: nvfp4, mxfp8, float8_e5m2, float8_e4m3fn
+[32m[INFO][0m model weight dtype torch.bfloat16, manual cast: torch.float32
+[32m[INFO][0m model_type FLOW_AV
+[32m[INFO][0m Model storage policy: fast_disk=False paths=['/mnt/sdb-ro/comfy-models/diffusion_models/minimax_h3_ref2va_pruned_fp8_scaled.safetensors']
+[32m[INFO][0m Requested to load MiniMaxH3
+[32m[INFO][0m loaded partially; 1318.94 MB usable, 0.00 MB loaded, 21592.91 MB offloaded, 1911.00 MB buffer reserved, lowvram patches: 0
+[mirror-fetch] v0.2.11 loaded, mirror endpoint https://hf-mirror.com
+ComfyUI-FreeMemory nodes loaded: Image, Latent, Model, CLIP, and String versions available.
+[33mModule 'diffusers' load failed. If you don't have it installed, do it:[0m
+[33mpip install diffusers[0m
+[34m[ComfyUI-Easy-Use] server: [0mv1.3.6 [92mLoaded[0m
+[34m[ComfyUI-Easy-Use] web root: [0m/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI/custom_nodes/comfyui-easy-use/web_version/v2 [92mLoaded[0m
+[MiniMaxH3-FP16Safe] patching on a cloned ModelPatcher (cache object left untouched, Issue #2)
+[MiniMaxH3-FP16Safe] structure-cloned model tree (params shared, module instances isolated)
+[MiniMaxH3-FP16Safe] forced compute dtype -> fp16 (weights cast to fp16, Tensor Core ON)
+[MiniMaxH3-FP16Safe][V6.9] DiT patched (instance-level, 156 modules): fp32 residual stream + fp16 SDPA attention (fixed /16 scale, zero scans) + fully-fp16 MLP (fixed-scale, chunked only when seq > 16384) + 210 RMSNorm(s) + 1 condition_proj. zero per-block GPU syncs (deferred fuse, fwd_wrapped=1). (profile=False)
+  0%|          | 0/25 [00:00<?, ?it/s]/mnt/nvme/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/torch/nn/functional.py:2954: UserWarning: Mismatch dtype between input and weight: input dtype = c10::Half, weight dtype = c10::BFloat16, Cannot dispatch to fused implementation. (Triggered internally at /pytorch/aten/src/ATen/native/layer_norm.cpp:344.)
+  return torch.rms_norm(input, normalized_shape, weight, eps)
+  4%|▍         | 1/25 [00:25<10:16, 25.68s/it]  8%|▊         | 2/25 [00:47<09:04, 23.69s/it] 12%|█▏        | 3/25 [01:14<09:05, 24.80s/it] 16%|█▌        | 4/25 [01:40<08:51, 25.29s/it] 20%|██        | 5/25 [02:06<08:34, 25.70s/it] 24%|██▍       | 6/25 [02:29<07:47, 24.61s/it] 28%|██▊       | 7/25 [02:55<07:31, 25.08s/it] 32%|███▏      | 8/25 [03:20<07:08, 25.22s/it] 36%|███▌      | 9/25 [03:46<06:49, 25.58s/it] 40%|████      | 10/25 [04:09<06:08, 24.58s/it] 44%|████▍     | 11/25 [04:35<05:51, 25.14s/it] 48%|████▊     | 12/25 [05:02<05:32, 25.54s/it] 52%|█████▏    | 13/25 [05:29<05:12, 26.02s/it] 56%|█████▌    | 14/25 [05:56<04:50, 26.38s/it] 60%|██████    | 15/25 [06:19<04:12, 25.20s/it] 64%|██████▍   | 16/25 [06:46<03:52, 25.81s/it] 68%|██████▊   | 17/25 [07:12<03:28, 26.06s/it] 72%|███████▏  | 18/25 [07:40<03:04, 26.39s/it] 76%|███████▌  | 19/25 [08:07<02:39, 26.61s/it] 80%|████████  | 20/25 [08:34<02:13, 26.74s/it] 84%|████████▍ | 21/25 [08:56<01:42, 25.53s/it] 88%|████████▊ | 22/25 [09:23<01:17, 25.93s/it] 92%|█████████▏| 23/25 [09:50<00:52, 26.31s/it] 96%|█████████▌| 24/25 [10:18<00:26, 26.57s/it]100%|██████████| 25/25 [10:44<00:00, 26.64s/it]100%|██████████| 25/25 [10:44<00:00, 25.80s/it]
+[32m[INFO][0m Requested to load MiniMaxH3AudioVAE
+[32m[INFO][0m loaded completely; 6229.11 MB usable, 577.08 MB loaded, full load: True
+[32m[INFO][0m Requested to load MiniMaxH3VideoVAE
+[32m[INFO][0m loaded completely; 5643.98 MB usable, 4966.19 MB loaded, full load: True
+x265 [info]: HEVC encoder version 3.5+1-f0c1022b6
+x265 [info]: build info [Linux][GCC 15.3.0][32 bit] 8bit
+x265 [info]: using cpu capabilities: Altivec
+x265 [info]: Main profile, Level-3 (Main tier)
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Slices                              : 1
+x265 [info]: frame threads / pool features       : 5 / wpp(14 rows)
+x265 [info]: Coding QT: max CU size, min CU size : 64 / 8
+x265 [info]: Residual QT: max TU size, max depth : 32 / 1 inter / 1 intra
+x265 [info]: ME / range / subpel / merge         : hex / 57 / 2 / 3
+x265 [info]: Keyframe min / max / scenecut / bias  : 24 / 250 / 40 / 5.00 
+x265 [info]: Lookahead / bframes / badapt        : 20 / 4 / 2
+x265 [info]: b-pyramid / weightp / weightb       : 1 / 1 / 0
+x265 [info]: References / ref-limit  cu / depth  : 3 / off / on
+x265 [info]: AQ: mode / str / qg-size / cu-tree  : 2 / 1.0 / 32 / 1
+x265 [info]: Rate Control / qCompress            : CRF-18.0 / 0.60
+x265 [info]: tools: rd=3 psy-rd=2.00 early-skip rskip mode=1 signhide tmvp
+x265 [info]: tools: b-intra strong-intra-smoothing lslices=5 deblock sao
+x265 [info]: frame I:      1, Avg QP:18.10  kb/s: 3609.22 
+x265 [info]: frame P:     28, Avg QP:17.78  kb/s: 1514.97 
+x265 [info]: frame B:     95, Avg QP:24.35  kb/s: 135.78  
+x265 [info]: Weighted P-Frames: Y:0.0% UV:0.0%
+x265 [info]: consecutive B-frames: 3.4% 0.0% 6.9% 44.8% 44.8% 
+
+encoded 124 frames in 6.11s (20.29 fps), 475.22 kb/s, Avg QP:22.81
+[32m[INFO][0m [32mPrompt executed in 00:16:29[0m
+[32m[INFO][0m ComfyUI is developed by Comfy Org. We also offer commercial products to deploy ComfyUI as scalable cloud endpoints. Visit platform.comfy.org/ascii-job for more information.
+[32m[INFO][0m got prompt
+[32m[INFO][0m Requested to load MiniMaxH3TEModel_
+[32m[INFO][0m loaded partially; 1429.24 MB usable, 0.00 MB loaded, 14959.20 MB offloaded, 3850.68 MB buffer reserved, lowvram patches: 0
+[32m[INFO][0m Requested to load MiniMaxH3
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m loaded partially; 0.00 MB usable, 0.00 MB loaded, 21592.91 MB offloaded, 1911.00 MB buffer reserved, lowvram patches: 0
+  0%|          | 0/25 [00:00<?, ?it/s]  4%|▍         | 1/25 [00:21<08:38, 21.59s/it]  8%|▊         | 2/25 [00:47<09:13, 24.07s/it] 12%|█▏        | 3/25 [01:13<09:11, 25.08s/it] 16%|█▌        | 4/25 [01:39<08:56, 25.54s/it] 20%|██        | 5/25 [02:06<08:34, 25.74s/it] 24%|██▍       | 6/25 [02:28<07:47, 24.63s/it] 28%|██▊       | 7/25 [02:54<07:29, 24.98s/it] 32%|███▏      | 8/25 [03:20<07:11, 25.36s/it] 36%|███▌      | 9/25 [03:46<06:49, 25.60s/it] 40%|████      | 10/25 [04:09<06:09, 24.64s/it] 44%|████▍     | 11/25 [04:34<05:50, 25.04s/it] 48%|████▊     | 12/25 [05:01<05:30, 25.42s/it] 52%|█████▏    | 13/25 [05:27<05:07, 25.63s/it] 56%|█████▌    | 14/25 [05:53<04:43, 25.74s/it] 60%|██████    | 15/25 [06:15<04:07, 24.77s/it] 64%|██████▍   | 16/25 [06:41<03:45, 25.08s/it] 68%|██████▊   | 17/25 [07:07<03:23, 25.42s/it] 72%|███████▏  | 18/25 [07:34<03:01, 25.91s/it] 76%|███████▌  | 19/25 [07:57<02:29, 24.91s/it] 80%|████████  | 20/25 [08:24<02:07, 25.46s/it] 84%|████████▍ | 21/25 [08:49<01:42, 25.54s/it] 88%|████████▊ | 22/25 [09:16<01:17, 25.70s/it] 92%|█████████▏| 23/25 [09:41<00:51, 25.61s/it] 96%|█████████▌| 24/25 [10:03<00:24, 24.66s/it]100%|██████████| 25/25 [10:29<00:00, 25.01s/it]100%|██████████| 25/25 [10:29<00:00, 25.19s/it]
+[32m[INFO][0m Requested to load MiniMaxH3AudioVAE
+[32m[INFO][0m loaded completely; 2832.09 MB usable, 577.08 MB loaded, full load: True
+[32m[INFO][0m Requested to load MiniMaxH3VideoVAE
+[32m[INFO][0m loaded partially; 2803.22 MB usable, 2707.21 MB loaded, 2258.98 MB offloaded, 96.01 MB buffer reserved, lowvram patches: 0
+x265 [info]: HEVC encoder version 3.5+1-f0c1022b6
+x265 [info]: build info [Linux][GCC 15.3.0][32 bit] 8bit
+x265 [info]: using cpu capabilities: Altivec
+x265 [info]: Main profile, Level-3 (Main tier)
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Slices                              : 1
+x265 [info]: frame threads / pool features       : 5 / wpp(14 rows)
+x265 [info]: Coding QT: max CU size, min CU size : 64 / 8
+x265 [info]: Residual QT: max TU size, max depth : 32 / 1 inter / 1 intra
+x265 [info]: ME / range / subpel / merge         : hex / 57 / 2 / 3
+x265 [info]: Keyframe min / max / scenecut / bias  : 24 / 250 / 40 / 5.00 
+x265 [info]: Lookahead / bframes / badapt        : 20 / 4 / 2
+x265 [info]: b-pyramid / weightp / weightb       : 1 / 1 / 0
+x265 [info]: References / ref-limit  cu / depth  : 3 / off / on
+x265 [info]: AQ: mode / str / qg-size / cu-tree  : 2 / 1.0 / 32 / 1
+x265 [info]: Rate Control / qCompress            : CRF-18.0 / 0.60
+x265 [info]: tools: rd=3 psy-rd=2.00 early-skip rskip mode=1 signhide tmvp
+x265 [info]: tools: b-intra strong-intra-smoothing lslices=5 deblock sao
+x265 [info]: frame I:      1, Avg QP:17.85  kb/s: 6005.95 
+x265 [info]: frame P:     28, Avg QP:18.41  kb/s: 4319.92 
+x265 [info]: frame B:     95, Avg QP:23.42  kb/s: 1292.27 
+x265 [info]: Weighted P-Frames: Y:0.0% UV:0.0%
+x265 [info]: consecutive B-frames: 3.4% 3.4% 0.0% 48.3% 44.8% 
+
+encoded 124 frames in 8.79s (14.11 fps), 2013.95 kb/s, Avg QP:22.24
+[32m[INFO][0m [32mPrompt executed in 00:11:16[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m loaded completely; 5493.03 MB usable, 4966.19 MB loaded, full load: True
+[32m[INFO][0m Requested to load MiniMaxH3TEModel_
+[32m[INFO][0m loaded partially; 2621.41 MB usable, 0.00 MB loaded, 14959.20 MB offloaded, 3850.68 MB buffer reserved, lowvram patches: 0
+[32m[INFO][0m Requested to load MiniMaxH3
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m loaded partially; 0.00 MB usable, 0.00 MB loaded, 21592.91 MB offloaded, 1911.00 MB buffer reserved, lowvram patches: 0
+  0%|          | 0/25 [00:00<?, ?it/s]  4%|▍         | 1/25 [00:25<10:05, 25.25s/it]  8%|▊         | 2/25 [00:55<10:53, 28.41s/it] 12%|█▏        | 3/25 [01:21<09:57, 27.14s/it] 16%|█▌        | 4/25 [01:49<09:39, 27.62s/it] 20%|██        | 5/25 [02:15<08:58, 26.93s/it] 24%|██▍       | 6/25 [02:40<08:20, 26.33s/it] 28%|██▊       | 7/25 [03:07<07:56, 26.48s/it] 32%|███▏      | 8/25 [03:34<07:30, 26.48s/it] 36%|███▌      | 9/25 [04:00<07:02, 26.41s/it] 40%|████      | 10/25 [04:25<06:32, 26.15s/it] 44%|████▍     | 11/25 [04:51<06:01, 25.85s/it] 48%|████▊     | 12/25 [05:16<05:33, 25.65s/it] 52%|█████▏    | 13/25 [05:41<05:08, 25.67s/it] 56%|█████▌    | 14/25 [06:07<04:42, 25.66s/it] 60%|██████    | 15/25 [06:33<04:17, 25.72s/it] 64%|██████▍   | 16/25 [06:59<03:51, 25.72s/it] 68%|██████▊   | 17/25 [07:24<03:25, 25.68s/it] 72%|███████▏  | 18/25 [07:50<02:59, 25.71s/it] 76%|███████▌  | 19/25 [08:15<02:33, 25.56s/it] 80%|████████  | 20/25 [08:41<02:07, 25.55s/it] 84%|████████▍ | 21/25 [09:06<01:41, 25.43s/it] 88%|████████▊ | 22/25 [09:31<01:16, 25.35s/it] 92%|█████████▏| 23/25 [09:56<00:50, 25.30s/it] 96%|█████████▌| 24/25 [10:21<00:25, 25.26s/it]100%|██████████| 25/25 [10:47<00:00, 25.35s/it]100%|██████████| 25/25 [10:47<00:00, 25.90s/it]
+[32m[INFO][0m Requested to load MiniMaxH3AudioVAE
+[32m[INFO][0m loaded completely; 2671.16 MB usable, 577.08 MB loaded, full load: True
+[32m[INFO][0m Requested to load MiniMaxH3VideoVAE
+[32m[INFO][0m loaded partially; 2661.97 MB usable, 2565.96 MB loaded, 2400.23 MB offloaded, 96.01 MB buffer reserved, lowvram patches: 0
+x265 [info]: HEVC encoder version 3.5+1-f0c1022b6
+x265 [info]: build info [Linux][GCC 15.3.0][32 bit] 8bit
+x265 [info]: using cpu capabilities: Altivec
+x265 [info]: Main profile, Level-3 (Main tier)
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Slices                              : 1
+x265 [info]: frame threads / pool features       : 5 / wpp(14 rows)
+x265 [info]: Coding QT: max CU size, min CU size : 64 / 8
+x265 [info]: Residual QT: max TU size, max depth : 32 / 1 inter / 1 intra
+x265 [info]: ME / range / subpel / merge         : hex / 57 / 2 / 3
+x265 [info]: Keyframe min / max / scenecut / bias  : 24 / 250 / 40 / 5.00 
+x265 [info]: Lookahead / bframes / badapt        : 20 / 4 / 2
+x265 [info]: b-pyramid / weightp / weightb       : 1 / 1 / 0
+x265 [info]: References / ref-limit  cu / depth  : 3 / off / on
+x265 [info]: AQ: mode / str / qg-size / cu-tree  : 2 / 1.0 / 32 / 1
+x265 [info]: Rate Control / qCompress            : CRF-18.0 / 0.60
+x265 [info]: tools: rd=3 psy-rd=2.00 early-skip rskip mode=1 signhide tmvp
+x265 [info]: tools: b-intra strong-intra-smoothing lslices=5 deblock sao
+x265 [info]: frame I:      1, Avg QP:16.36  kb/s: 9342.34 
+x265 [info]: frame P:     29, Avg QP:16.64  kb/s: 2433.68 
+x265 [info]: frame B:     94, Avg QP:24.97  kb/s: 31.56   
+x265 [info]: Weighted P-Frames: Y:0.0% UV:0.0%
+x265 [info]: consecutive B-frames: 13.3% 0.0% 6.7% 20.0% 60.0% 
+
+encoded 124 frames in 6.15s (20.17 fps), 668.44 kb/s, Avg QP:22.95
+[32m[INFO][0m [32mPrompt executed in 00:12:28[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m loaded completely; 6172.41 MB usable, 4966.19 MB loaded, full load: True
+[32m[INFO][0m Requested to load MiniMaxH3TEModel_
+[32m[INFO][0m loaded partially; 2462.91 MB usable, 0.00 MB loaded, 14959.20 MB offloaded, 3850.68 MB buffer reserved, lowvram patches: 0
+[32m[INFO][0m Requested to load MiniMaxH3
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m loaded partially; 0.00 MB usable, 0.00 MB loaded, 21592.91 MB offloaded, 1911.00 MB buffer reserved, lowvram patches: 0
+  0%|          | 0/25 [00:00<?, ?it/s]  4%|▍         | 1/25 [00:23<09:24, 23.50s/it]  8%|▊         | 2/25 [00:47<09:01, 23.53s/it] 12%|█▏        | 3/25 [01:10<08:38, 23.58s/it] 16%|█▌        | 4/25 [01:34<08:17, 23.70s/it] 20%|██        | 5/25 [01:58<07:55, 23.78s/it] 24%|██▍       | 6/25 [02:22<07:31, 23.78s/it] 28%|██▊       | 7/25 [02:46<07:08, 23.79s/it] 32%|███▏      | 8/25 [03:09<06:43, 23.71s/it] 36%|███▌      | 9/25 [03:33<06:18, 23.63s/it] 40%|████      | 10/25 [03:56<05:52, 23.53s/it] 44%|████▍     | 11/25 [04:19<05:29, 23.51s/it] 48%|████▊     | 12/25 [04:43<05:05, 23.47s/it] 52%|█████▏    | 13/25 [05:06<04:40, 23.39s/it] 56%|█████▌    | 14/25 [05:29<04:16, 23.35s/it] 60%|██████    | 15/25 [05:52<03:53, 23.32s/it] 64%|██████▍   | 16/25 [06:16<03:29, 23.30s/it] 68%|██████▊   | 17/25 [06:39<03:06, 23.28s/it] 72%|███████▏  | 18/25 [07:02<02:42, 23.27s/it] 76%|███████▌  | 19/25 [07:25<02:19, 23.26s/it] 80%|████████  | 20/25 [07:49<01:56, 23.26s/it] 84%|████████▍ | 21/25 [08:12<01:33, 23.25s/it] 88%|████████▊ | 22/25 [08:35<01:09, 23.25s/it] 92%|█████████▏| 23/25 [08:58<00:46, 23.27s/it] 96%|█████████▌| 24/25 [09:22<00:23, 23.27s/it]100%|██████████| 25/25 [09:45<00:00, 23.27s/it]100%|██████████| 25/25 [09:45<00:00, 23.42s/it]
+[32m[INFO][0m Requested to load MiniMaxH3AudioVAE
+[32m[INFO][0m loaded completely; 2397.16 MB usable, 577.08 MB loaded, full load: True
+[32m[INFO][0m Requested to load MiniMaxH3VideoVAE
+[32m[INFO][0m loaded partially; 2407.09 MB usable, 2225.02 MB loaded, 2741.17 MB offloaded, 182.06 MB buffer reserved, lowvram patches: 0
+x265 [info]: HEVC encoder version 3.5+1-f0c1022b6
+x265 [info]: build info [Linux][GCC 15.3.0][32 bit] 8bit
+x265 [info]: using cpu capabilities: Altivec
+x265 [info]: Main profile, Level-3 (Main tier)
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Slices                              : 1
+x265 [info]: frame threads / pool features       : 5 / wpp(14 rows)
+x265 [info]: Coding QT: max CU size, min CU size : 64 / 8
+x265 [info]: Residual QT: max TU size, max depth : 32 / 1 inter / 1 intra
+x265 [info]: ME / range / subpel / merge         : hex / 57 / 2 / 3
+x265 [info]: Keyframe min / max / scenecut / bias  : 24 / 250 / 40 / 5.00 
+x265 [info]: Lookahead / bframes / badapt        : 20 / 4 / 2
+x265 [info]: b-pyramid / weightp / weightb       : 1 / 1 / 0
+x265 [info]: References / ref-limit  cu / depth  : 3 / off / on
+x265 [info]: AQ: mode / str / qg-size / cu-tree  : 2 / 1.0 / 32 / 1
+x265 [info]: Rate Control / qCompress            : CRF-18.0 / 0.60
+x265 [info]: tools: rd=3 psy-rd=2.00 early-skip rskip mode=1 signhide tmvp
+x265 [info]: tools: b-intra strong-intra-smoothing lslices=5 deblock sao
+x265 [info]: frame I:      1, Avg QP:17.04  kb/s: 8683.78 
+x265 [info]: frame P:     29, Avg QP:17.51  kb/s: 3525.87 
+x265 [info]: frame B:     94, Avg QP:24.11  kb/s: 401.33  
+x265 [info]: Weighted P-Frames: Y:0.0% UV:0.0%
+x265 [info]: consecutive B-frames: 3.3% 0.0% 6.7% 60.0% 30.0% 
+
+encoded 124 frames in 8.05s (15.40 fps), 1198.86 kb/s, Avg QP:22.51
+[32m[INFO][0m [32mPrompt executed in 00:10:50[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m Requested to load MiniMaxH3TEModel_
+[32m[INFO][0m loaded partially; 3203.78 MB usable, 0.00 MB loaded, 14959.20 MB offloaded, 3850.68 MB buffer reserved, lowvram patches: 0
+[32m[INFO][0m Requested to load MiniMaxH3
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m loaded partially; 0.00 MB usable, 0.00 MB loaded, 21592.91 MB offloaded, 1911.00 MB buffer reserved, lowvram patches: 0
+  0%|          | 0/25 [00:00<?, ?it/s]  4%|▍         | 1/25 [00:21<08:37, 21.56s/it]  8%|▊         | 2/25 [00:43<08:15, 21.54s/it] 12%|█▏        | 3/25 [01:04<07:53, 21.54s/it][32m[INFO][0m got prompt
+ 16%|█▌        | 4/25 [01:26<07:32, 21.55s/it] 20%|██        | 5/25 [01:47<07:11, 21.55s/it] 24%|██▍       | 6/25 [02:09<06:49, 21.56s/it] 28%|██▊       | 7/25 [02:30<06:28, 21.57s/it] 32%|███▏      | 8/25 [02:52<06:06, 21.58s/it] 36%|███▌      | 9/25 [03:14<05:45, 21.59s/it] 40%|████      | 10/25 [03:35<05:23, 21.60s/it] 44%|████▍     | 11/25 [03:57<05:02, 21.60s/it] 48%|████▊     | 12/25 [04:18<04:40, 21.60s/it] 52%|█████▏    | 13/25 [04:40<04:19, 21.61s/it] 56%|█████▌    | 14/25 [05:02<03:57, 21.61s/it] 60%|██████    | 15/25 [05:23<03:36, 21.61s/it] 64%|██████▍   | 16/25 [05:45<03:14, 21.61s/it] 68%|██████▊   | 17/25 [06:07<02:52, 21.62s/it] 72%|███████▏  | 18/25 [06:28<02:31, 21.62s/it] 76%|███████▌  | 19/25 [06:50<02:09, 21.64s/it] 80%|████████  | 20/25 [07:12<01:48, 21.68s/it] 84%|████████▍ | 21/25 [07:33<01:26, 21.69s/it] 88%|████████▊ | 22/25 [07:55<01:05, 21.71s/it] 92%|█████████▏| 23/25 [08:17<00:43, 21.72s/it] 96%|█████████▌| 24/25 [08:39<00:21, 21.71s/it]100%|██████████| 25/25 [09:00<00:00, 21.72s/it]100%|██████████| 25/25 [09:00<00:00, 21.63s/it]
+[32m[INFO][0m Requested to load MiniMaxH3AudioVAE
+[32m[INFO][0m loaded completely; 3239.53 MB usable, 577.08 MB loaded, full load: True
+[32m[INFO][0m Requested to load MiniMaxH3VideoVAE
+[32m[INFO][0m loaded partially; 3363.84 MB usable, 3267.83 MB loaded, 1698.36 MB offloaded, 96.01 MB buffer reserved, lowvram patches: 0
+x265 [info]: HEVC encoder version 3.5+1-f0c1022b6
+x265 [info]: build info [Linux][GCC 15.3.0][32 bit] 8bit
+x265 [info]: using cpu capabilities: Altivec
+x265 [info]: Main profile, Level-3 (Main tier)
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Slices                              : 1
+x265 [info]: frame threads / pool features       : 5 / wpp(14 rows)
+x265 [info]: Coding QT: max CU size, min CU size : 64 / 8
+x265 [info]: Residual QT: max TU size, max depth : 32 / 1 inter / 1 intra
+x265 [info]: ME / range / subpel / merge         : hex / 57 / 2 / 3
+x265 [info]: Keyframe min / max / scenecut / bias  : 24 / 250 / 40 / 5.00 
+x265 [info]: Lookahead / bframes / badapt        : 20 / 4 / 2
+x265 [info]: b-pyramid / weightp / weightb       : 1 / 1 / 0
+x265 [info]: References / ref-limit  cu / depth  : 3 / off / on
+x265 [info]: AQ: mode / str / qg-size / cu-tree  : 2 / 1.0 / 32 / 1
+x265 [info]: Rate Control / qCompress            : CRF-18.0 / 0.60
+x265 [info]: tools: rd=3 psy-rd=2.00 early-skip rskip mode=1 signhide tmvp
+x265 [info]: tools: b-intra strong-intra-smoothing lslices=5 deblock sao
+x265 [info]: frame I:      1, Avg QP:18.29  kb/s: 5353.73 
+x265 [info]: frame P:     31, Avg QP:18.00  kb/s: 2247.37 
+x265 [info]: frame B:     92, Avg QP:24.07  kb/s: 156.38  
+x265 [info]: Weighted P-Frames: Y:0.0% UV:0.0%
+x265 [info]: consecutive B-frames: 3.1% 0.0% 3.1% 93.8% 0.0% 
+
+encoded 124 frames in 8.06s (15.38 fps), 721.04 kb/s, Avg QP:22.50
+[32m[INFO][0m [32mPrompt executed in 582.65 seconds[0m
+[32m[INFO][0m loaded completely; 6971.03 MB usable, 4966.19 MB loaded, full load: True
+[32m[INFO][0m Requested to load MiniMaxH3TEModel_
+[32m[INFO][0m loaded partially; 3221.59 MB usable, 0.00 MB loaded, 14959.20 MB offloaded, 3850.68 MB buffer reserved, lowvram patches: 0
+[32m[INFO][0m Requested to load MiniMaxH3
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m loaded partially; 0.00 MB usable, 0.00 MB loaded, 21592.91 MB offloaded, 1911.00 MB buffer reserved, lowvram patches: 0
+  0%|          | 0/25 [00:00<?, ?it/s]  4%|▍         | 1/25 [00:23<09:23, 23.46s/it]  8%|▊         | 2/25 [00:46<08:58, 23.40s/it] 12%|█▏        | 3/25 [01:10<08:34, 23.39s/it] 16%|█▌        | 4/25 [01:33<08:10, 23.37s/it] 20%|██        | 5/25 [01:57<07:49, 23.45s/it] 24%|██▍       | 6/25 [02:20<07:27, 23.57s/it] 28%|██▊       | 7/25 [02:44<07:04, 23.57s/it] 32%|███▏      | 8/25 [03:07<06:38, 23.47s/it] 36%|███▌      | 9/25 [03:30<06:14, 23.40s/it] 40%|████      | 10/25 [03:54<05:50, 23.35s/it] 44%|████▍     | 11/25 [04:17<05:26, 23.31s/it] 48%|████▊     | 12/25 [04:40<05:02, 23.29s/it] 52%|█████▏    | 13/25 [05:03<04:39, 23.27s/it] 56%|█████▌    | 14/25 [05:27<04:15, 23.26s/it] 60%|██████    | 15/25 [05:50<03:52, 23.25s/it] 64%|██████▍   | 16/25 [06:13<03:29, 23.25s/it] 68%|██████▊   | 17/25 [06:36<03:05, 23.24s/it] 72%|███████▏  | 18/25 [07:00<02:44, 23.45s/it] 76%|███████▌  | 19/25 [07:24<02:21, 23.54s/it] 80%|████████  | 20/25 [07:48<01:58, 23.65s/it] 84%|████████▍ | 21/25 [08:12<01:34, 23.64s/it] 88%|████████▊ | 22/25 [08:36<01:11, 23.73s/it] 92%|█████████▏| 23/25 [08:59<00:47, 23.79s/it] 96%|█████████▌| 24/25 [09:23<00:23, 23.84s/it][32m[INFO][0m got prompt
+100%|██████████| 25/25 [09:47<00:00, 23.73s/it]100%|██████████| 25/25 [09:47<00:00, 23.49s/it]
+[32m[INFO][0m Requested to load MiniMaxH3AudioVAE
+[32m[INFO][0m loaded completely; 3299.03 MB usable, 577.08 MB loaded, full load: True
+[32m[INFO][0m Requested to load MiniMaxH3VideoVAE
+[32m[INFO][0m loaded partially; 3298.09 MB usable, 3202.08 MB loaded, 1764.11 MB offloaded, 96.01 MB buffer reserved, lowvram patches: 0
+x265 [info]: HEVC encoder version 3.5+1-f0c1022b6
+x265 [info]: build info [Linux][GCC 15.3.0][32 bit] 8bit
+x265 [info]: using cpu capabilities: Altivec
+x265 [info]: Main profile, Level-3 (Main tier)
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Slices                              : 1
+x265 [info]: frame threads / pool features       : 5 / wpp(14 rows)
+x265 [info]: Coding QT: max CU size, min CU size : 64 / 8
+x265 [info]: Residual QT: max TU size, max depth : 32 / 1 inter / 1 intra
+x265 [info]: ME / range / subpel / merge         : hex / 57 / 2 / 3
+x265 [info]: Keyframe min / max / scenecut / bias  : 24 / 250 / 40 / 5.00 
+x265 [info]: Lookahead / bframes / badapt        : 20 / 4 / 2
+x265 [info]: b-pyramid / weightp / weightb       : 1 / 1 / 0
+x265 [info]: References / ref-limit  cu / depth  : 3 / off / on
+x265 [info]: AQ: mode / str / qg-size / cu-tree  : 2 / 1.0 / 32 / 1
+x265 [info]: Rate Control / qCompress            : CRF-18.0 / 0.60
+x265 [info]: tools: rd=3 psy-rd=2.00 early-skip rskip mode=1 signhide tmvp
+x265 [info]: tools: b-intra strong-intra-smoothing lslices=5 deblock sao
+x265 [info]: frame I:      1, Avg QP:16.61  kb/s: 7867.58 
+x265 [info]: frame P:     31, Avg QP:17.16  kb/s: 2983.05 
+x265 [info]: frame B:     92, Avg QP:24.56  kb/s: 129.74  
+x265 [info]: Weighted P-Frames: Y:0.0% UV:0.0%
+x265 [info]: consecutive B-frames: 3.1% 3.1% 3.1% 84.4% 6.2% 
+
+encoded 124 frames in 6.98s (17.78 fps), 905.47 kb/s, Avg QP:22.65
+[32m[INFO][0m [32mPrompt executed in 00:10:53[0m
+[32m[INFO][0m Requested to load MiniMaxH3TEModel_
+[32m[INFO][0m loaded partially; 3944.72 MB usable, 94.04 MB loaded, 14866.03 MB offloaded, 3850.68 MB buffer reserved, lowvram patches: 0
+[32m[INFO][0m Requested to load MiniMaxH3
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m loaded partially; 0.00 MB usable, 0.00 MB loaded, 21592.91 MB offloaded, 1911.00 MB buffer reserved, lowvram patches: 0
+  0%|          | 0/25 [00:00<?, ?it/s]  4%|▍         | 1/25 [00:21<08:38, 21.61s/it]  8%|▊         | 2/25 [00:43<08:16, 21.59s/it] 12%|█▏        | 3/25 [01:04<07:55, 21.59s/it] 16%|█▌        | 4/25 [01:26<07:34, 21.63s/it] 20%|██        | 5/25 [01:48<07:15, 21.76s/it] 24%|██▍       | 6/25 [02:10<06:55, 21.86s/it] 28%|██▊       | 7/25 [02:32<06:33, 21.86s/it] 32%|███▏      | 8/25 [02:54<06:12, 21.90s/it] 36%|███▌      | 9/25 [03:16<05:50, 21.90s/it] 40%|████      | 10/25 [03:38<05:28, 21.91s/it] 44%|████▍     | 11/25 [04:00<05:06, 21.91s/it] 48%|████▊     | 12/25 [04:22<04:45, 21.93s/it] 52%|█████▏    | 13/25 [04:43<04:22, 21.91s/it] 56%|█████▌    | 14/25 [05:05<04:00, 21.91s/it] 60%|██████    | 15/25 [05:28<03:41, 22.14s/it] 64%|██████▍   | 16/25 [05:50<03:19, 22.16s/it] 68%|██████▊   | 17/25 [06:12<02:56, 22.00s/it] 72%|███████▏  | 18/25 [06:34<02:33, 21.98s/it] 76%|███████▌  | 19/25 [06:55<02:11, 21.89s/it] 80%|████████  | 20/25 [07:17<01:48, 21.80s/it] 84%|████████▍ | 21/25 [07:39<01:26, 21.73s/it] 88%|████████▊ | 22/25 [08:00<01:05, 21.69s/it] 92%|█████████▏| 23/25 [08:22<00:43, 21.65s/it] 96%|█████████▌| 24/25 [08:43<00:21, 21.63s/it]100%|██████████| 25/25 [09:05<00:00, 21.62s/it]100%|██████████| 25/25 [09:05<00:00, 21.82s/it]
+[32m[INFO][0m Requested to load MiniMaxH3AudioVAE
+[32m[INFO][0m loaded completely; 3947.91 MB usable, 577.08 MB loaded, full load: True
+[32m[INFO][0m Requested to load MiniMaxH3VideoVAE
+[32m[INFO][0m loaded partially; 3950.91 MB usable, 3878.87 MB loaded, 1087.32 MB offloaded, 72.04 MB buffer reserved, lowvram patches: 0
+x265 [info]: HEVC encoder version 3.5+1-f0c1022b6
+x265 [info]: build info [Linux][GCC 15.3.0][32 bit] 8bit
+x265 [info]: using cpu capabilities: Altivec
+x265 [info]: Main profile, Level-3 (Main tier)
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Thread pool created using 32 threads
+x265 [info]: Slices                              : 1
+x265 [info]: frame threads / pool features       : 5 / wpp(14 rows)
+x265 [info]: Coding QT: max CU size, min CU size : 64 / 8
+x265 [info]: Residual QT: max TU size, max depth : 32 / 1 inter / 1 intra
+x265 [info]: ME / range / subpel / merge         : hex / 57 / 2 / 3
+x265 [info]: Keyframe min / max / scenecut / bias  : 24 / 250 / 40 / 5.00 
+x265 [info]: Lookahead / bframes / badapt        : 20 / 4 / 2
+x265 [info]: b-pyramid / weightp / weightb       : 1 / 1 / 0
+x265 [info]: References / ref-limit  cu / depth  : 3 / off / on
+x265 [info]: AQ: mode / str / qg-size / cu-tree  : 2 / 1.0 / 32 / 1
+x265 [info]: Rate Control / qCompress            : CRF-18.0 / 0.60
+x265 [info]: tools: rd=3 psy-rd=2.00 early-skip rskip mode=1 signhide tmvp
+x265 [info]: tools: b-intra strong-intra-smoothing lslices=5 deblock sao
+x265 [info]: frame I:      1, Avg QP:17.48  kb/s: 5446.66 
+x265 [info]: frame P:     29, Avg QP:17.51  kb/s: 1147.98 
+x265 [info]: frame B:     94, Avg QP:24.72  kb/s: 70.44   
+x265 [info]: Weighted P-Frames: Y:0.0% UV:0.0%
+x265 [info]: consecutive B-frames: 3.3% 6.7% 3.3% 46.7% 40.0% 
+
+encoded 124 frames in 5.19s (23.87 fps), 365.80 kb/s, Avg QP:22.97
+[32m[INFO][0m [32mPrompt executed in 582.85 seconds[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m loaded completely; 7058.59 MB usable, 4966.19 MB loaded, full load: True
+[32m[INFO][0m Requested to load MiniMaxH3TEModel_
+[32m[INFO][0m loaded partially; 3451.34 MB usable, 0.00 MB loaded, 14959.20 MB offloaded, 3850.68 MB buffer reserved, lowvram patches: 0
+[32m[INFO][0m Requested to load MiniMaxH3
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m loaded partially; 0.00 MB usable, 0.00 MB loaded, 21592.91 MB offloaded, 1911.00 MB buffer reserved, lowvram patches: 0
+  0%|          | 0/25 [00:00<?, ?it/s]  4%|▍         | 1/25 [00:23<09:20, 23.37s/it]  8%|▊         | 2/25 [00:46<08:56, 23.34s/it] 12%|█▏        | 3/25 [01:10<08:33, 23.34s/it] 16%|█▌        | 4/25 [01:33<08:10, 23.35s/it] 20%|██        | 5/25 [01:56<07:47, 23.35s/it] 24%|██▍       | 6/25 [02:20<07:23, 23.36s/it] 28%|██▊       | 7/25 [02:43<07:00, 23.37s/it] 32%|███▏      | 8/25 [03:06<06:37, 23.37s/it] 36%|███▌      | 9/25 [03:30<06:13, 23.37s/it] 40%|████      | 10/25 [03:53<05:50, 23.38s/it] 44%|████▍     | 11/25 [04:17<05:27, 23.38s/it] 48%|████▊     | 12/25 [04:40<05:03, 23.38s/it] 52%|█████▏    | 13/25 [05:03<04:40, 23.38s/it] 56%|█████▌    | 14/25 [05:27<04:17, 23.38s/it] 60%|██████    | 15/25 [05:50<03:53, 23.39s/it]

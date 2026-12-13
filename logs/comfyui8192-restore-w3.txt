@@ -1,0 +1,4 @@
+cwd: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI
+cmdline: /mnt/nvme/comfy/miniconda3/envs/comfy/bin/python main.py --listen 0.0.0.0 --port 8192 --reserve-vram 3.5 
+environ: standard root SSH session env, no ComfyUI-specific vars (checked 2026-12-13 13:34, W3)
+ppid/pgid:       1 1961145

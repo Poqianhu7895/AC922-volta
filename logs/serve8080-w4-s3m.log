@@ -1,0 +1,35 @@
+2026-12-14 01:09:02.154  INFO  settings | command line: --api-key, --devices, --host, --kv-dtype, --max-context, --model-id, --port, --stage-layers, --vram-headroom-mib
+[2026-12-14 01:09:02.272] [warning] ninfer-serve: ECC is ENABLED on Tesla V100-SXM2-16GB: GDDR6X stores ECC checksums in VRAM, costing ~6.25% of capacity (23,028 vs 24,564 MiB on a 24 GB card) and ~12% of memory bandwidth (measured 803 vs 902 GB/s on an RTX 3090 Ti). KV capacity and prefill suffer accordingly. ECC is off by default on GeForce; if this is not a deliberate reliability choice, disable it with `nvidia-smi -e 0` and reboot.
+2026-12-14 01:09:02.272  INFO  starting engine
+[p2p-probe] ranks=2 peer_access=1 matrix=1111
+[qwen4-35b-a3b] RAM: 205.5 of 341.4 GiB free; every expert fits in RAM (19.9 GiB pinned)
+[qwen4-35b-a3b] RAM ledger: available 205.45 GiB of 341.45 (commit 205.59); reserve 2.00; other pins 0.00; later pins 0.25; context cache 4.00; caches 0.07; staging 0.26; growth 1.00 -> experts 20.97 GiB of 20.97 needed (banks 19.92 + margin 1.00); every expert fits in RAM
+2026-12-14 01:09:03.426  INFO  loading weights | 23.0 GiB
+2026-12-14 01:09:11.024  INFO  weights ready | 23.0 GiB | 7.6s | 3.02 GiB/s
+[qwen4-35b-a3b] PCIe link to the GPU: 44.7 GB/s measured; prefill calls of up to 4096 tokens; decode promotion interval 2 tokens after warmup (0 disables)
+[qwen4-35b-a3b] stage kv: kv_base=0x7ffe03200000 kv_base_r1=0x7ff891000000 r1_block_tables=0x7ffe03200000 table_off=0 table_bytes=512 vmm=1 peer=set
+[qwen4-35b-a3b] expert cache: restored the 2368 most-used experts from the last session (5.1 GiB in 0.13 s)
+[qwen4-35b-a3b] expert cache: 4737 frames (10.16 GiB, 46.3% of the 10240 routed experts); KV 8192 tokens INT8, 142 MiB backed (grows to 142 MiB from the frames)
+[qwen4-35b-a3b] VRAM sizing: free 11680 of 15360 MiB; no display; to allocate 0; reserve 256 (2 graphs); headroom 1024 (set) -> expert frames 4737 (10.16 GiB)
+[qwen4-35b-a3b] context cache: 4.00 GiB pinned Host tier (5991 slabs of 700 KiB, ready in 0.4 s); a checkpoint is 62 MiB of state plus 0.68 MiB per 64 tokens of KV (a 32K-token one 412 MiB)
+[qwen4-35b-a3b] VRAM: 641 MiB in use before loading; model 1.99 GiB, KV 0.14 GiB (up to 0.14), workspace 0.51 GiB, expert cache 4737 experts (10.2 GiB); 1240 MiB free after startup
+2026-12-14 01:09:12.315  INFO  engine ready | qwen4-35b-a3b-udq4xl | total 10.0s | weights 3.03 GiB | cuda sync spin
+2026-12-14 01:09:12.316  INFO  capacity | KV 8,192 tokens, int8, explicit | pages 128/128 | runtime 11.8 GiB | free 1.21 GiB
+2026-12-14 01:09:12.316  INFO  context | history on | 1 active + 1 extra device states | host 4.00 GiB
+[staged-back] #1 next_slot=0 nseg=0
+[staged-back] rank1_ws=work work_ranks=2 residual_ranks=0
+[staged-back] slot=0 ring=2 kv_slots=1 st_slots=1 rows_ok=1 dst=0x5760f750 dst_n=10 src=0x57620fb0 src_n=10
+[staged-back] #2 next_slot=1 nseg=0
+[staged-back] rank1_ws=work work_ranks=2 residual_ranks=0
+[staged-back] slot=1 ring=2 kv_slots=1 st_slots=1 rows_ok=0 src=0x57620fb0 src_n=10
+[staged-back] #3 next_slot=0 nseg=0
+[staged-back] slot=0 ring=2 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff8aebf3da0 dst_n=10 src=0x57620fb0 src_n=10
+[stage-recv] link=0x55c57150 slot=1 piece=0 skip wait cap=0 last=1
+[staged-back] slot=1 ring=2 kv_slots=1 st_slots=1 rows_ok=0 src=0x57620fb0 src_n=10
+[stage-recv] link=0x55c59950 slot=1 piece=0 skip wait cap=4 last=0
+[qwen4-35b-a3b] request: 23 prompt + 4 generated tokens; prefill 0.18 s, decode 0.05 s (63.22 tok/s); expert cache 4737 frames, 100.0% of 1805 routed experts hit, 0 promotions; decode 100.0% of 540 hit, 0 promotions; since start 100.0%; n-gram rows 416 (0 cached, 0 from RAM (0% of the blocks held), 392 block reads, 0.01 s; decode 48 block reads, 0.00 s); VRAM free 1234 MiB
+2026-12-14 01:09:12.545  INFO  listening on http://0.0.0.0:8080 | model qwen4-35B-A3B-udq4xl | auth bearer
+2026-12-14 01:11:53.335  INFO  req#1 started | openai-chat stream | 1 message | max output 4 | thinking template default
+[qwen4-35b-a3b] prefill lends 631 expert frames (1.35 GiB: 119 for 3502-token calls, a ring of 512 for streamed experts)
+[staged-back] slot=0 ring=2 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff8a5bd9fd0 dst_n=10 src=0x57620fb0 src_n=10
+./src/ops/launcher/gdn_gating.cu:45: CUDA_CHECK(cudaGetLastError()) failed: cudaErrorIllegalAddress: an illegal memory access was encountered

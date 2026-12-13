@@ -1,0 +1,132 @@
+{
+ "30k": {
+  "summary": {
+   "tier": "30k",
+   "prompt_tokens_med": 30735,
+   "ttft_s_med": 26.6,
+   "prefill_tps_med": 1154.6,
+   "decode_tps_med": 77.0,
+   "total_s_med": 27.6,
+   "engine_prefill_tps_med": 1155.3,
+   "engine_decode_tps_med": 76.0
+  },
+  "runs": [
+   {
+    "prompt_tokens": 30762,
+    "completion_tokens": 67,
+    "total_s": 27.58,
+    "ttft_s": 26.644,
+    "decode_tps_wall": 71.4,
+    "prefill_tps_wall": 1154.6,
+    "answer_head": "The user asks for the vault code hidden in the text. It was: VOLTA-7742-AC922.va",
+    "engine": {
+     "prefill_tps": 1155.3,
+     "prompt_ms": 26626.0,
+     "decode_tps": 70.7,
+     "predicted_ms": 933.0,
+     "cache_n": 0
+    },
+    "run": 0
+   },
+   {
+    "prompt_tokens": 29187,
+    "completion_tokens": 60,
+    "total_s": 26.02,
+    "ttft_s": 25.243,
+    "decode_tps_wall": 77.0,
+    "prefill_tps_wall": 1156.2,
+    "answer_head": "The user asks for the vault code from the NEEDLE NOTE. It's VOLTA-7742-AC922.  T",
+    "engine": {
+     "prefill_tps": 1157.0,
+     "prompt_ms": 25226.0,
+     "decode_tps": 76.0,
+     "predicted_ms": 776.0,
+     "cache_n": 0
+    },
+    "run": 1
+   },
+   {
+    "prompt_tokens": 30735,
+    "completion_tokens": 83,
+    "total_s": 30.78,
+    "ttft_s": 29.727,
+    "decode_tps_wall": 78.8,
+    "prefill_tps_wall": 1033.9,
+    "answer_head": "The user asks for the vault code hidden in the text. It was: \"NEEDLE NOTE: the c",
+    "engine": {
+     "prefill_tps": 1034.6,
+     "prompt_ms": 29708.0,
+     "decode_tps": 78.1,
+     "predicted_ms": 1050.0,
+     "cache_n": 0
+    },
+    "run": 2
+   }
+  ]
+ },
+ "121k": {
+  "summary": {
+   "tier": "121k",
+   "prompt_tokens_med": 119329,
+   "ttft_s_med": 106.3,
+   "prefill_tps_med": 1121.9,
+   "decode_tps_med": 87.6,
+   "total_s_med": 106.9,
+   "engine_prefill_tps_med": 1122.6,
+   "engine_decode_tps_med": 86.7
+  },
+  "runs": [
+   {
+    "prompt_tokens": 120430,
+    "completion_tokens": 64,
+    "total_s": 109.78,
+    "ttft_s": 109.039,
+    "decode_tps_wall": 86.8,
+    "prefill_tps_wall": 1104.5,
+    "answer_head": "The user asks for the vault code from the needle note. It says: \"NEEDLE NOTE: th",
+    "engine": {
+     "prefill_tps": 1105.1,
+     "prompt_ms": 108979.0,
+     "decode_tps": 86.0,
+     "predicted_ms": 733.0,
+     "cache_n": 0
+    },
+    "run": 0
+   },
+   {
+    "prompt_tokens": 119329,
+    "completion_tokens": 47,
+    "total_s": 106.86,
+    "ttft_s": 106.341,
+    "decode_tps_wall": 90.1,
+    "prefill_tps_wall": 1122.1,
+    "answer_head": "The user asks for the vault code from the needle note. It was: VOLTA-7742-AC922.",
+    "engine": {
+     "prefill_tps": 1122.8,
+     "prompt_ms": 106280.0,
+     "decode_tps": 89.3,
+     "predicted_ms": 515.0,
+     "cache_n": 0
+    },
+    "run": 1
+   },
+   {
+    "prompt_tokens": 118896,
+    "completion_tokens": 49,
+    "total_s": 106.53,
+    "ttft_s": 105.975,
+    "decode_tps_wall": 87.6,
+    "prefill_tps_wall": 1121.9,
+    "answer_head": "The user asks for the vault code from the NEEDLE NOTE. It was: VOLTA-7742-AC922.",
+    "engine": {
+     "prefill_tps": 1122.6,
+     "prompt_ms": 105914.0,
+     "decode_tps": 86.7,
+     "predicted_ms": 554.0,
+     "cache_n": 0
+    },
+    "run": 2
+   }
+  ]
+ }
+}

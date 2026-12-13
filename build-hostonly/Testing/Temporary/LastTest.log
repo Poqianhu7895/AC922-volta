@@ -1,0 +1,40 @@
+Start testing: Dec 13 12:25 CST
+----------------------------------------------------------
+109/398 Testing: ninfer_vast_up_test
+109/398 Test: ninfer_vast_up_test
+Command: "/usr/bin/python3.12" "-I" "/mnt/hp-ex900/volta/volta-revival-main/scripts/vast/test_vast_up.py"
+Directory: /mnt/hp-ex900/volta/build-hostonly/tests
+"ninfer_vast_up_test" start time: Dec 13 12:25 CST
+Output:
+----------------------------------------------------------
+FAIL: capped-then-full failed (128): st, $0.54 (GPU $0.30 + disk $0.01 + bandwidth $0.23; $0.300/h, $0.0100/GB down, $0.0100/GB up), 24 cores, 2000 Mbps down, listed power 350.0 W
+Offer 1001 rejected: power limit 220 W of the 350 W default (63%), below the required 100%. Destroying it and trying the next host.
+致命错误：不是 git 仓库（或者直至挂载点 /mnt 的任何父目录）
+停止在文件系统边界（未设置 GIT_DISCOVERY_ACROSS_FILESYSTEM）。
+vast-up failed: destroying instance 1002
+
+FAIL: capped-then-full destroyed ['1001', '1002'], wanted only the capped host
+FAIL: capped-then-full left state None, wanted the kept host
+FAIL: boot-fail: rc 128, destroyed ['1001', '1002'], state None
+FAIL: check-off: rc 128, state None, destroyed ['1001']
+FAIL: a 63% card failed a 60% floor: rc 128, state None
+FAIL: a 63% card passed an 80% floor: rc 128, state None
+FAIL: NINFER_VAST_MIN_POWER_PCT=080 was refused: rc 128: d power 350.0 W
+  offer 1003: Test, $0.54 (GPU $0.30 + disk $0.01 + bandwidth $0.23; $0.300/h, $0.0100/GB down, $0.0100/GB up), 24 cores, 2000 Mbps down, listed power 350.0 W
+致命错误：不是 git 仓库（或者直至挂载点 /mnt 的任何父目录）
+停止在文件系统边界（未设置 GIT_DISCOVERY_ACROSS_FILESYSTEM）。
+vast-up failed: destroying instance 1001
+
+8 failure(s)
+<end of output>
+Test time =   5.64 sec
+----------------------------------------------------------
+Test Failed.
+"ninfer_vast_up_test" end time: Dec 13 12:25 CST
+"ninfer_vast_up_test" time elapsed: 00:00:05
+----------------------------------------------------------
+
+End testing: Dec 13 12:25 CST
+
+cpu =   5.64 sec*proc
+

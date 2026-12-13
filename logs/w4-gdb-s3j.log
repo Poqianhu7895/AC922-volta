@@ -1,0 +1,76 @@
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib64/glibc-hwcaps/power9/libthread_db-1.0.so".
+2026-12-13 23:50:04.812  INFO  settings | command line: --api-key, --devices, --host, --kv-dtype, --max-context, --model-id, --port, --stage-layers, --vram-headroom-mib
+[New Thread 0x7fffd16fa890 (LWP 3100433)]
+[New Thread 0x7fffd0eea890 (LWP 3100434)]
+[New Thread 0x7fffcbfda890 (LWP 3100435)]
+[New Thread 0x7fffcb7ca890 (LWP 3100436)]
+[New Thread 0x7fffcafba890 (LWP 3100437)]
+[New Thread 0x7fffca7aa890 (LWP 3100438)]
+[New Thread 0x7fffc9f9a890 (LWP 3100439)]
+[New Thread 0x7fffc978a890 (LWP 3100440)]
+[New Thread 0x7fffc8f7a890 (LWP 3100441)]
+[New Thread 0x7fffc876a890 (LWP 3100442)]
+[New Thread 0x7fffc7f5a890 (LWP 3100443)]
+[New Thread 0x7fffc774a890 (LWP 3100444)]
+[New Thread 0x7fffc6f3a890 (LWP 3100445)]
+[New Thread 0x7fffc672a890 (LWP 3100446)]
+[New Thread 0x7fffc5f1a890 (LWP 3100447)]
+[New Thread 0x7fffc570a890 (LWP 3100448)]
+[New Thread 0x7fffc4efa890 (LWP 3100449)]
+[New Thread 0x7fffc46ea890 (LWP 3100450)]
+[New Thread 0x7fffc3eda890 (LWP 3100451)]
+[New Thread 0x7fffc36ca890 (LWP 3100452)]
+[2026-12-13 23:50:04.945] [warning] ninfer-serve: ECC is ENABLED on Tesla V100-SXM2-16GB: GDDR6X stores ECC checksums in VRAM, costing ~6.25% of capacity (23,028 vs 24,564 MiB on a 24 GB card) and ~12% of memory bandwidth (measured 803 vs 902 GB/s on an RTX 3090 Ti). KV capacity and prefill suffer accordingly. ECC is off by default on GeForce; if this is not a deliberate reliability choice, disable it with `nvidia-smi -e 0` and reboot.
+2026-12-13 23:50:04.945  INFO  starting engine
+[New Thread 0x7fffc2eba890 (LWP 3100459)]
+[New Thread 0x7fffc24aa890 (LWP 3100461)]
+[p2p-probe] ranks=2 peer_access=1 matrix=1111
+[qwen4-35b-a3b] RAM: 205.5 of 341.4 GiB free; every expert fits in RAM (19.9 GiB pinned)
+[qwen4-35b-a3b] RAM ledger: available 205.50 GiB of 341.45 (commit 205.61); reserve 2.00; other pins 0.00; later pins 0.25; context cache 4.00; caches 0.07; staging 0.26; growth 1.00 -> experts 20.97 GiB of 20.97 needed (banks 19.92 + margin 1.00); every expert fits in RAM
+2026-12-13 23:50:06.253  INFO  loading weights | 23.0 GiB
+2026-12-13 23:50:14.168  INFO  weights ready | 23.0 GiB | 7.9s | 2.90 GiB/s
+[New Thread 0x7fffc0e5a890 (LWP 3100578)]
+[qwen4-35b-a3b] PCIe link to the GPU: 44.8 GB/s measured; prefill calls of up to 4096 tokens; decode promotion interval 2 tokens after warmup (0 disables)
+[New Thread 0x7fffb35ca890 (LWP 3100581)]
+[qwen4-35b-a3b] stage kv: kv_base=0x7ffe43200000 kv_base_r1=0x7ff8d1000000 r1_block_tables=0x7ffe43200000 table_off=0 table_bytes=512 vmm=1 peer=set
+[qwen4-35b-a3b] expert cache: the saved expert state belongs to another artifact; it starts empty and fills as requests arrive
+[qwen4-35b-a3b] expert cache: 4737 frames (10.16 GiB, 46.3% of the 10240 routed experts); KV 8192 tokens INT8, 142 MiB backed (grows to 142 MiB from the frames)
+[qwen4-35b-a3b] VRAM sizing: free 11681 of 15360 MiB; no display; to allocate 0; reserve 256 (2 graphs); headroom 1024 (set) -> expert frames 4737 (10.16 GiB)
+[qwen4-35b-a3b] context cache: 4.00 GiB pinned Host tier (5991 slabs of 700 KiB, ready in 0.5 s); a checkpoint is 62 MiB of state plus 0.68 MiB per 64 tokens of KV (a 32K-token one 412 MiB)
+[qwen4-35b-a3b] VRAM: 640 MiB in use before loading; model 1.99 GiB, KV 0.14 GiB (up to 0.14), workspace 0.51 GiB, expert cache 4737 experts (10.2 GiB); 1241 MiB free after startup
+[New Thread 0x7fffb2dba890 (LWP 3100583)]
+2026-12-13 23:50:15.435  INFO  engine ready | qwen4-35b-a3b-udq4xl | total 10.5s | weights 3.03 GiB | cuda sync spin
+2026-12-13 23:50:15.435  INFO  capacity | KV 8,192 tokens, int8, explicit | pages 128/128 | runtime 11.8 GiB | free 1.21 GiB
+2026-12-13 23:50:15.435  INFO  context | history on | 1 active + 1 extra device states | host 4.00 GiB
+[New Thread 0x7fffb25aa890 (LWP 3100584)]
+[staged-back] #1 next_slot=0 nseg=0
+[Thread 0x7fffb25aa890 (LWP 3100584) exited]
+[staged-back] #2 next_slot=1 nseg=0
+
+Thread 26 "ninfer-serve" received signal SIGSEGV, Segmentation fault.
+[Switching to Thread 0x7fffb2dba890 (LWP 3100583)]
+0x00007fffd8b45518 in __memcpy_power7 () from /lib64/glibc-hwcaps/power9/libc-2.28.so
+
+===BACKTRACE
+#0  0x00007fffd8b45518 in __memcpy_power7 () from /lib64/glibc-hwcaps/power9/libc-2.28.so
+#1  0x000000001098c864 in ninfer::models::qwen4_exp::execution::Forward::run_staged_back(ninfer::models::qwen4_exp::execution::ForwardBatch const&, ninfer::Tensor&, ninfer::models::qwen4_exp::execution::ForwardTap const*) ()
+#2  0x0000000010861150 in ninfer::models::qwen4_exp::detail::ProgramImpl::run_call(int, int, bool, int)::{lambda()#1}::operator()() const ()
+#3  0x0000000010870888 in ninfer::models::qwen4_exp::detail::ProgramImpl::run_call(int, int, bool, int) ()
+#4  0x000000001087d60c in ninfer::models::qwen4_exp::detail::ProgramImpl::advance_prefill(ninfer::models::qwen4_exp::SequenceHandle, ninfer::runtime::ExecutionTiming*, ninfer::runtime::TokenMaskProvider*) ()
+#5  0x0000000010856380 in ninfer::models::qwen4_exp::Program::advance_prefill(ninfer::models::qwen4_exp::SequenceHandle, ninfer::runtime::ExecutionTiming*, ninfer::runtime::TokenMaskProvider*, unsigned int, unsigned int) ()
+#6  0x0000000010516824 in ninfer::runtime::EngineCore<ninfer::runtime::Qwen4ExpInstance>::run_prefill_step(unsigned int, std::array<bool, 16ul> const&, bool) ()
+#7  0x00000000105c7150 in ninfer::runtime::EngineCore<ninfer::runtime::Qwen4ExpInstance>::worker_loop() ()
+#8  0x00000000105c8c4c in std::thread::_State_impl<std::thread::_Invoker<std::tuple<ninfer::runtime::EngineCore<ninfer::runtime::Qwen4ExpInstance>::EngineCore(ninfer::runtime::Qwen4ExpInstance&, ninfer::DeviceContext&, ninfer::EngineOptions const&, ninfer::runtime::ContextMachineCostModel)::{lambda()#1}> > >::_M_run() ()
+#9  0x00007fffd8f43580 in std::execute_native_thread_routine (__p=<optimized out>) at ../../../../../libstdc++-v3/src/c++11/thread.cc:105
+#10 0x00007ffff5f09678 in start_thread () from /lib64/glibc-hwcaps/power9/libpthread-2.28.so
+#11 0x00007fffd8bc8968 in clone () from /lib64/glibc-hwcaps/power9/libc-2.28.so
+
+===REGS
+r3             0x7ff708db0010      140698982219792
+r4             0x41                65
+r5             0x150               336
+r27            0x0                 0
+r28            0x861861861b01bb9   603911264320625593
+r23            0x41                65
+r25            0x7ff708db0010      140698982219792

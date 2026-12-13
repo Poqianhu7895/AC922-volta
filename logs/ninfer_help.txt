@@ -1,0 +1,41 @@
+usage: ./ninfer <model.ninfer> (--prompt <text>|--messages <messages.json>)
+       [--max-context N] [--kv-capacity N|auto] [--prefill-chunk N] [--max-new N]
+       [--device N] [--devices N,M,...] [--stage-layers A,B,...]
+       [--kv-dtype bf16|int8|fp8|rk8v4|rk4v4|nvfp4|k8v4|<per-layer INT8-family runs, e.g. rk4v4x12,int8x4>|fp16|fp32 (Inkling-2: fp16|fp32, or lossy opt-in global rings int8|rk8v4|rk4v4)] [--kv-value-means auto|off|FILE] [--dense-q8 head|all (lossy)] [--mxfp8-experts auto|on|off] [--no-split-attention] [--prefill-math tc|fp32] [--spec mtp|dflash|dflash2 --draft-tokens N | --spec dspark [--draft-tokens N] [--dspark-window N] [--draft-min-p P] [--dspark-adaptive on|off] | --spec dflash2 --draft-model DIR (Inkling-2)]
+       [--ngram-draft-tokens 0|15] [--ngram-min-match N] [--adaptive-draft-tokens 0|3]
+       [--mtp-batch-drafts auto|off|N,N,...]
+       [--lm-head-draft] [--lm-head-q4|--lm-head-q6] [--embedding-q4|--embedding-q6] [--mtp-experts-q4]
+       [--gdn-state-fp16] [--mlp-a8-decode] [--verify-a8 | --no-verify-a8] [--no-prefill-a8]
+       [--numeric-tripwire [--numeric-tripwire-limit F|inf]]
+       [--prefill-cublas | --no-prefill-cublas] [--no-prefill-cublas-projections]
+       [--temperature F] [--top-p F] [--top-k N] [--min-p F]
+       [--presence-penalty F] [--frequency-penalty F] [--seed N] [--greedy]
+       [--stop-token-id N]... [--stop <text>]... [--reasoning-stop <text>]...
+       [--chat-template FILE]
+       [--grammar-file FILE | --json-object | --json-schema-file FILE |
+        --regex PATTERN | --choice TEXT ...]
+       [--raw-output] [--print-token-ids] [--no-thinking] [--thinking-budget N]
+       [--reasoning-loop off|stop|conclude]
+       [--reasoning-effort none|minimal|low|medium|high|xhigh|max] [--vision]
+       [--vision-residency resident|overlay] [--vision-max-merged N]
+       [--no-cuda-graph]
+       [--log-level trace|debug|info|warning|error|critical|off]
+
+Streams answer content to stdout and reasoning plus diagnostics to stderr.
+Structured message content accepts text, image/image_url, and video/video_url parts;
+media sources may be local paths, HTTP(S) URLs, or base64 data URIs.
+--vision enables image/video input and loads the fixed Vision GPU allocations.
+--vision-residency overlay keeps the Vision tower in host memory and borrows device memory per image; --vision-max-merged bounds one item's merged tokens (default 16384).
+--thinking-budget caps model-origin thinking tokens; inserted control tokens count toward --max-new.
+--reasoning-loop off (default) | stop | conclude: when the open thinking keeps repeating whole passages (checked every 512 thinking tokens), end the reply (stop) or close the thinking and let the model answer (conclude).
+--devices N,M,... splits the model's layers into one pipeline stage per GPU, each owning its layers' weights, KV cache and state; the first GPU also holds the embedding, head and round state. --stage-layers A,B,... sets the layers per stage (default: chosen from each GPU's free memory). Multi-GPU execution is Linux only; repeat one id (--devices 0,0) to exercise the path on a single GPU.
+--lm-head-q4, --lm-head-q6, --embedding-q4, --embedding-q6, --mtp-experts-q4, --gdn-state-fp16 and --mlp-a8-decode are speed- or memory-for-quality trades, off by default; see docs/maintainer/quality-trade-experiments.md for the measured cost of each.
+--numeric-tripwire is a debugging aid: a few small probes in every decode round look for NaN, infinity and values beyond --numeric-tripwire-limit (default 65504, the FP16 maximum; inf reports only NaN and infinity) and log the first sighting as a warning without stopping generation. Off by default, and then free. Single device, Qwen3.5 family.
+--no-prefill-a8 returns full prefill tiles to their A16 routes, which is how the integer routes are measured on a whole request.
+--prefill-cublas hands wide prefill GEMMs to cuBLAS: a large prefill speedup for a small perplexity cost (docs/performance.md), off by default, and it wants a larger --prefill-chunk to pay. In sm_70 (Tesla V100) builds the route is FP16, exact in its scales, and on by default; --no-prefill-cublas turns it off. --no-prefill-cublas-projections keeps the attention and GDN input projections off that route.
+--ngram-draft-tokens 15 adds n-gram copy drafting beside --spec dflash2: when the text being written already appeared in the request (a tool result, the prompt or the output so far), a round verifies up to 15 copied tokens instead of the draft model's proposal. Verification licenses every token, so a wrong copy costs speed, never output. 0 (the default) disables it; --ngram-min-match N (4..64, default 12) is how many tokens must match before a copy is proposed.
+--adaptive-draft-tokens 3 (with --spec dflash2 and --draft-tokens above 3) captures a second, narrower draft window and runs it on rounds where recent acceptance is low, where the wide window wastes time on drafts that are rejected. It costs one more set of CUDA Graphs (startup refuses when they do not fit); output is still verified by the target. 0 (the default) disables it.
+--mtp-batch-drafts auto|off|N,N,... With --spec mtp, how many drafts a round makes when several requests decode together: entry i is for i + 1 requests, the last repeats, and 0 decodes without drafting while keeping the MTP head current. Drafting pays when one request decodes, but a batch of several verifies every draft of every request, and on the 35B-A3B their experts then cover most of the bank. auto (the default) uses the measured table where there is one (Qwen3.6-35B-A3B on a Tesla V100), else --draft-tokens at every width; off always uses --draft-tokens. Output is the same either way.
+--kv-capacity auto leaves 1024 MiB of sizing headroom.
+Sampling defaults come from the loaded model and thinking mode; flags override individual fields.
+--version prints the build version and exits.

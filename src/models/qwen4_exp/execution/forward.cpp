@@ -1028,8 +1028,31 @@ void Forward::run_staged_back(const ForwardBatch& batch, Tensor& logits, const F
     // ---- rank 1: the back layers [split, N) on the second card ----
     {
         ScopedDeviceRank dev_guard(device_, 1); // device 1 current, the stream aliases follow
-        ScopedArenaRank  arena_guard(*work_, 1); // the rank-1 workspace backing
-        Tensor stage_x = work_->alloc(DType::BF16, {W, T});
+        // The wide-lease path swaps work_ to the lent arena (a single-rank span off the residency
+        // ring); the rank-1 workspace backing then lives on the static arena use_workspace parked
+        // as residual_work_. Activate rank 1 on whichever arena actually has the backing and take
+        // the handoff tensor from there; with no rank-1 backing anywhere, keep stage_x in place.
+        WorkspaceArena* rank1_ws = nullptr;
+        if (work_->rank_count() > 1) {
+            rank1_ws = work_;
+        } else if (residual_work_ != nullptr && residual_work_->rank_count() > 1) {
+            rank1_ws = residual_work_;
+        }
+        std::unique_ptr<ScopedArenaRank> arena_guard;
+        if (rank1_ws != nullptr) {
+            arena_guard = std::make_unique<ScopedArenaRank>(*rank1_ws, 1);
+        }
+        {
+            static thread_local int dbg8 = 0;
+            if (dbg8 < 2) {
+                ++dbg8;
+                std::fprintf(stderr, "[staged-back] rank1_ws=%s work_ranks=%zu residual_ranks=%zu\n",
+                             rank1_ws == work_ ? "work" : (rank1_ws == residual_work_ ? "residual" : "none"),
+                             work_->rank_count(), residual_work_ != nullptr ? residual_work_->rank_count() : 0);
+                std::fflush(stderr);
+            }
+        }
+        Tensor stage_x = (rank1_ws != nullptr ? rank1_ws : work_)->alloc(DType::BF16, {W, T});
         rt.forward.front().recv(stage_x.data, stage_x.bytes(), slot, device_.stream);
         // The batch's device tensors (positions, rope, the verify path) are read through peer access,
         // so a value copy of the batch is rank 1's; the state, KV and expert views swap over.

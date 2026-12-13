@@ -1,0 +1,5 @@
+W4 S3j stop (23:37 CST) — restore recipe:
+cwd both: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI
+8192 pid 3070019 PPid 1: /mnt/nvme/comfy/miniconda3/envs/comfy/bin/python main.py --listen 0.0.0.0 --port 8192 --reserve-vram 3.5   [no CVD -> GPU0]
+8191 pid 3070022 PPid 1: same cmd --port 8191; env CUDA_VISIBLE_DEVICES=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True  [GPU1]
+launch: setsid nohup ... </dev/null > comfyui819x-w4-restore.log 2>&1 &

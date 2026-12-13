@@ -1,0 +1,104 @@
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib64/glibc-hwcaps/power9/libthread_db-1.0.so".
+2026-12-14 01:21:44.944  INFO  settings | command line: --api-key, --devices, --host, --kv-dtype, --max-context, --model-id, --port, --stage-layers, --vram-headroom-mib
+[New Thread 0x7fffd16fa890 (LWP 3174791)]
+[New Thread 0x7fffd0eea890 (LWP 3174792)]
+[New Thread 0x7fffcbfda890 (LWP 3174793)]
+[New Thread 0x7fffcb7ca890 (LWP 3174794)]
+[New Thread 0x7fffcafba890 (LWP 3174795)]
+[New Thread 0x7fffca7aa890 (LWP 3174796)]
+[New Thread 0x7fffc9f9a890 (LWP 3174797)]
+[New Thread 0x7fffc978a890 (LWP 3174798)]
+[New Thread 0x7fffc8f7a890 (LWP 3174799)]
+[New Thread 0x7fffc876a890 (LWP 3174800)]
+[New Thread 0x7fffc7f5a890 (LWP 3174801)]
+[New Thread 0x7fffc774a890 (LWP 3174802)]
+[New Thread 0x7fffc6f3a890 (LWP 3174803)]
+[New Thread 0x7fffc672a890 (LWP 3174804)]
+[New Thread 0x7fffc5f1a890 (LWP 3174805)]
+[New Thread 0x7fffc570a890 (LWP 3174806)]
+[New Thread 0x7fffc4efa890 (LWP 3174807)]
+[New Thread 0x7fffc46ea890 (LWP 3174808)]
+[New Thread 0x7fffc3eda890 (LWP 3174809)]
+[New Thread 0x7fffc36ca890 (LWP 3174810)]
+[2026-12-14 01:21:45.072] [warning] ninfer-serve: ECC is ENABLED on Tesla V100-SXM2-16GB: GDDR6X stores ECC checksums in VRAM, costing ~6.25% of capacity (23,028 vs 24,564 MiB on a 24 GB card) and ~12% of memory bandwidth (measured 803 vs 902 GB/s on an RTX 3090 Ti). KV capacity and prefill suffer accordingly. ECC is off by default on GeForce; if this is not a deliberate reliability choice, disable it with `nvidia-smi -e 0` and reboot.
+2026-12-14 01:21:45.072  INFO  starting engine
+[New Thread 0x7fffc2eba890 (LWP 3174817)]
+[New Thread 0x7fffc24aa890 (LWP 3174818)]
+[p2p-probe] ranks=2 peer_access=1 matrix=1111
+[qwen4-35b-a3b] RAM: 205.3 of 341.4 GiB free; every expert fits in RAM (19.9 GiB pinned)
+[qwen4-35b-a3b] RAM ledger: available 205.33 GiB of 341.45 (commit 205.46); reserve 2.00; other pins 0.00; later pins 0.25; context cache 4.00; caches 0.07; staging 0.26; growth 1.00 -> experts 20.97 GiB of 20.97 needed (banks 19.92 + margin 1.00); every expert fits in RAM
+2026-12-14 01:21:46.332  INFO  loading weights | 23.0 GiB
+2026-12-14 01:21:53.931  INFO  weights ready | 23.0 GiB | 7.6s | 3.02 GiB/s
+[New Thread 0x7fffc0e5a890 (LWP 3174833)]
+[qwen4-35b-a3b] PCIe link to the GPU: 45.1 GB/s measured; prefill calls of up to 4096 tokens; decode promotion interval 2 tokens after warmup (0 disables)
+[New Thread 0x7fffb35ca890 (LWP 3174834)]
+[qwen4-35b-a3b] stage kv: kv_base=0x7ffe43200000 kv_base_r1=0x7ff8d1000000 r1_block_tables=0x7ffe43200000 table_off=0 table_bytes=512 vmm=1 peer=set
+[qwen4-35b-a3b] expert cache: the saved expert state belongs to another artifact; it starts empty and fills as requests arrive
+[qwen4-35b-a3b] expert cache: 4737 frames (10.16 GiB, 46.3% of the 10240 routed experts); KV 8192 tokens INT8, 142 MiB backed (grows to 142 MiB from the frames)
+[qwen4-35b-a3b] VRAM sizing: free 11681 of 15360 MiB; no display; to allocate 0; reserve 256 (2 graphs); headroom 1024 (set) -> expert frames 4737 (10.16 GiB)
+[qwen4-35b-a3b] context cache: 4.00 GiB pinned Host tier (5991 slabs of 700 KiB, ready in 0.4 s); a checkpoint is 62 MiB of state plus 0.68 MiB per 64 tokens of KV (a 32K-token one 412 MiB)
+[qwen4-35b-a3b] VRAM: 640 MiB in use before loading; model 1.99 GiB, KV 0.14 GiB (up to 0.14), workspace 0.51 GiB, expert cache 4737 experts (10.2 GiB); 1241 MiB free after startup
+[New Thread 0x7fffb2dba890 (LWP 3174837)]
+2026-12-14 01:21:55.122  INFO  engine ready | qwen4-35b-a3b-udq4xl | total 10.0s | weights 3.03 GiB | cuda sync spin
+2026-12-14 01:21:55.122  INFO  capacity | KV 8,192 tokens, int8, explicit | pages 128/128 | runtime 11.8 GiB | free 1.21 GiB
+2026-12-14 01:21:55.122  INFO  context | history on | 1 active + 1 extra device states | host 4.00 GiB
+[New Thread 0x7fffb25aa890 (LWP 3174838)]
+[staged-back] #1 next_slot=0 nseg=0
+[staged-back] rank1_ws=work work_ranks=2 residual_ranks=0
+[staged-back] slot=0 ring=2 kv_slots=1 st_slots=1 rows_ok=1 dst=0x34c61c20 dst_n=10 src=0x34c73480 src_n=10
+[Thread 0x7fffb25aa890 (LWP 3174838) exited]
+[staged-back] #2 next_slot=1 nseg=0
+[staged-back] rank1_ws=work work_ranks=2 residual_ranks=0
+[staged-back] slot=1 ring=2 kv_slots=1 st_slots=1 rows_ok=0 src=0x34c73480 src_n=10
+[staged-back] #3 next_slot=0 nseg=0
+[staged-back] slot=0 ring=2 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff8e6c122c0 dst_n=10 src=0x34c73480 src_n=10
+[stage-recv] link=0x332674c0 slot=1 piece=0 skip wait cap=0 last=1
+[staged-back] slot=1 ring=2 kv_slots=1 st_slots=1 rows_ok=0 src=0x34c73480 src_n=10
+[stage-recv] link=0x32b47a90 slot=1 piece=0 skip wait cap=4 last=0
+[qwen4-35b-a3b] request: 23 prompt + 4 generated tokens; prefill 0.23 s, decode 0.07 s (42.75 tok/s); expert cache 4737 frames, 3.9% of 1805 routed experts hit, 100 promotions; decode 13.1% of 540 hit, 60 promotions; since start 3.9%; n-gram rows 416 (0 cached, 0 from RAM (0% of the blocks held), 392 block reads, 0.01 s; decode 48 block reads, 0.00 s); VRAM free 1235 MiB
+2026-12-14 01:21:55.430  INFO  warmup complete | 307 ms
+2026-12-14 01:21:55.432  INFO  listening on http://0.0.0.0:8080 | model qwen4-35B-A3B-udq4xl | auth bearer
+[New Thread 0x7fffb25aa890 (LWP 3174839)]
+2026-12-14 01:24:34.063  INFO  req#1 started | openai-chat stream | 1 message | max output 4 | thinking template default
+[qwen4-35b-a3b] prefill lends 633 expert frames (1.36 GiB: 121 for 3577-token calls, a ring of 512 for streamed experts)
+[New Thread 0x7fffb14da890 (LWP 3177285)]
+[Thread 0x7fffb14da890 (LWP 3177285) exited]
+[staged-back] slot=0 ring=2 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff759bface0 dst_n=10 src=0x34c73480 src_n=10
+./src/ops/launcher/gdn_gating.cu:45: CUDA_CHECK(cudaGetLastError()) failed: cudaErrorIllegalAddress: an illegal memory access was encountered
+
+Thread 26 "ninfer-serve" received signal SIGABRT, Aborted.
+[Switching to Thread 0x7fffb2dba890 (LWP 3174837)]
+0x00007fffd8ad96f8 in raise () from /lib64/glibc-hwcaps/power9/libc-2.28.so
+
+===BACKTRACE
+#0  0x00007fffd8ad96f8 in raise () from /lib64/glibc-hwcaps/power9/libc-2.28.so
+#1  0x00007fffd8ab3ff4 in abort () from /lib64/glibc-hwcaps/power9/libc-2.28.so
+#2  0x0000000011d0195c in ninfer::cuda_check(cudaError, char const*, char const*, int) [clone .part.0] ()
+#3  0x0000000011d029a0 in ninfer::cuda_check(cudaError, char const*, char const*, int) ()
+#4  0x000000001164339c in ninfer::ops::detail::gdn_gate_job_launch(ninfer::ops::GdnGateJob const&, CUstream_st*) ()
+#5  0x0000000010e31174 in ninfer::ops::(anonymous namespace)::split_impl(ninfer::Tensor const&, ninfer::Tensor const&, ninfer::Tensor const&, ninfer::Tensor&, ninfer::Tensor&, ninfer::Tensor&, ninfer::Tensor&, ninfer::ops::GdnGateJob const*, CUstream_st*) ()
+#6  0x0000000010e31708 in ninfer::ops::causal_conv1d_silu_split_gated(ninfer::Tensor const&, ninfer::Tensor const&, ninfer::Tensor const&, ninfer::Tensor&, ninfer::Tensor&, ninfer::Tensor&, ninfer::Tensor&, ninfer::Tensor const&, ninfer::Tensor const&, ninfer::Tensor const&, ninfer::Tensor&, ninfer::Tensor&, CUstream_st*) ()
+#7  0x000000001097c7fc in ninfer::models::qwen4_exp::execution::Forward::gdn(ninfer::models::qwen4_exp::execution::GdnParameters const&, ninfer::Tensor const&, unsigned int, ninfer::models::qwen4_exp::execution::ForwardBatch const&, ninfer::Tensor) ()
+#8  0x000000001097fa80 in ninfer::models::qwen4_exp::execution::Forward::layer(unsigned int, ninfer::models::qwen4_exp::execution::ForwardBatch const&, ninfer::Tensor&, ninfer::models::qwen4_exp::execution::ForwardTap const*) ()
+#9  0x000000001098b3ac in ninfer::models::qwen4_exp::execution::Forward::layers(unsigned int, unsigned int, ninfer::models::qwen4_exp::execution::ForwardBatch const&, ninfer::models::qwen4_exp::execution::ForwardTap const*) ()
+#10 0x000000001098d0d0 in ninfer::models::qwen4_exp::execution::Forward::run_staged_back(ninfer::models::qwen4_exp::execution::ForwardBatch const&, ninfer::Tensor&, ninfer::models::qwen4_exp::execution::ForwardTap const*) ()
+#11 0x0000000010861150 in ninfer::models::qwen4_exp::detail::ProgramImpl::run_call(int, int, bool, int)::{lambda()#1}::operator()() const ()
+#12 0x00000000108707ac in ninfer::models::qwen4_exp::detail::ProgramImpl::run_call(int, int, bool, int) ()
+#13 0x000000001087d60c in ninfer::models::qwen4_exp::detail::ProgramImpl::advance_prefill(ninfer::models::qwen4_exp::SequenceHandle, ninfer::runtime::ExecutionTiming*, ninfer::runtime::TokenMaskProvider*) ()
+#14 0x0000000010856380 in ninfer::models::qwen4_exp::Program::advance_prefill(ninfer::models::qwen4_exp::SequenceHandle, ninfer::runtime::ExecutionTiming*, ninfer::runtime::TokenMaskProvider*, unsigned int, unsigned int) ()
+#15 0x0000000010516824 in ninfer::runtime::EngineCore<ninfer::runtime::Qwen4ExpInstance>::run_prefill_step(unsigned int, std::array<bool, 16ul> const&, bool) ()
+#16 0x00000000105c7150 in ninfer::runtime::EngineCore<ninfer::runtime::Qwen4ExpInstance>::worker_loop() ()
+#17 0x00000000105c8c4c in std::thread::_State_impl<std::thread::_Invoker<std::tuple<ninfer::runtime::EngineCore<ninfer::runtime::Qwen4ExpInstance>::EngineCore(ninfer::runtime::Qwen4ExpInstance&, ninfer::DeviceContext&, ninfer::EngineOptions const&, ninfer::runtime::ContextMachineCostModel)::{lambda()#1}> > >::_M_run() ()
+#18 0x00007fffd8f43580 in std::execute_native_thread_routine (__p=<optimized out>) at ../../../../../libstdc++-v3/src/c++11/thread.cc:105
+#19 0x00007ffff5f09678 in start_thread () from /lib64/glibc-hwcaps/power9/libpthread-2.28.so
+#20 0x00007fffd8bc8968 in clone () from /lib64/glibc-hwcaps/power9/libc-2.28.so
+
+===REGS
+r3             0x0                 0
+r4             0x7fffb2db6438      140736194110520
+r5             0x0                 0
+r27            0x2bc               700
+r28            0x7ffff7de4f88      140737351929736
+r23            0x7fffb2db68f8      140736194111736
+r25            0x5                 5

@@ -99,3 +99,9 @@ tools/docs/node_modules/
 
 # Office editor lock files
 .~lock.*#
+
+# ---- AC922-volta archive (2026-12-14): deliverables, tracked on purpose ----
+!/logs/
+!/logs/**
+!/build-hostonly/
+!/build-hostonly/**

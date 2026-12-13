@@ -1,0 +1,20 @@
+2026-12-13 22:51:24.302  INFO  settings | command line: --api-key, --devices, --host, --kv-dtype, --max-context, --model-id, --port, --stage-layers, --vram-headroom-mib
+[2026-12-13 22:51:24.417] [warning] ninfer-serve: ECC is ENABLED on Tesla V100-SXM2-16GB: GDDR6X stores ECC checksums in VRAM, costing ~6.25% of capacity (23,028 vs 24,564 MiB on a 24 GB card) and ~12% of memory bandwidth (measured 803 vs 902 GB/s on an RTX 3090 Ti). KV capacity and prefill suffer accordingly. ECC is off by default on GeForce; if this is not a deliberate reliability choice, disable it with `nvidia-smi -e 0` and reboot.
+2026-12-13 22:51:24.418  INFO  starting engine
+[qwen4-35b-a3b] RAM: 205.9 of 341.4 GiB free; every expert fits in RAM (19.9 GiB pinned)
+[qwen4-35b-a3b] RAM ledger: available 205.94 GiB of 341.45 (commit 206.05); reserve 2.00; other pins 0.00; later pins 0.25; context cache 4.00; caches 0.07; staging 0.26; growth 1.00 -> experts 20.97 GiB of 20.97 needed (banks 19.92 + margin 1.00); every expert fits in RAM
+2026-12-13 22:51:25.587  INFO  loading weights | 23.0 GiB
+2026-12-13 22:51:33.306  INFO  weights ready | 23.0 GiB | 7.7s | 2.97 GiB/s
+[qwen4-35b-a3b] PCIe link to the GPU: 44.1 GB/s measured; prefill calls of up to 4096 tokens; decode promotion interval 2 tokens after warmup (0 disables)
+[qwen4-35b-a3b] expert cache: restored the 2368 most-used experts from the last session (5.1 GiB in 0.14 s)
+[qwen4-35b-a3b] expert cache: 4737 frames (10.16 GiB, 46.3% of the 10240 routed experts); KV 8192 tokens INT8, 142 MiB backed (grows to 142 MiB from the frames)
+[qwen4-35b-a3b] VRAM sizing: free 11681 of 15360 MiB; no display; to allocate 0; reserve 256 (2 graphs); headroom 1024 (set) -> expert frames 4737 (10.16 GiB)
+[qwen4-35b-a3b] context cache: 4.00 GiB pinned Host tier (5991 slabs of 700 KiB, ready in 0.4 s); a checkpoint is 62 MiB of state plus 0.68 MiB per 64 tokens of KV (a 32K-token one 412 MiB)
+[qwen4-35b-a3b] VRAM: 640 MiB in use before loading; model 1.99 GiB, KV 0.14 GiB (up to 0.14), workspace 0.51 GiB, expert cache 4737 experts (10.2 GiB); 1241 MiB free after startup
+2026-12-13 22:51:34.619  INFO  engine ready | qwen4-35b-a3b-udq4xl | total 10.2s | weights 3.03 GiB | cuda sync spin
+2026-12-13 22:51:34.619  INFO  capacity | KV 8,192 tokens, int8, explicit | pages 128/128 | runtime 11.8 GiB | free 1.21 GiB
+2026-12-13 22:51:34.619  INFO  context | history on | 1 active + 1 extra device states | host 4.00 GiB
+2026-12-13 22:51:34.780  ERROR engine worker failure | unit prefill | requests req#1 | lanes 0 | failure 1/3 | LATCHED, engine unavailable (device fault: cudaErrorIllegalAddress: an illegal memory access was encountered) | qwen4_exp/layers/23: qsa pool keys: an illegal memory access was encountered
+2026-12-13 22:51:34.780  FATAL FATAL: inference engine is permanently unavailable after repeated worker failures; exiting in 5s for a supervisor to restart (disable with --no-exit-on-engine-failure)
+2026-12-13 22:51:34.780  FATAL warmup failed | 161 ms | qwen4_exp/layers/23: qsa pool keys: an illegal memory access was encountered
+./src/core/device.cu:440: CUDA_CHECK(cudaStreamSynchronize(endpoint.stream)) failed: cudaErrorIllegalAddress: an illegal memory access was encountered

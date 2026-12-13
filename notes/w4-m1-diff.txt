@@ -1,0 +1,166 @@
+--- orig/src/models/qwen4_exp/model.h
++++ w4/src/models/qwen4_exp/model.h
+@@ -11,4 +11,5 @@
+ #include "artifact/reader.h"
+ #include "core/device.h"
++#include "core/stage_plan.h"
+ #include "models/qwen3_5/config.h"
+ #include "models/qwen3_5/frontend/resources.h"
+@@ -17,4 +18,5 @@
+ #include "models/qwen4_exp/weights.h"
+ 
++#include <cstddef>
+ #include <cstdint>
+ #include <filesystem>
+@@ -56,7 +58,8 @@
+     [[nodiscard]] const TextConfig& config() const;
+     [[nodiscard]] const FrontendResources& resources() const;
+-    // Device bytes of the dense weights, and the page-locked Host bytes (the expert banks; with
+-    // vision the tower and with hot_embedding the token embedding too).
+-    [[nodiscard]] std::uint64_t device_bytes() const;
++    // Device bytes of the dense weights on one rank (0: the first device; with pipeline
++    // stages each rank's arena is accounted separately), and the page-locked Host bytes
++    // (the expert banks; with vision the tower and with hot_embedding the token embedding too).
++    [[nodiscard]] std::uint64_t device_bytes(std::size_t rank = 0) const;
+     [[nodiscard]] std::uint64_t pinned_bytes() const;
+     // Each layer's expert record stride (the bank's record format).
+@@ -72,5 +75,6 @@
+     explicit LoadPlan(std::unique_ptr<Impl> impl);
+     std::unique_ptr<Impl> impl_;
+-    friend LoadPlan plan_load(const artifact::Reader&, bool, bool, bool, bool);
++    friend LoadPlan plan_load(const artifact::Reader&, bool, bool, bool, bool, std::span<const std::uint32_t>,
++                              std::size_t);
+     friend class Model;
+     friend std::unique_ptr<class Model> materialize_model(LoadPlan&&, DeviceContext&, const StartupObserver*);
+@@ -133,4 +137,7 @@
+ [[nodiscard]] bool has_vision(const artifact::Reader& reader);
+ 
++// `stage_counts` gives the layers each pipeline stage owns (--stage-layers, one entry per
++// device); without it, `stage_count_hint` devices split the layers evenly. The layers of
++// every stage past the first are bound to that stage's device arena.
+ // Binds every parameter (dense weights on the device, expert banks in one pinned host block) and
+ // the frontend resources, reading nothing but the resources. With `mtp` it binds the MTP drafter
+@@ -144,5 +151,6 @@
+ // and RAM slots.
+ [[nodiscard]] LoadPlan plan_load(const artifact::Reader& reader, bool mtp = false, bool vision = false,
+-                                 bool hot_embedding = false, bool partial = false);
++                                 bool hot_embedding = false, bool partial = false,
++                                 std::span<const std::uint32_t> stage_counts = {}, std::size_t stage_count_hint = 1);
+ 
+ // Materializes a plan. Device memory is allocated before the pinned block.
+--- orig/src/models/qwen4_exp/load.cpp
++++ w4/src/models/qwen4_exp/load.cpp
+@@ -77,4 +77,21 @@
+     WeightId direct(std::string name, Shape shape, QType format) {
+         return parameter(std::move(name), std::move(shape), {}, format);
++    }
++
++    // Pipeline stages: offload every device parameter whose name starts with `prefix` to `rank`'s
++    // device arena -- the artifact layer keeps one arena per rank, and finish() sizes the
++    // arenas from the ranks the binder recorded. Parameters not bound in that arena (the
++    // expert banks in the pinned block, the file under partial RAM residency, the vision
++    // tower) stay where they were bound, as does everything the prefix does not cover (the
++    // embedding, the head, MTP).
++    std::size_t place_prefix(const std::string& prefix, std::size_t rank) {
++        std::size_t placed = 0;
++        for (PendingWeight& pending : weights) {
++            if (pending.reference.name.rfind(prefix, 0) != 0) { continue; }
++            if (pending.reference.residency != Residency::Device) { continue; }
++            for (const auto& part : pending.reference.binding.parts) { binder_.device_rank(part.object, rank); }
++            ++placed;
++        }
++        return placed;
+     }
+ 
+@@ -490,5 +507,5 @@
+ const TextConfig& LoadPlan::config() const { return impl_->config; }
+ const FrontendResources& LoadPlan::resources() const { return impl_->resources; }
+-std::uint64_t LoadPlan::device_bytes() const { return impl_->materialization.device_capacity(0); }
++std::uint64_t LoadPlan::device_bytes(std::size_t rank) const { return impl_->materialization.device_capacity(rank); }
+ std::uint64_t LoadPlan::pinned_bytes() const { return impl_->materialization.pinned_capacity_bytes; }
+ const std::vector<std::uint64_t>& LoadPlan::expert_record_strides() const { return impl_->strides; }
+@@ -514,5 +531,6 @@
+ bool has_vision(const artifact::Reader& reader) { return has_vision_component(reader.directory()); }
+ 
+-LoadPlan plan_load(const artifact::Reader& reader, bool mtp, bool vision, bool hot_embedding, bool partial) {
++LoadPlan plan_load(const artifact::Reader& reader, bool mtp, bool vision, bool hot_embedding, bool partial,
++                   std::span<const std::uint32_t> stage_counts, std::size_t stage_count_hint) {
+     auto out    = std::make_unique<LoadPlan::Impl>();
+     out->config = parse_config(reader.directory());
+@@ -533,4 +551,22 @@
+     // After the expert banks: the tower's groups follow them in the pinned block.
+     if (vision) { out->vision = bind_vision(bindings, *out->vision_config, out->config); }
++    // Pipeline stages: every stage past the first owns a contiguous layer range, and those
++    // layers' device parameters move to that stage's device arena (the artifact layer keeps
++    // one arena per rank; finish() sizes them from the ranks the binder recorded). The split
++    // comes from --stage-layers, or splits evenly over the devices; without it, or with a
++    // single device, every layer stays bound where it was (rank 0's arena, the expert banks
++    // in the pinned block).
++    if (!stage_counts.empty() || stage_count_hint > 1) {
++        const StagePlan stages = stage_counts.empty()
++                                     ? StagePlan::even(out->config.num_hidden_layers, stage_count_hint)
++                                     : StagePlan::from_layer_counts(out->config.num_hidden_layers, stage_counts);
++        std::size_t placed = 0;
++        for (std::size_t stage = 1; stage < stages.stages(); ++stage) {
++            for (std::uint32_t layer = stages.stage_begin(stage); layer < stages.stage_end(stage); ++layer) {
++                placed += bindings.place_prefix("text/layers/" + std::to_string(layer) + '/', stage);
++            }
++        }
++        if (placed == 0 && stages.stages() > 1) { throw ArtifactError("the pipeline stage split placed no layer weights"); }
++    }
+     out->pending         = std::move(bindings.weights);
+     require_text_formats(reader, out->pending, out->weights, hot_embedding);
+--- orig/src/models/qwen4_exp/program/program.h
++++ w4/src/models/qwen4_exp/program/program.h
+@@ -18,4 +18,5 @@
+ 
+ #include "core/gdn_replay_records.h"
++#include "core/stage_plan.h"
+ #include "models/qwen3_5/frontend/frontend.h"
+ #include "models/qwen3_5/frontend/output_session.h"
+@@ -410,4 +411,8 @@
+     std::vector<std::shared_ptr<const LoraAdapter>> loras;
+     int device                    = 0;
++    // Pipeline stages: the layer split each rank owns -- --stage-layers (one count per device), or
++    // an even split over --devices. Absent, or a single-stage plan: every layer runs on
++    // `device`, which keeps every consumer a no-op on one GPU.
++    std::optional<StagePlan> stages;
+     std::uint32_t max_context     = 0;
+     std::uint32_t max_concurrency = 1;
+--- orig/src/runtime/engine/qwen4_exp_instance.cpp
++++ w4/src/runtime/engine/qwen4_exp_instance.cpp
+@@ -305,8 +305,10 @@
+         }
+     }
+-    // A single --devices entry selects the card (Engine builds its DeviceContext from it), so it is
+-    // honored; more than one entry, or per-stage layer counts, would need pipeline stages.
+-    if (options.devices.size() > 1) { refuse("runs on one GPU: pass a single id to --devices"); }
+-    if (!options.stage_layers.empty()) { refuse("runs on one GPU with no pipeline stages: remove --stage-layers"); }
++    // Pipeline stages: every --devices entry is one rank, owning a contiguous layer range. The
++    // split comes from --stage-layers (one layer count per device); without it, the layers
++    // split evenly over the devices.
++    if (!options.stage_layers.empty() && options.stage_layers.size() != options.devices.size()) {
++        refuse("--stage-layers entries do not match the --devices count: pass one layer count per device");
++    }
+     if (options.flash_next.context_nvme_bytes > kMaxByteOption) { refuse("--context-nvme-mib is at most 1048576"); }
+     if (options.prefill_schedule.yield_remaining_ms != 0) {
+@@ -417,5 +419,6 @@
+     // frames and RAM slots.
+     const bool partial = next.partial_ram_residency;
+-    auto plan      = models::qwen4_exp::plan_load(reader, mtp, vision, next.hot_embedding_rows != 0, partial);
++    auto plan      = models::qwen4_exp::plan_load(reader, mtp, vision, next.hot_embedding_rows != 0, partial,
++                                                  options.stage_layers, options.devices.size());
+     binding.complete();
+     const auto& config = plan.config();
+@@ -443,4 +446,11 @@
+     program_options.loras           = loras;
+     program_options.device          = device.device;
++    // The pipeline stage split the weights were bound with: --stage-layers, or an even split
++    // over the devices (one stage on one device: the identity). The Program runs its
++    // layers stage by stage across the ranks.
++    program_options.stages              = options.stage_layers.empty()
++                                    ? StagePlan::even(config.num_hidden_layers,
++                                                      options.devices.empty() ? 1 : options.devices.size())
++                                    : StagePlan::from_layer_counts(config.num_hidden_layers, options.stage_layers);
+     program_options.max_context     = options.max_context;
+     program_options.max_concurrency = options.max_concurrency;

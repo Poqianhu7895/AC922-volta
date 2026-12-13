@@ -1,0 +1,10 @@
+2026-12-13 21:44:05.146  INFO  settings | command line: --api-key, --devices, --host, --kv-dtype, --max-context, --model-id, --partial-ram-residency, --port, --stage-layers, --vram-headroom-mib
+[2026-12-13 21:44:05.268] [warning] ninfer-serve: ECC is ENABLED on Tesla V100-SXM2-16GB: GDDR6X stores ECC checksums in VRAM, costing ~6.25% of capacity (23,028 vs 24,564 MiB on a 24 GB card) and ~12% of memory bandwidth (measured 803 vs 902 GB/s on an RTX 3090 Ti). KV capacity and prefill suffer accordingly. ECC is off by default on GeForce; if this is not a deliberate reliability choice, disable it with `nvidia-smi -e 0` and reboot.
+2026-12-13 21:44:05.268  INFO  starting engine
+[qwen4-35b-a3b] partial RAM residency: 4473 of 10240 experts held only in VRAM (4707 frames), the rest in 12767 MiB of RAM slots (the hottest by the saved expert state)
+[qwen4-35b-a3b] RAM: 205.4 of 341.4 GiB free; every expert fits in RAM (12.5 GiB pinned)
+[qwen4-35b-a3b] RAM ledger: available 205.38 GiB of 341.45 (commit 205.38); reserve 2.00; other pins 0.00; later pins 0.32; context cache 4.00; caches 0.07; staging 0.26; growth 1.00 -> experts 13.50 GiB of 13.50 needed (banks 12.47 + margin 1.00); every expert fits in RAM
+2026-12-13 21:44:06.450  INFO  loading weights | 3.03 GiB
+2026-12-13 21:44:10.147  INFO  weights ready | 3.03 GiB | 3.7s | 840.5 MiB/s
+2026-12-13 21:44:14.235  ERROR startup failed | initializing runtime | 4.1s
+2026-12-13 21:44:14.282  FATAL server failed during startup | 718 MiB of NInfer's VRAM allocations were placed in shared system memory by the driver's sysmem fallback: free VRAM, or lower --max-context or --prefill-chunk

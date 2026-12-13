@@ -1,0 +1,2 @@
+/mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI
+/mnt/nvme/comfy/miniconda3/envs/comfy/bin/python main.py --listen 0.0.0.0 --port 8192 --reserve-vram 3.5 

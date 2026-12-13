@@ -154,14 +154,3 @@ These optimisations preserve model output within rounding, enforced by the check
     originals across all 2^32 inputs.
 37. **Exact speculative decoding.** The model verifies every drafted or copied token, and tests check output token
     for token against plain decoding, including on a two-session server.
-
-## Checkpoint writes beside decode (0.24.0-v100-qwen4.5)
-
-38. **Checkpoint writes beside decode.** Background NVMe checkpoint writes previously waited until no
-    request was running (`NINFER_NVME_WRITE_GATE=idle`), taking 19 to 146 s under steady traffic and
-    holding GPU pages that left about 1,500 fewer experts in VRAM for the next long request. They now
-    run while answers decode and pause only during prompt prefill (`NINFER_NVME_WRITE_GATE=prefill`),
-    where they would compete with n-gram reads. Writes finish in 3 to 7 s with lone prefill and decode
-    unchanged, while a 30K prompt after long ones drops from 6.2-6.3 to 4.2-4.3 s, two 30K prompts at
-    once decode at 80 and 80 tok/s instead of 35 and 65-66, and decode at 500K context rises from
-    58 and 84 to 101 tok/s.

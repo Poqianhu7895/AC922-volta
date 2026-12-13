@@ -1,0 +1,8 @@
+[auth] file key rejected (401); using scrubbed key '***'
+[corpus] 1131001 chars, server 8080, model qwen4-35b-a3b-udq4xl
+[calib] off=876000 prompt_tokens=3657 ratio=4.409 chars/tok (ttft 3.464s)
+[121k run0] {"prompt_tokens": 125589, "completion_tokens": 42, "total_s": 114.86, "ttft_s": 114.361, "decode_tps_wall": 83.9, "prefill_tps_wall": 1098.2, "answer_head": "The user asks for the vault code from the needle note. It was: VOLTA-7742-AC922.", "engine": {"prefill_tps": 1098.8, "prompt_ms": 114297.0, "decode_tps": 83.1, "predicted_ms": 493.0, "cache_n": 0}, "run": 0}
+[121k run1] {"prompt_tokens": 124323, "completion_tokens": 60, "total_s": 113.8, "ttft_s": 113.005, "decode_tps_wall": 75.9, "prefill_tps_wall": 1100.2, "answer_head": "The user asks for the vault code hidden in the needle note. It was: \"NEEDLE NOTE", "engine": {"prefill_tps": 1100.8, "prompt_ms": 112942.0, "decode_tps": 75.1, "predicted_ms": 786.0, "cache_n": 0}, "run": 1}
+[121k run2] {"prompt_tokens": 124217, "completion_tokens": 97, "total_s": 114.24, "ttft_s": 112.992, "decode_tps_wall": 77.4, "prefill_tps_wall": 1099.3, "answer_head": "The user asks: according to the text, there's a NEEDLE NOTE with a coordination ", "engine": {"prefill_tps": 1100.0, "prompt_ms": 112929.0, "decode_tps": 77.0, "predicted_ms": 1247.0, "cache_n": 0}, "run": 2}
+[121k SUMMARY] {"tier": "121k", "prompt_tokens_med": 124323, "ttft_s_med": 113.0, "prefill_tps_med": 1099.3, "decode_tps_med": 77.4, "total_s_med": 114.2, "engine_prefill_tps_med": 1100.0, "engine_decode_tps_med": 77.0}
+[saved] /mnt/hp-ex900/volta/bench-8080-w3d2b121-results.json

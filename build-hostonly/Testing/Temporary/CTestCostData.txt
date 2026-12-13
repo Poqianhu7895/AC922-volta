@@ -1,0 +1,6 @@
+ninfer_json_schema_oracle_test 0 0
+ninfer_moe_cpu_selection_test 0 0
+ninfer_ggml_blocks_decode_test 0 0
+ninfer_vast_up_test 0 0
+---
+ninfer_vast_up_test

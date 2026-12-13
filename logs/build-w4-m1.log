@@ -1,0 +1,29 @@
+[1/31] cd /mnt/hp-ex900/volta/build/src/product && /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/bin/cmake -DSRC_DIR=/mnt/hp-ex900/volta/volta-revival-main -DIN=/mnt/hp-ex900/volta/volta-revival-main/src/product/version/version.cpp.in -DOUT=/mnt/hp-ex900/volta/build/src/product/version/version.cpp -P /mnt/hp-ex900/volta/volta-revival-main/cmake/NinferVersion.cmake
+[2/29] Building CXX object tools/CMakeFiles/ninfer-qwen4-exp-expert-state-export.dir/__/src/models/qwen4_exp/program/expert_cache/expert_state.cpp.o
+[3/29] Building CXX object tools/CMakeFiles/ninfer-qwen4-exp-expert-state-export.dir/qwen4_exp_expert_state_export.cpp.o
+[4/29] Building CXX object tools/CMakeFiles/ninfer-w4-row-scale-error.dir/w4_row_scale_error.cpp.o
+[5/29] Linking CXX executable tools/ninfer-qwen4-exp-expert-state-export
+[6/29] Linking CXX executable tools/ninfer-w4-row-scale-error
+[7/29] Building CUDA object tools/CMakeFiles/ninfer-multi-gpu-probe.dir/multi_gpu_probe.cu.o
+[8/29] Building CUDA object tools/CMakeFiles/ninfer-multi-gpu-probe.dir/__/src/core/device.cu.o
+[9/29] Linking CUDA executable tools/ninfer-multi-gpu-probe
+[10/29] Building CUDA object tools/CMakeFiles/ninfer-tp-probe.dir/tp_probe.cu.o
+[11/29] Linking CUDA executable tools/ninfer-tp-probe
+[12/29] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen4_exp/load.cpp.o
+[13/29] Linking CXX static library src/models/libninfer_model_loading.a
+[14/29] Building CXX object apps/CMakeFiles/ninfer-perplexity.dir/perplexity/evaluation.cpp.o
+[15/29] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/execution/hc_int8_copies.cpp.o
+[16/29] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/program/dflash2_drafter.cpp.o
+[17/29] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/execution/parameters.cpp.o
+[18/29] Building CXX object apps/CMakeFiles/ninfer-perplexity.dir/perplexity/corpus.cpp.o
+[19/29] Building CXX object src/runtime/CMakeFiles/ninfer_engine.dir/engine/qwen4_exp_instance.cpp.o
+[20/29] Building CXX object apps/CMakeFiles/ninfer-perplexity.dir/perplexity/main.cpp.o
+[21/29] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/execution/forward.cpp.o
+[22/29] Building CXX object src/runtime/CMakeFiles/ninfer_engine.dir/engine/model_instance.cpp.o
+[23/29] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/program/program.cpp.o
+[24/29] Linking CXX static library src/models/libninfer_model_runtime.a
+[25/29] Building CXX object src/runtime/CMakeFiles/ninfer_engine.dir/engine/engine.cpp.o
+[26/29] Linking CXX static library src/runtime/libninfer_engine.a
+[27/29] Linking CXX executable apps/ninfer
+[28/29] Linking CXX executable apps/ninfer-serve
+[29/29] Linking CXX executable apps/ninfer-perplexity

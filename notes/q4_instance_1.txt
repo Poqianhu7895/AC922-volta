@@ -1,0 +1,182 @@
+### src/runtime/engine/qwen4_exp_instance.cpp lines 600-780
+600:                 "). Lower --max-context or --prefill-chunk, or free VRAM");
+601:         }
+602:         // A model with fewer routed experts than kFewFrames (Qwen4-35B-A3B's 10240 do not, a
+603:         // synthetic test model's do) is warned about only when VRAM, not its size, limits the cache.
+604:         const std::uint64_t routed = config.moe ? std::uint64_t{config.moe->experts} * config.num_hidden_layers : 0;
+605:         if (config.moe && check.frames < kFewFrames && check.frames < routed * 95 / 100) {
+606:             report("decode will be slow: only " + std::to_string(check.frames) + " expert frames fit in VRAM (" +
+607:                    std::to_string(kFewFrames) + " or more recommended); lower --max-context, or free VRAM");
+608:         }
+609:     };
+610:     if (partial) {
+611:         // This sizing runs before the RAM ledger settles the context cache, and the device plan it reads counts a
+612:         // lane's endpoint staging (a 63 MiB state image a lane, for a Host tier) only once the cache has a size:
+613:         // the frames planned here were then 26 a lane more than the Program's expert cache would hold. The 209
+614:         // spare frames hid that up to seven lanes; at eight the start failed ("planned 9845 experts in VRAM but
+615:         // the expert cache holds 9838", on v54 as well). Planned with the staging whenever the cache is on: a
+616:         // cache that ends without it (an NVMe tier, or no room in RAM) only leaves a few more free frames, which
+617:         // fill in the background.
+618:         const std::uint64_t cache_bytes = program_options.context_cache_bytes;
+619:         const std::uint64_t nvme_bytes  = program_options.context_nvme_bytes;
+620:         if (options.context_cache.enabled) {
+621:             program_options.context_cache_bytes = std::max<std::uint64_t>(cache_bytes, 1);
+622:             program_options.context_nvme_bytes  = 0;
+623:         }
+624:         check_vram();
+625:         program_options.context_cache_bytes = cache_bytes;
+626:         program_options.context_nvme_bytes  = nvme_bytes;
+627:     }
+628: 
+629:     // The RAM ledger: every expert (and the vision tower) is pinned, beside a reserve for Windows and
+630:     // every other planned allocation, before anything is pinned or read.
+631:     models::qwen4_exp::HostMemoryDemand demand;
+632:     demand.reserve             = next.ram_headroom_bytes;
+633:     demand.lock_limit_advisory = next.allow_unlocked_host_memory;
+634:     models::qwen4_exp::plan_pinned_weights(demand, plan.pinned_bytes(), hot_embedding);
+635:     demand.later_pinned = kProgramPinnedAllowance;
+636:     std::uint64_t cpu_misses_pageable = 0;
+637:     {
+638:         // --cpu-verify-misses or --prefill-cpu-share: the CPU miss service's mapped channel and the
+639:         // calls' error word.
+640:         models::qwen4_exp::ProgramOptions cpu;
+641:         cpu.cpu_verify_misses     = next.cpu_verify_misses;
+642:         cpu.cpu_verify_workers    = next.cpu_verify_workers;
+643:         cpu.mtp_draft_tokens      = mtp ? options.speculative.draft_tokens : 0;
+644:         cpu.prefill_cpu_share_num = next.prefill_cpu_share.num;
+645:         cpu.prefill_cpu_share_den = next.prefill_cpu_share.den;
+646:         cpu.prefill_chunk         = options.prefill_chunk;
+647:         cpu.max_context           = options.max_context;
+648:         cpu.partial_ram_residency = partial; // partial mode has no expert stream, so narrower calls
+649:         const auto service  = models::qwen4_exp::plan_cpu_misses(cpu);
+650:         cpu_misses_pageable = service.pageable; // the worker team's buffers
+651:         demand.later_pinned += service.pinned;
+652:     }
+653:     {
+654:         // --ngram-flag-wait: the round graphs' mapped flag and error word.
+655:         models::qwen4_exp::ProgramOptions flag;
+656:         flag.ngram_flag_wait = next.ngram_flag_wait;
+657:         demand.later_pinned += models::qwen4_exp::plan_ngram_flag_wait(flag).pinned;
+658:     }
+659:     demand.pageable     = (config.ple ? models::qwen4_exp::NgramVolume::cache_bytes(config.ple->table) : 0) +
+660:                       cpu_misses_pageable;
+661:     // Decoded media: the frontend's cache up to its budget, and in flight at most one prompt's patches
+662:     // (one prompt per lane; a prompt's vision tokens are bounded by the context).
+663:     if (vision) {
+664:         const std::uint64_t prompt_patches =
+665:             std::min<std::uint64_t>(options.max_context, models::qwen3_5::kMaximumPromptVisionTokens) *
+666:             models::qwen3_5::kRawPatchesPerVisionToken * models::qwen3_5::kPreparedVisionPatchFeatures * 2;
+667:         demand.pageable += options.media_cache_bytes + std::min<std::uint64_t>(options.media_live_bytes, prompt_patches * options.max_concurrency);
+668:     }
+669:     demand.load_staging = kLoadStagingBytes;
+670:     // The context cache's NVMe tier (--context-nvme-mib): checkpoints in a scratch file, the Host tier
+671:     // below as its RAM cache, moved through a pinned bounce buffer.
+672:     // The NVMe tier is settled here, once: planned (size, free space), checked against the checkpoint
+673:     // layout the Program will size its tiers with (Program::setup_context_cache uses the same
+674:     // CheckpointGeometry), and its file created and handed to the Program. Everything after -- the
+675:     // bounce buffer in the RAM ledger, the Host tier's cap, the context store decision and the
+676:     // Program's options -- follows this one usability result.
+677:     const PlannedNvmeTier planned_nvme = plan_nvme_tier(options);
+678:     const auto geometry                = models::qwen4_exp::Program::plan_checkpoint(
+679:         program_options, config, plan.resources().public_token_count, plan.expert_record_strides());
+680:     models::qwen4_exp::NvmeTierStatus nvme_status;
+681:     nvme_status.configured = options.context_cache.enabled && next.context_nvme_bytes != 0;
+682:     if (nvme_status.configured && planned_nvme.bytes == 0) {
+683:         nvme_status.issue  = planned_nvme.issue; // plan_nvme_tier reported it
+684:         nvme_status.detail = planned_nvme.detail;
+685:     } else if (planned_nvme.bytes != 0) {
+686:         if (!geometry.holds_two_checkpoints(planned_nvme.bytes)) {
+687:             nvme_status.issue  = models::qwen4_exp::NvmeTierIssue::TooSmall;
+688:             nvme_status.detail = std::to_string(mib(planned_nvme.bytes)) + " MiB, a checkpoint takes " +
+689:                                  std::to_string(mib(static_cast<std::uint64_t>(geometry.image_slabs) * geometry.record)) + " MiB";
+690:         } else {
+691:             try {
+692:                 program_options.context_nvme_file = models::qwen4_exp::open_scratch_tier_file(
+693:                     planned_nvme.path, static_cast<std::uint64_t>(geometry.slabs(planned_nvme.bytes)) * geometry.record);
+694:                 nvme_status.usable = true;
+695:             } catch (const std::exception& error) {
+696:                 nvme_status.issue  = models::qwen4_exp::NvmeTierIssue::FileFailed;
+697:                 nvme_status.detail = error.what();
+698:             }
+699:         }
+700:         if (!nvme_status.usable) {
+701:             report("context cache: no NVMe tier: " + models::qwen4_exp::describe_nvme_issue(nvme_status) +
+702:                    "; checkpoints stay in RAM only");
+703:         }
+704:     }
+705:     const bool nvme_usable              = nvme_status.usable;
+706:     const std::filesystem::path nvme_path = nvme_usable ? planned_nvme.path : std::filesystem::path{};
+707:     const std::uint64_t nvme_bytes      = nvme_usable ? planned_nvme.bytes : 0;
+708:     demand.later_pinned += models::qwen4_exp::nvme_bounce_demand(nvme_status, kNvmeBounceBytes);
+709:     // The context cache's Host tier (prefix reuse) is pinned beside the experts: it gets what the
+710:     // ledger can spare above the reserve, up to the requested size, and is off below a minimum.
+711:     const auto snapshot = host_memory_snapshot();
+712:     std::optional<models::qwen4_exp::PartialRamDemand> partial_need;
+713:     if (partial) {
+714:         // --partial-ram-residency: RAM holds the experts the frames do not, plus spares, the hottest
+715:         // experts (the warm start's ranking) in VRAM. The state is read here once and handed to the
+716:         // Program, which seeds its counts from it.
+717:         const std::uint32_t keys = config.num_hidden_layers * config.moe->experts; // plan_load refused a dense model
+718:         models::qwen4_exp::PartialRamDemand need;
+719:         need.experts     = config.moe->experts;
+720:         need.strides     = plan.expert_record_strides();
+721:         need.frame_bytes = device_plan.expert_record_stride;
+722:         need.frames      = check.frames;
+723:         if (next.expert_cache_bytes) {
+724:             const std::uint64_t allowed = *next.expert_cache_bytes / need.frame_bytes;
+725:             need.cache_limited          = allowed <= need.frames; // the option bounds the cache
+726:             need.frames = static_cast<std::uint32_t>(std::min<std::uint64_t>(allowed, need.frames));
+727:         }
+728:         const std::uint32_t ring_frames = models::qwen4_exp::partial_stream_ring_frames(config, partial);
+729:         if (ring_frames >= 2 && need.frames > ring_frames + 64) {
+730:             need.frames -= ring_frames;
+731:             program_options.partial_stream_ring_frames = ring_frames;
+732:         }
+733:         std::string state_note = "no saved expert state (--no-expert-state): every layer alike";
+734:         if (!program_options.expert_state.empty()) {
+735:             const auto warm = models::qwen4_exp::expert_cache::load_warm_start(
+736:                 {program_options.expert_state, program_options.expert_state_identity,
+737:                  program_options.default_expert_state, program_options.default_expert_state_identity},
+738:                 keys);
+739:             if (warm.load.state) {
+740:                 const auto& state = *warm.load.state;
+741:                 need.ranked       = state.ranked;
+742:                 std::vector<std::uint32_t> used;
+743:                 for (std::uint32_t key = 0; key < state.counts.size(); ++key) {
+744:                     if (state.counts[key] > 0) { used.push_back(key); }
+745:                 }
+746:                 std::stable_sort(used.begin(), used.end(),
+747:                                  [&](std::uint32_t a, std::uint32_t b) { return state.counts[a] > state.counts[b]; });
+748:                 need.ranked.insert(need.ranked.end(), used.begin(), used.end());
+749:                 program_options.partial_state =
+750:                     std::make_shared<const models::qwen4_exp::expert_cache::SavedState>(state);
+751:                 state_note = warm.from_fallback ? "the hottest by the default expert state"
+752:                                                 : "the hottest by the saved expert state";
+753:             } else {
+754:                 state_note = "expert state: " + warm.load.message + "; every layer alike";
+755:             }
+756:         }
+757:         // place_partial's bounce buffer, pinned while the Program reads the experts in.
+758:         demand.later_pinned += models::qwen4_exp::partial_place_bounce_bytes(need.frame_bytes);
+759:         need.headroom = check.headroom;
+760:         const auto partial_plan = models::qwen4_exp::plan_partial_ram(need);
+761:         const bool elastic_kv = models::qwen4_exp::partial_elastic_kv_enabled() && device_plan.kv_max > device_plan.kv;
+762:         const bool wide_lend  = models::qwen4_exp::partial_wide_lend_enabled();
+763:         if (elastic_kv || wide_lend) {
+764:             // Size the RAM slot pool for worst-case full KV residency plus temporary wide-prefill
+765:             // frame lending while filling all startup VRAM frames with the hottest experts.
+766:             const std::uint64_t kv_growth_bytes = elastic_kv ? (device_plan.kv_max - device_plan.kv) : 0ULL;
+767:             const auto kv_shrink_frames = static_cast<std::uint32_t>(
+768:                 (kv_growth_bytes + need.frame_bytes - 1) / need.frame_bytes);
+769:             std::uint32_t lend_frames = 0;
+770:             if (wide_lend) {
+771:                 const std::int32_t wc = models::qwen4_exp::configured_wide_chunk();
+772:                 // ~160 KiB/token measured workspace + DMA ring. Keep the ring pad lean: the live
+773:                 // lend path already sizes the ring from measured stream width.
+774:                 const std::uint64_t est_work = static_cast<std::uint64_t>(wc) * (180ULL << 10);
+775:                 lend_frames = static_cast<std::uint32_t>((est_work + need.frame_bytes - 1) / need.frame_bytes) + 280U;
+776:             }
+777:             const std::uint32_t reserve_frames = kv_shrink_frames + lend_frames;
+778:             auto slot_need   = need;
+779:             slot_need.frames = need.frames > reserve_frames ? need.frames - reserve_frames : 0U;
+780:             // Dual-resident reclaimable copies already act as write-back headroom; one spare/layer

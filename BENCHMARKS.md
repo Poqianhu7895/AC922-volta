@@ -3,11 +3,8 @@
 Sections 1 to 10: release `0.24.0-v100-qwen4.2` with Unsloth's UD-Q6_K_XL model file, as deployed on
 2026-12-11. Section 11: release `0.24.0-v100-qwen4.3`, which changes only how conversation checkpoints
 are stored, re-measured on 2026-12-12 against the earlier release on the same disk. Section 12: release
-`0.24.0-v100-qwen4.4` serving images, measured on 2026-12-12 against the same server without them.
-Section 13: release `0.24.0-v100-qwen4.5`, which runs background NVMe checkpoint writes beside decode
-and pauses them only during prefill, measured on 2026-12-13 against the earlier `idle` behaviour on the
-same card and disk. Every figure was measured over the HTTP API of a running `ninfer-serve` instance
-on the hardware below. Raw records
+`0.24.0-v100-qwen4.4` serving images, measured on 2026-12-12 against the same server without them. Every figure was
+measured over the HTTP API of a running `ninfer-serve` instance on the hardware below. Raw records
 live in [docs/benchmarks/v100-qwen4/data/](docs/benchmarks/v100-qwen4/data/). The tables in
 sections 3, 4 and 7 are generated from those files by `tools/v100/qwen4_bench.py report`; the
 remaining tables are assembled from the same files by hand.
@@ -24,7 +21,6 @@ remaining tables are assembled from the same files by hand.
 10. [Reproducing these numbers](#10-reproducing-these-numbers)
 11. [Release 0.24.0-v100-qwen4.3: checkpoint fixes](#11-release-0240-v100-qwen43-checkpoint-fixes)
 12. [Release 0.24.0-v100-qwen4.4: images and video](#12-release-0240-v100-qwen44-images-and-video)
-13. [Release 0.24.0-v100-qwen4.5: checkpoint writes beside decode](#13-release-0240-v100-qwen45-checkpoint-writes-beside-decode)
 
 ## 1. Conditions
 
@@ -538,30 +534,3 @@ question about an image already in the conversation, and an image after a 30K-to
 Data: `data/qwen4.4/` (`A1`, `B1`, `B2`, `A2` in run order; `*-vis.jsonl` are the image questions, asked by
 `tools/v100/qwen4_vision_check.py` with the images in `tools/v100/vision-fixtures/`).
 
-## 13. Release 0.24.0-v100-qwen4.5: checkpoint writes beside decode
-
-`deploy/v100-qwen4/serve.sh two-sessions` (524,288-token context, images on), measured on 2026-12-13
-across six servers on the same card and disk, two of each `NINFER_NVME_WRITE_GATE` mode in the order
-`idle`, `prefill`, `never`, `never`, `prefill`, `idle`.
-
-| | before (`idle`), two runs | this release (`prefill`), two runs |
-|---|---|---|
-| prompt 8K / 30K / 121K / 500K | 1.22-1.24 / 4.53-4.54 / 18.35-18.39 / 92.1-92.4 s | 1.23-1.26 / 4.54 / 18.38-18.42 / 92.5-92.6 s |
-| decode math / edit / code / story, tok/s | 192 / 570 / 204 / 129-130 | 192 / 570 / 204 / 130 |
-| 24-prompt decode set, mean tok/s | 196.1 / 194.9 | 199.8 / 199.9 |
-| warm turn on a 30K conversation | 1.21 / 1.39 s | 0.91 / 0.87 s |
-| a 30K prompt right after long ones | 6.2-6.3 s | 4.2-4.3 s |
-| a 121K prompt right after long ones | 20.7-20.8 s | 18.2 s |
-| two 30K prompts at once, decode each | 35 and 65-66 tok/s | 80 and 80 tok/s |
-| two 121K prompts at once | 39.8-42.0 s, 54-69 tok/s each | 38.5-38.7 s, 70-75 tok/s each |
-| decode with a 500K-token context | 58 / 84 tok/s | 101 / 101 tok/s |
-
-A checkpoint larger than half of the RAM cache keeps up to 4 GiB of its pages on the GPU until they are
-written to the NVMe tier. Previously (`idle`), those writes waited until no request ran at all, taking
-19 to 146 s under steady traffic and leaving about 1,500 fewer experts in VRAM for a long request
-arriving meanwhile. Running them beside decoding and pausing only during prefill (`prefill`, the default)
-lets them finish in 3 to 7 s: follow-up prompts, concurrent 30K and 121K runs, and decode at 500K context
-improve, while lone prompt prefill (8K to 500K) and single-request decode are unchanged. `never` measured
-like `prefill` except one warm turn (1.78 s), as writes ran beside its prefill.
-
-Data: [docs/benchmarks/v100-qwen4/data/qwen4.5/](docs/benchmarks/v100-qwen4/data/qwen4.5/).

@@ -1,0 +1,50 @@
+2026-12-14 00:19:26.519  INFO  settings | command line: --api-key, --devices, --host, --kv-dtype, --max-context, --model-id, --port, --stage-layers, --vram-headroom-mib
+[2026-12-14 00:19:26.637] [warning] ninfer-serve: ECC is ENABLED on Tesla V100-SXM2-16GB: GDDR6X stores ECC checksums in VRAM, costing ~6.25% of capacity (23,028 vs 24,564 MiB on a 24 GB card) and ~12% of memory bandwidth (measured 803 vs 902 GB/s on an RTX 3090 Ti). KV capacity and prefill suffer accordingly. ECC is off by default on GeForce; if this is not a deliberate reliability choice, disable it with `nvidia-smi -e 0` and reboot.
+2026-12-14 00:19:26.637  INFO  starting engine
+[p2p-probe] ranks=2 peer_access=1 matrix=1111
+[qwen4-35b-a3b] RAM: 205.6 of 341.4 GiB free; every expert fits in RAM (19.9 GiB pinned)
+[qwen4-35b-a3b] RAM ledger: available 205.56 GiB of 341.45 (commit 205.68); reserve 2.00; other pins 0.00; later pins 0.25; context cache 4.00; caches 0.07; staging 0.26; growth 1.00 -> experts 20.97 GiB of 20.97 needed (banks 19.92 + margin 1.00); every expert fits in RAM
+2026-12-14 00:19:27.807  INFO  loading weights | 23.0 GiB
+2026-12-14 00:19:36.146  INFO  weights ready | 23.0 GiB | 8.3s | 2.75 GiB/s
+[qwen4-35b-a3b] PCIe link to the GPU: 44.7 GB/s measured; prefill calls of up to 4096 tokens; decode promotion interval 2 tokens after warmup (0 disables)
+[qwen4-35b-a3b] stage kv: kv_base=0x7ffe03200000 kv_base_r1=0x7ff891000000 r1_block_tables=0x7ffe03200000 table_off=0 table_bytes=512 vmm=1 peer=set
+[qwen4-35b-a3b] expert cache: restored the 2368 most-used experts from the last session (5.1 GiB in 0.14 s)
+[qwen4-35b-a3b] expert cache: 4737 frames (10.16 GiB, 46.3% of the 10240 routed experts); KV 8192 tokens INT8, 142 MiB backed (grows to 142 MiB from the frames)
+[qwen4-35b-a3b] VRAM sizing: free 11681 of 15360 MiB; no display; to allocate 0; reserve 256 (2 graphs); headroom 1024 (set) -> expert frames 4737 (10.16 GiB)
+[qwen4-35b-a3b] context cache: 4.00 GiB pinned Host tier (5991 slabs of 700 KiB, ready in 0.5 s); a checkpoint is 62 MiB of state plus 0.68 MiB per 64 tokens of KV (a 32K-token one 412 MiB)
+[qwen4-35b-a3b] VRAM: 640 MiB in use before loading; model 1.99 GiB, KV 0.14 GiB (up to 0.14), workspace 0.51 GiB, expert cache 4737 experts (10.2 GiB); 1241 MiB free after startup
+2026-12-14 00:19:37.629  INFO  engine ready | qwen4-35b-a3b-udq4xl | total 11.0s | weights 3.03 GiB | cuda sync spin
+2026-12-14 00:19:37.629  INFO  capacity | KV 8,192 tokens, int8, explicit | pages 128/128 | runtime 11.8 GiB | free 1.21 GiB
+2026-12-14 00:19:37.629  INFO  context | history on | 1 active + 1 extra device states | host 4.00 GiB
+[staged-back] #1 next_slot=0 nseg=0
+[staged-back] slot=0 ring=2 kv_slots=1 st_slots=1 rows_ok=1 dst=0x48d6fe80 dst_n=10 src=0x48d816c0 src_n=10
+[staged-back] #2 next_slot=1 nseg=0
+[staged-back] slot=1 ring=2 kv_slots=1 st_slots=1 rows_ok=0 src=0x48d816c0 src_n=10
+[staged-back] #3 next_slot=0 nseg=0
+[staged-back] slot=0 ring=2 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff8b2bf3da0 dst_n=10 src=0x48d816c0 src_n=10
+[stage-recv] link=0x49c7a510 slot=1 piece=0 skip wait cap=0 last=1
+[staged-back] slot=1 ring=2 kv_slots=1 st_slots=1 rows_ok=0 src=0x48d816c0 src_n=10
+[stage-recv] link=0x46c571f0 slot=1 piece=0 skip wait cap=4 last=0
+[qwen4-35b-a3b] request: 23 prompt + 4 generated tokens; prefill 0.21 s, decode 0.06 s (53.54 tok/s); expert cache 4737 frames, 54.1% of 1805 routed experts hit, 72 promotions; decode 70.6% of 540 hit, 56 promotions; since start 54.1%; n-gram rows 416 (0 cached, 0 from RAM (0% of the blocks held), 392 block reads, 0.01 s; decode 48 block reads, 0.00 s); VRAM free 1235 MiB
+2026-12-14 00:19:37.899  INFO  warmup complete | 270 ms
+2026-12-14 00:19:37.901  INFO  listening on http://0.0.0.0:8080 | model qwen4-35B-A3B-udq4xl | auth bearer
+2026-12-14 00:27:03.039  INFO  req#1 started | openai-chat non-stream | 1 message | max output 64 | thinking template default
+[staged-back] slot=0 ring=2 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff8a9bda880 dst_n=10 src=0x48d816c0 src_n=10
+[staged-back] slot=1 ring=2 kv_slots=1 st_slots=1 rows_ok=0 src=0x48d816c0 src_n=10
+[qwen4-35b-a3b] context cache: captured 91 tokens in 0.6 ms; Host tier 0.06 of 4.00 GiB
+[qwen4-35b-a3b] request: 28 prompt + 64 generated tokens; prefill 0.23 s, decode 0.35 s (178.70 tok/s); expert cache 4737 frames, 89.1% of 12989 routed experts hit, 251 promotions; decode 96.0% of 11340 hit, 232 promotions; since start 84.8%; n-gram rows 1456 (1312 cached, 0 from RAM (0% of the blocks held), 144 block reads, 0.01 s; decode 24 block reads, 0.00 s); VRAM free 1235 MiB
+2026-12-14 00:27:03.620  INFO  req#1 done | openai-chat | output limit | prompt 28 | output 64 | cache 0 (0.0%) | TTFT 227 ms | total 583 ms | prefill 124.3 tok/s | decode 178.7 tok/s
+2026-12-14 00:27:07.901  INFO  throughput | 5.0s | prefill 5.6 tok/s (28 tok) | decode 12.6 tok/s (63 tok) | running 0 | batch 1.00 | host 0.8% (40.6 ms)
+2026-12-14 00:33:38.938  INFO  req#2 started | openai-chat non-stream | 1 message | max output 2 | thinking template default
+[staged-back] slot=0 ring=2 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff8a9f90570 dst_n=10 src=0x48d816c0 src_n=10
+[staged-back] slot=1 ring=2 kv_slots=1 st_slots=1 rows_ok=0 src=0x48d816c0 src_n=10
+[qwen4-35b-a3b] context cache: captured 24 tokens in 0.5 ms; Host tier 0.12 of 4.00 GiB
+[qwen4-35b-a3b] request: 23 prompt + 2 generated tokens; prefill 0.17 s, decode 0.01 s (170.35 tok/s); expert cache 4737 frames, 64.4% of 1445 routed experts hit, 9 promotions; decode 97.8% of 180 hit, 3 promotions; since start 83.0%; n-gram rows 384 (384 cached, 0 from RAM (0% of the blocks held), 0 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1235 MiB
+2026-12-14 00:33:39.119  INFO  req#2 done | openai-chat | output limit | prompt 23 | output 2 | cache 0 (0.0%) | TTFT 175 ms | total 182 ms | prefill 132.3 tok/s | decode 170.3 tok/s
+2026-12-14 00:33:42.901  INFO  throughput | 5.0s | prefill 4.6 tok/s (23 tok) | decode 0.2 tok/s (1 tok) | running 0 | batch 1.00 | host 0.3% (15.7 ms)
+2026-12-14 00:43:51.604  INFO  req#3 started | openai-chat stream | 1 message | max output 4 | thinking template default
+[qwen4-35b-a3b] prefill lends 624 expert frames (1.34 GiB: 122 for 3585-token calls, a ring of 502 for streamed experts)
+2026-12-14 00:43:53.307  ERROR engine worker failure | unit prefill | requests req#4 | lanes 0 | failure 1/3 | recovered | arena has no storage for that pipeline rank
+2026-12-14 00:43:53.308  ERROR req#3 failed during generation | openai-chat | HTTP 500 | internal error generation
+2026-12-14 00:43:57.901  INFO  throughput | 5.0s | running 0 | host 33.0% (1.7s)
+2026-12-14 01:08:58.870  INFO  server stopped

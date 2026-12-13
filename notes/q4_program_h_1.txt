@@ -1,0 +1,519 @@
+### src/models/qwen4_exp/program/program.h lines 1-120
+1: #pragma once
+2: 
+3: // Adapted from Infernix a3edb450 src/models/qwen4_exp/program/program.h (Apache-2.0).
+4: // Modified for NInfer-3090: implements NInfer's Engine execution contract (the one EngineCore,
+5: // Scheduler and ResourceManager drive for Qwen3.5) instead of Infernix's hybrid-cache contract:
+6: // prefix reuse through NInfer's context cache with checkpoints in a pinned Host tier or an NVMe tier
+7: // behind a RAM cache, persisted by the Engine's context store
+8: // (docs/maintainer/flash-next-context-cache.md), one lane, MTP speculation (Infernix's drafter,
+9: // verification and commit), image input (Infernix's vision program: the tower encodes in frames
+10: // lent by the expert cache at the prompt's first prefill unit, the handoff stays lent until the
+11: // prompt's last call), CPU-served misses in verification rounds only (opt-in), no n-gram copy
+12: // drafts or SSD expert tier.
+13: //
+14: // The Qwen4Exp Program: the Engine-facing execution of Qwen3.8-Flash-Next. It owns the lane, its
+15: // paged INT8 KV (an elastic VMM pool), recurrent state, sampling state and the one pending model
+16: // unit, the VRAM expert cache (LFRU frames, warm-start state) and the decode CUDA graph. Prompts and
+17: // outputs use the Qwen3.5 frontend (the same tokenizer and chat template).
+18: 
+19: #include "core/gdn_replay_records.h"
+20: #include "models/qwen3_5/frontend/frontend.h"
+21: #include "models/qwen3_5/frontend/output_session.h"
+22: #include "models/qwen3_5/frontend/prepared_prompt.h"
+23: // The passive data types of the Engine's execution contract (checkpoint handles, source
+24: // candidates, images) are declared with the Qwen3.5 Program; this Program uses them unchanged.
+25: #include "models/qwen3_5/frontend/graft.h"
+26: #include "models/dflash2/release.h"
+27: #include "models/qwen3_5/program/program.h"
+28: #include "models/qwen4_exp/config.h"
+29: #include "models/qwen4_exp/memory_plan.h"
+30: #include "models/qwen4_exp/lora.h"
+31: #include "models/qwen4_exp/steering.h"
+32: #include "models/qwen4_exp/program/expert_cache/expert_cache.h"
+33: #include "ninfer/types.h"
+34: #include "runtime/contract/execution.h"
+35: #include "runtime/contract/request.h"
+36: #include "runtime/contract/resources.h"
+37: #include "runtime/contract/timing.h"
+38: 
+39: #include <array>
+40: #include <cstddef>
+41: #include <cstdint>
+42: #include <filesystem>
+43: #include <functional>
+44: #include <memory>
+45: #include <optional>
+46: #include <span>
+47: #include <string>
+48: #include <string_view>
+49: #include <utility>
+50: #include <vector>
+51: 
+52: namespace ninfer {
+53: struct DeviceContext;
+54: }
+55: 
+56: namespace ninfer::models::qwen4_exp {
+57: 
+58: namespace execution {
+59: class Parameters;
+60: }
+61: 
+62: class TierFile; // program/nvme_tier.h
+63: 
+64: namespace detail {
+65: class ProgramImpl;
+66: struct BasePlanImpl;
+67: struct ResumeStateImpl;
+68: struct ContractAccess;
+69: } // namespace detail
+70: 
+71: using PreparedPrompt     = qwen3_5::PreparedPrompt;
+72: using Frontend           = qwen3_5::Frontend;
+73: using OutputSession      = qwen3_5::OutputSession;
+74: using PublishedOutput    = qwen3_5::PublishedOutput;
+75: using PreparedSessionKey = qwen3_5::PreparedSessionKey;
+76: 
+77: class RequestBasePlan {
+78: public:
+79:     RequestBasePlan(RequestBasePlan&&) noexcept;
+80:     RequestBasePlan& operator=(RequestBasePlan&&) noexcept;
+81:     ~RequestBasePlan();
+82:     RequestBasePlan(const RequestBasePlan&)            = delete;
+83:     RequestBasePlan& operator=(const RequestBasePlan&) = delete;
+84: 
+85:     [[nodiscard]] const runtime::RequestPlanSummary& summary() const noexcept;
+86:     [[nodiscard]] const qwen3_5::PreparedContextCache& context_cache() const noexcept;
+87:     // The prompt frontiers this request captures (ascending), those that publish a SharedPrefix
+88:     // checkpoint, and the shortlist key of any prompt frontier. Empty and nullopt when the request
+89:     // does not use the context cache.
+90:     [[nodiscard]] std::vector<std::uint32_t> capture_frontiers() const;
+91:     [[nodiscard]] std::vector<std::uint32_t> shared_prefix_frontiers() const;
+92:     [[nodiscard]] std::optional<qwen3_5::PrefixShortlistKey> prefix_shortlist_key(std::uint32_t frontier) const noexcept;
+93: 
+94: private:
+95:     explicit RequestBasePlan(std::shared_ptr<detail::BasePlanImpl> impl) noexcept;
+96:     std::shared_ptr<detail::BasePlanImpl> impl_;
+97:     friend class detail::ProgramImpl;
+98: };
+99: 
+100: class SequenceHandle {
+101: public:
+102:     SequenceHandle() noexcept                                       = default;
+103:     SequenceHandle(const SequenceHandle&) noexcept                  = default;
+104:     SequenceHandle& operator=(const SequenceHandle&) noexcept       = default;
+105:     friend bool operator==(SequenceHandle, SequenceHandle) noexcept = default;
+106: 
+107: private:
+108:     const void* owner_ = nullptr;
+109:     runtime::LaneId lane_{};
+110:     std::uint64_t epoch_ = 0;
+111: 
+112:     friend struct detail::ContractAccess;
+113: };
+114: 
+115: // The context cache's types (the Qwen3.5 Program's passive data). Every checkpoint lives in the
+116: // Host tier only, so reclaim releases Host bytes and never demotes.
+117: using CheckpointHandle   = qwen3_5::CheckpointHandle;
+118: using CheckpointMetadata = qwen3_5::CheckpointMetadata;
+119: using CheckpointSummary  = qwen3_5::CheckpointSummary;
+120: using CheckpointImage    = qwen3_5::CheckpointImage;
+### src/models/qwen4_exp/program/program.h lines 300-470
+300:     bool capture_ready             = false;
+301:     std::uint32_t processed_tokens = 0;
+302:     bool complete                  = false;
+303:     runtime::ExecutionTiming timing;
+304: };
+305: 
+306: struct ContextProgress {
+307:     ContextOperationKind kind = ContextOperationKind::Bind;
+308:     bool advanced             = false;
+309:     bool complete             = false;
+310:     bool published            = false;
+311:     std::optional<SequenceHandle> sequence;
+312:     std::optional<ResumeState> paused;
+313:     bool replaying = false;
+314:     std::vector<CheckpointHandle> private_points;
+315:     std::vector<CheckpointHandle> retired_checkpoints;
+316:     std::vector<CheckpointHandle> captured_checkpoints;
+317:     std::vector<runtime::ContextTransferObservation> transfers;
+318:     runtime::ContextOperationCounts operations;
+319:     std::optional<GenerationTimings> request_timings;
+320:     SpeculativeStats request_speculative;
+321: };
+322: 
+323: struct PhysicalUsageSnapshot {
+324:     runtime::ContextResourceUsage occupied;
+325:     runtime::ContextResourceUsage capacity;
+326:     std::size_t host_reserved_bytes      = 0;
+327:     std::size_t host_peak_occupied_bytes = 0;
+328:     std::uint32_t host_state_slots       = 0;
+329:     std::size_t host_kv_bytes            = 0;
+330:     // The Flash-Next cache is a slab pool with no extents to fragment; these stay zero.
+331:     std::size_t host_free_extents          = 0;
+332:     std::uint64_t host_geometry_failures   = 0;
+333:     std::uint64_t host_shortage_failures   = 0;
+334:     // The pause snapshot reserve (ContextCacheOptions::host_pause_reserve_bytes) and the bytes in it
+335:     // now. `occupied`/`capacity` above cover only the rest, which is what the context cache plans with.
+336:     std::size_t host_pause_reserve_bytes          = 0;
+337:     std::size_t host_pause_reserve_occupied_bytes = 0;
+338: };
+339: 
+340: // Device memory a Program allocates besides its expert frames, from the options and the model's
+341: // configuration alone, so startup checks it before the weights are read. The constructor
+342: // allocates exactly these sizes.
+343: struct ProgramDevicePlan {
+344:     std::uint32_t kv_pages = 0;
+345:     std::uint64_t kv        = 0; // KV pages and block table backed at startup (the elastic pool's base)
+346:     std::uint64_t kv_max    = 0; // the KV at max_context; above `kv`, the elastic pool takes it from the frames
+347:     std::uint64_t workspace = 0; // the forward and sampling workspace arena
+348:     std::uint64_t staging   = 0; // the expert miss staging slots
+349:     std::uint64_t state     = 0; // GDN, PLE and QSA tail state
+350:     std::uint64_t io        = 0; // per-call inputs, logits and sampling arrays
+351:     std::uint64_t residency = 0; // the expert frame tables and route log
+352:     // MTP speculation: verification records, tail copies, the drafter's residuals and round words.
+353:     std::uint64_t speculation = 0;
+354:     // --shared-expert-stream: the static workspace's room for the shared expert's side-stream carve
+355:     // at its widest call (plan_shared_expert_workspace; 0 when off), allocated with `workspace`.
+356:     std::uint64_t shared_expert_workspace = 0;
+357:     // --mtp-constrained: a verification round's grammar masks, one per draft and the bonus position
+358:     // (plan_mtp_constrained_masks; 0 when off or without MTP).
+359:     std::uint64_t mtp_constrained_masks = 0;
+360:     // --mtp-joint-acceptance: the drafts' probabilities, one FP32 word per draft
+361:     // (plan_mtp_draft_probs; 0 when off or without MTP).
+362:     std::uint64_t mtp_draft_probs = 0;
+363:     // --hot-embedding-rows: the device copy of the token embedding's first rows
+364:     // (plan_hot_embedding(...).hot; 0 when off). The whole table is in the pinned block then.
+365:     std::uint64_t hot_embedding = 0;
+366:     // --cpu-verify-misses or --prefill-cpu-share: the CPU miss service's device counter of published
+367:     // requests (plan_cpu_misses(...).device; 0 when both are off). Its channel and the calls' error
+368:     // word are pinned host memory (.pinned), charged to the RAM ledger.
+369:     std::uint64_t cpu_misses = 0;
+370:     // --hc-int8: the int8 copies of every mixer's hyper-connection matrices (plan_hc_int8; 0 when
+371:     // off), beside the BF16 weights, which stay loaded.
+372:     std::uint64_t hc_int8_bytes = 0;
+373:     // Refusal steering (--graft NAME=PATH): the device table of every vector's per-layer
+374:     // directions, FP32 [vectors][layers][hidden] (plan_steering; 0 without a vector).
+375:     std::uint64_t steering = 0;
+376:     // LoRA (--lora NAME=DIR): every adapter's BF16 matrices and FP32 routed ablation, and the
+377:     // workspace the LoRA sites share for the widest call (plan_lora; 0 without an adapter).
+378:     std::uint64_t lora = 0;
+379:     // --ngram-flag-wait: the device counter of the round graphs' flag waits
+380:     // (plan_ngram_flag_wait(...).device; 0 when off). The flag and the error word are pinned host
+381:     // memory (.pinned), charged to the RAM ledger.
+382:     std::uint64_t ngram_flag_wait = 0;
+383:     // The reduced draft head (ProgramOptions::mtp_draft_vocab; plan_mtp_draft_head; 0 when off): the
+384:     // gathered head rows, then the I32 token id of each row.
+385:     std::uint64_t mtp_draft_head = 0;
+386:     // --spec dflash2 --draft-model: the DFlash2 drafter's weights, state, workspace and taps
+387:     // (DFlash2Drafter::device_bytes; 0 without it).
+388:     std::uint64_t dflash2 = 0;
+389:     // The context cache's endpoint staging (with a pinned Host tier): copies of a finished lane's
+390:     // state image that the tier is written from in the background (plan_endpoint_staging; 0 when
+391:     // prefix reuse is off).
+392:     std::uint64_t endpoint_staging = 0;
+393:     std::uint64_t expert_record_stride = 0; // one expert frame
+394:     std::uint32_t max_frames           = 0; // the most frames the expert cache uses
+395:     std::uint32_t graph_bound          = 0; // CUDA graph executables the Program may instantiate (counts both halves of the split decode)
+396: 
+397:     [[nodiscard]] std::uint64_t fixed_bytes() const noexcept {
+398:         return kv + workspace + staging + state + io + residency + speculation + shared_expert_workspace +
+399:                mtp_constrained_masks + mtp_draft_probs + hot_embedding + cpu_misses + hc_int8_bytes +
+400:                steering + lora + ngram_flag_wait + mtp_draft_head + dflash2 + endpoint_staging;
+401:     }
+402: };
+403: 
+404: struct ProgramOptions {
+405:     // The refusal-steering vectors a request may select (PreparedPromptData::steering indexes this
+406:     // list); empty: the forward runs no steering Op at all.
+407:     std::vector<std::shared_ptr<const SteeringVector>> steering;
+408:     // The LoRA adapters a request may select (PreparedPromptData::lora indexes this list, at most
+409:     // eight); empty: the forward runs no LoRA Op at all.
+410:     std::vector<std::shared_ptr<const LoraAdapter>> loras;
+411:     int device                    = 0;
+412:     std::uint32_t max_context     = 0;
+413:     std::uint32_t max_concurrency = 1;
+414:     std::uint32_t prefill_chunk   = 1024;
+415:     bool use_cuda_graph           = true;
+416:     std::filesystem::path ngram_volume;
+417:     // The n-gram volume's keep-alive period in milliseconds (0: off); see FlashNextOptions.
+418:     std::uint32_t ngram_keepalive_ms = 40;
+419:     // FlashNextOptions::ngram_ram_bytes as the RAM ledger fitted it (0: off).
+420:     std::uint64_t ngram_ram_bytes = 0;
+421:     // What --ngram-ram-mib asked for, at most the whole table (0: off). What the ledger did not fit of it is
+422:     // kept in the expert RAM slots partial RAM residency has not used yet (NgramVolume::borrow).
+423:     std::uint64_t ngram_ram_wanted = 0;
+424:     // The expert cache's saved state: read at startup to fill the frames (warm start), written at
+425:     // shutdown and, between requests, every 10 minutes. Empty: no warm start. The identity names
+426:     // the artifact the state belongs to.
+427:     std::filesystem::path expert_state;
+428:     std::string expert_state_identity;
+429:     // The default state shipped beside the model: read (never written) only when `expert_state`
+430:     // is set and could not be used, so a fresh install starts warm. Its identity is the artifact
+431:     // id, which every copy of the conversion shares. Empty: none.
+432:     std::filesystem::path default_expert_state;
+433:     std::string default_expert_state_identity;
+434:     // Device memory left free for the display and other programs once the fixed allocations and
+435:     // the expert frames are made; empty selects it from the display state.
+436:     std::optional<std::uint64_t> vram_headroom;
+437:     // At most this many bytes of expert frames (measurement: a small cache that must evict).
+438:     std::optional<std::uint64_t> expert_cache_bytes;
+439:     bool expert_cache = true;
+440:     // The runtime VRAM monitor that shrinks and grows the expert cache at round boundaries as other
+441:     // programs take and release device memory, and how long free memory must stay above the
+442:     // cache's target before it grows.
+443:     bool vram_monitor              = true;
+444:     double vram_grow_delay_seconds = 30.0;
+445:     // Elastic KV: the tokens of KV backed at startup (0: Infernix's 32,768). Lower values grow the
+446:     // pool from the expert frames at admission and return it at the request's end.
+447:     std::uint32_t kv_base_tokens = 0;
+448:     // The host-to-device link rate in bytes per second; 0 measures it at startup.
+449:     double link_bytes_per_second = 0.0;
+450:     // MTP speculative decoding: the most drafts one round verifies (1..7; 0 disables). The model
+451:     // must have loaded its MTP drafter. Each round drafts the count its acceptance estimate
+452:     // favours, up to this bound (Infernix's draft-length policy).
+453:     std::uint32_t mtp_draft_tokens = 0;
+454:     // The draft-length policy's cost of one more verified column, relative to a plain round
+455:     // (Infernix measured 0.38 on the RTX 5090), and a measurement mode that always drafts the most.
+456:     double mtp_width_cost = 0.38;
+457:     bool mtp_fixed_drafts = false;
+458:     // A constrained row speculates too: the verification takes one grammar mask per position from
+459:     // the round's drafts (FlashNextOptions::mtp_constrained). Off: a constrained row decodes plain.
+460:     bool mtp_constrained = false;
+461:     // Basalt's joint-acceptance draft length (FlashNextOptions::mtp_joint_acceptance): every round
+462:     // drafts the ceiling (mtp_draft_tokens, or less near the request's end) with each draft's
+463:     // probability, then verifies joint_acceptance_window of them (draft_policy.h) under the lane's
+464:     // JointAcceptanceThreshold. It replaces the acceptance-estimate policy; with mtp_fixed_drafts
+465:     // it is refused. Off: the drafter graphs, the drafts and the window are as before.
+466:     bool mtp_joint_acceptance = false;
+467:     // FlashNextOptions::mtp_staged_drafts: with mtp_joint_acceptance, a round drafts one step at a
+468:     // time (the first through draft_graphs[1], each later one through a single-step continuation
+469:     // graph) and stops once the joint product of the drafts so far is below the threshold. The
+470:     // drafts it makes are the full chain's first ones, bit for bit, and the window is the same.
+### src/models/qwen4_exp/program/program.h lines 760-984
+760: // 0 without mtp_joint_acceptance or MTP.
+761: [[nodiscard]] std::uint64_t plan_mtp_draft_probs(const ProgramOptions& options);
+762: // The GDN replay records of one W-column verification: every GDN layer, one record row. Their key
+763: // records hold one key head per value head (the copy route), or with gdn_head_map the model's key
+764: // heads read through the tiled map (spec.head_map Tiled).
+765: [[nodiscard]] GdnReplayRecordSpec gdn_records_spec(const TextConfig& config, std::int32_t width, bool gdn_head_map);
+766: // The GDN replay records' share of ProgramDevicePlan::speculation: the records of the widest
+767: // verification (1 + mtp_draft_tokens columns, gdn_records_spec), 256-byte aligned; 0 without MTP.
+768: [[nodiscard]] std::uint64_t plan_gdn_record_bytes(const ProgramOptions& options, const TextConfig& config);
+769: 
+770: // The context cache's slab layout, from the Program's plan alone (no device, no weights): a record
+771: // is one KV page of every attention layer's five planes; a checkpoint's image (the lane's state,
+772: // its MTP residual and its logits) takes image_slabs records. Program::setup_context_cache sizes its
+773: // tiers with it, and the startup RAM ledger asks it whether a tier can open, so both apply one rule.
+774: struct CheckpointGeometry {
+775:     std::vector<std::array<std::size_t, 5>> record_planes; // each layer's plane offsets in a record
+776:     std::size_t page_kv_bytes = 0;
+777:     std::size_t record        = 0;
+778:     std::size_t image_saved = 0, image_logits = 0, image_bytes = 0;
+779:     std::uint32_t image_slabs = 0;
+780:     // Records a tier of `bytes` holds (at most UINT32_MAX / 2).
+781:     [[nodiscard]] std::uint32_t slabs(std::uint64_t bytes) const noexcept;
+782:     // Whether such a tier holds two checkpoints: the least a context cache tier opens with.
+783:     [[nodiscard]] bool holds_two_checkpoints(std::uint64_t bytes) const noexcept;
+784: };
+785: 
+786: class Program {
+787: public:
+788:     Program(const execution::Parameters& parameters, DeviceContext& device, ProgramOptions options);
+789:     ~Program() noexcept;
+790:     Program(const Program&)            = delete;
+791:     Program& operator=(const Program&) = delete;
+792:     Program(Program&&)                 = delete;
+793:     Program& operator=(Program&&)      = delete;
+794: 
+795:     // The device plan of a Program with these options over a model with this configuration;
+796:     // validates the options.
+797:     [[nodiscard]] static ProgramDevicePlan plan_device(const ProgramOptions& options, const TextConfig& config,
+798:                                                        std::uint32_t public_tokens,
+799:                                                        std::span<const std::uint64_t> record_strides);
+800:     // The context cache's slab layout a Program with these options would use (see CheckpointGeometry).
+801:     [[nodiscard]] static CheckpointGeometry plan_checkpoint(const ProgramOptions& options, const TextConfig& config,
+802:                                                             std::uint32_t public_tokens,
+803:                                                             std::span<const std::uint64_t> record_strides);
+804:     [[nodiscard]] const ProgramDevicePlan& device_plan() const noexcept;
+805:     // How the expert frames were sized at construction.
+806:     [[nodiscard]] const VramSizing& vram_sizing() const noexcept;
+807:     // Expert-cache statistics since startup: routed (layer, expert) uses, hits, promotions, frames.
+808:     struct ExpertCacheCounters {
+809:         std::uint64_t routed = 0, hits = 0, promotions = 0, seeded = 0;
+810:         std::uint32_t frames = 0;
+811:     };
+812:     [[nodiscard]] ExpertCacheCounters expert_cache_counters() const noexcept;
+813:     // --gdn-async-commit: the GDN replay folds every Program in this process has run on its fold
+814:     // stream (a test's proof that the option's route ran).
+815:     [[nodiscard]] static std::uint64_t process_async_gdn_folds() noexcept;
+816:     // --ngram-flag-wait: the plain rounds, and the MTP verifications, every Program in this process
+817:     // has run as one graph waiting for their n-gram rows (a test's proof that the option's route ran).
+818:     [[nodiscard]] static std::uint64_t process_ngram_flag_rounds() noexcept;
+819:     [[nodiscard]] static std::uint64_t process_ngram_flag_verifications() noexcept;
+820: 
+821:     [[nodiscard]] RequestBasePlan plan_request(PreparedPrompt&& prompt,
+822:                                                const runtime::ResolvedExecutionOptions& options);
+823:     [[nodiscard]] CheckpointHandle install_external_checkpoint(const qwen3_5::PromptGraft& graft);
+824:     [[nodiscard]] std::optional<SourceCandidate>
+825:     inspect_source(const RequestBasePlan& base, std::optional<CheckpointHandle> checkpoint,
+826:                    bool consume_source                              = false,
+827:                    std::span<const CheckpointHandle> private_points = {},
+828:                    std::span<const CheckpointHandle> retired_points = {}) const;
+829:     [[nodiscard]] qwen3_5::PrefixShortlistKey checkpoint_key(CheckpointHandle, std::uint32_t frontier) const;
+830:     [[nodiscard]] runtime::ContextResourceUsage checkpoint_footprint(std::span<const CheckpointHandle>) const;
+831:     [[nodiscard]] CheckpointSummary checkpoint_summary(CheckpointHandle checkpoint) const;
+832:     [[nodiscard]] CheckpointMetadata checkpoint_metadata(CheckpointHandle checkpoint) const;
+833:     [[nodiscard]] bool checkpoint_matches(CheckpointHandle checkpoint, const RequestBasePlan& base) const;
+834:     // Prefill cost features of prompt positions [begin, end): tokens and the calls they take.
+835:     [[nodiscard]] runtime::PrefillWork prefill_work(const RequestBasePlan& base, std::uint32_t begin,
+836:                                                     std::uint32_t end) const;
+837:     [[nodiscard]] std::uint32_t checkpoint_recovery_frontier(CheckpointHandle retained, const RequestBasePlan& base,
+838:                                                              std::uint32_t target) const;
+839:     [[nodiscard]] std::uint64_t checkpoint_recovery_loss(std::span<const CheckpointHandle> removed,
+840:                                                          std::span<const CheckpointHandle> surviving) const;
+841:     [[nodiscard]] qwen3_5::PreparedRecoveryLoss
+842:     prepare_checkpoint_recovery_loss(std::span<const CheckpointHandle> retained) const;
+843:     [[nodiscard]] bool valid_checkpoint(CheckpointHandle checkpoint) const noexcept;
+844:     [[nodiscard]] bool release_checkpoint(CheckpointHandle checkpoint) noexcept;
+845:     // No pause, so no snapshot.
+846:     [[nodiscard]] bool revoke_snapshot(ResumeState&) noexcept { return false; }
+847:     [[nodiscard]] runtime::ContextResourceUsage snapshot_resources(const ResumeState&) const { return {}; }
+848:     [[nodiscard]] std::size_t host_bytes_released(std::span<const CheckpointHandle> checkpoints) const;
+849:     [[nodiscard]] std::optional<std::size_t> pause_host_bytes(SequenceHandle) const { return std::nullopt; }
+850:     [[nodiscard]] std::size_t pause_state_image_unplaced(SequenceHandle) const { return 0; }
+851:     [[nodiscard]] bool pause_snapshot_fits(SequenceHandle) const { return false; }
+852:     // Drops the lane's references to Host pages no checkpoint holds (a capture then copies them
+853:     // again), except for `pending_backup`'s lane. Pages a checkpoint still holds stay mirrored:
+854:     // dropping them frees nothing and would make the next capture copy them again. Returns the
+855:     // bytes freed.
+856:     [[nodiscard]] std::size_t release_redundant_host(std::span<const CheckpointHandle> excluded,
+857:                                                      std::optional<SequenceHandle> pending_backup = std::nullopt);
+858:     // The endpoint checkpoint finish() would capture for a finishable sequence: its frontier and
+859:     // the Host bytes it still has to allocate beyond what the prompt's capture set aside for it.
+860:     // nullopt when finish() would capture none. The Engine evicts for these bytes before finish(),
+861:     // as it does for a prompt capture: in an agent loop the endpoint is the only checkpoint past the
+862:     // dialogue's recovery frontier, so without room every turn prefills the loop again.
+863:     struct EndpointNeed {
+864:         std::uint32_t frontier = 0;
+865:         std::size_t host_bytes = 0;
+866:     };
+867:     [[nodiscard]] std::optional<EndpointNeed> endpoint_need(SequenceHandle sequence) const;
+868:     [[nodiscard]] runtime::ResourceReservation reserve_units(std::span<const ExecutionUnit> units);
+869:     [[nodiscard]] bool reclaim_capture_reservation(runtime::ContextResourceUsage shortage);
+870:     void release_units(std::span<const SequenceHandle> sequences) noexcept;
+871:     [[nodiscard]] BindingReservation start_binding(const RequestBasePlan& base, runtime::LaneId lane,
+872:                                                    const SourceCandidate& source, ResumeState* resume = nullptr,
+873:                                                    ExecutionUnitKind resume_kind = ExecutionUnitKind::Decode,
+874:                                                    std::uint32_t resume_tokens   = 1);
+875:     [[nodiscard]] bool prompt_fits_beside_residents(const RequestBasePlan&, const SourceCandidate&) const {
+876:         return true; // one lane reserves its whole extent at admission
+877:     }
+878:     [[nodiscard]] bool start_capture(SequenceHandle sequence);
+879:     [[nodiscard]] bool capture_is_input(SequenceHandle sequence) const;
+880:     [[nodiscard]] std::optional<CapturePreparation> prepare_capture(SequenceHandle sequence);
+881:     void skip_capture(SequenceHandle sequence);
+882:     [[nodiscard]] ContextReclaimPlan plan_reclaim(std::span<const CheckpointHandle> allowed,
+883:                                                   std::span<const CheckpointHandle> excluded,
+884:                                                   runtime::ContextResourceUsage shortage) const;
+885:     [[nodiscard]] std::vector<ContextRelease> plan_releases(std::span<const CheckpointHandle> allowed,
+886:                                                             std::span<const CheckpointHandle> excluded,
+887:                                                             runtime::ContextResourceUsage shortage) const;
+888:     [[nodiscard]] bool start_demote(const ContextDemotion&) { return false; }
+889:     // One lane and a whole-extent reservation at admission: there is never a younger resident to
+890:     // pause, so pausing is refused.
+891:     [[nodiscard]] bool start_pause(SequenceHandle, bool, runtime::ExecutionTiming* = nullptr,
+892:                                    bool = false) { return false; }
+893:     [[nodiscard]] ContextProgress poll_context(runtime::CancellationFlagView cancellation);
+894:     [[nodiscard]] bool has_context_transaction() const noexcept;
+895:     [[nodiscard]] bool context_blocks(SequenceHandle) const noexcept { return false; }
+896:     [[nodiscard]] bool recovery_pending(SequenceHandle) const noexcept { return false; }
+897:     // A prompt's images encode inside its first prefill unit (one lane: nothing runs beside it), so
+898:     // the Engine's Vision window calls are no-ops.
+899:     [[nodiscard]] runtime::ResourceReservation reserve_vision_window(SequenceHandle) { return {.reserved = true}; }
+900:     [[nodiscard]] bool vision_pending(SequenceHandle) const noexcept { return false; }
+901:     bool poll_vision() { return false; }
+902:     bool drain_vision_window() { return false; }
+903:     // `max_tokens` and `layer_slices` are accepted so the Engine can pass them to any model; this
+904:     // model sizes its own calls (the router decides how wide each is) and ignores both.
+905:     [[nodiscard]] PrefillProgress advance_prefill(SequenceHandle sequence,
+906:                                                   runtime::ExecutionTiming* failed_timing = nullptr,
+907:                                                   runtime::TokenMaskProvider* masks       = nullptr,
+908:                                                   std::uint32_t max_tokens                = 0,
+909:                                                   std::uint32_t layer_slices              = 0);
+910:     [[nodiscard]] ReplayProgress advance_replay(SequenceHandle sequence,
+911:                                                 runtime::ExecutionTiming* failed_timing = nullptr);
+912:     [[nodiscard]] PendingBatch decode(std::span<const SequenceHandle> sequences,
+913:                                       std::span<const runtime::RoundBudget> budgets,
+914:                                       runtime::ExecutionTiming* failed_timing = nullptr,
+915:                                       runtime::TokenMaskProvider* masks       = nullptr);
+916:     [[nodiscard]] runtime::ExecutionTiming
+917:     append_forced_tokens(std::span<const SequenceHandle> sequences, std::span<const TokenId> row_major_tokens,
+918:                          std::uint32_t row_stride,
+919:                          std::span<const std::optional<std::uint32_t>> prefix_execution_splits,
+920:                          runtime::ExecutionTiming* failed_timing = nullptr);
+921:     [[nodiscard]] CommitResult commit(PendingBatch&& pending, std::span<const runtime::CommitDecision> decisions,
+922:                                       runtime::CommitObservation observation  = runtime::CommitObservation::AllRows,
+923:                                       runtime::ExecutionTiming* failed_timing = nullptr);
+924:     [[nodiscard]] DiscardResult abort_pending(PendingBatch&& pending) noexcept;
+925: 
+926:     // Batched prefill (--prefill-batch-tokens; the Engine's kPrefillBatchCapable): the tokens the sequence's next
+927:     // prefill step would take in a batch, or 0 when it must run alone (an exact hit, images, LoRA, DFlash2, or a prompt
+928:     // that streams its experts); one forward over several sequences' steps; and the Engine's capture-merge switch
+929:     // (members already stop at their capture splits).
+930:     [[nodiscard]] std::uint32_t batchable_prefill_tokens(SequenceHandle sequence) const noexcept;
+931:     [[nodiscard]] PrefillBatchProgress advance_prefill_batch(std::span<const SequenceHandle> sequences,
+932:                                                              runtime::ExecutionTiming* failed_timing);
+933:     void set_merge_capture_splits(bool merge) noexcept;
+934:     [[nodiscard]] FinishResult finish(SequenceHandle sequence) noexcept;
+935:     [[nodiscard]] AbortResult abort(SequenceHandle sequence) noexcept;
+936:     void fail_all_cleanup() noexcept;
+937:     [[nodiscard]] PhysicalUsageSnapshot physical_usage() const noexcept;
+938:     [[nodiscard]] MemorySummary memory_summary() const noexcept;
+939:     void reset_memory_peaks() noexcept {}
+940:     // The context store's checkpoint images (program/checkpoint_image.h). Export and import require
+941:     // no open context transaction or pending unit; an image binds to this Program's page and state
+942:     // layout and to the caller's model binding, and import rejects any other with
+943:     // std::invalid_argument. Import returns nullopt when the cache has no room for it now.
+944:     // `buffer`, when given, is reused for the image's bytes (see qwen3_5::Program).
+945:     [[nodiscard]] CheckpointImage export_checkpoints(std::span<const CheckpointHandle> points,
+946:                                                      const std::optional<PreparedSessionKey>& session,
+947:                                                      std::string_view binding,
+948:                                                      std::vector<std::uint8_t> buffer = {}) const;
+949:     [[nodiscard]] std::size_t checkpoint_image_host_bytes(std::span<const std::uint8_t> image, std::string_view binding) const;
+950:     [[nodiscard]] std::optional<ImportedCheckpoints> import_checkpoints(std::span<const std::uint8_t> image,
+951:                                                                         std::string_view binding);
+952: 
+953: private:
+954:     std::unique_ptr<detail::ProgramImpl> impl_;
+955: };
+956: 
+957: // The common EngineCore is instantiated once for this model.
+958: struct RuntimeTypes {
+959:     using Frontend          = qwen4_exp::Frontend;
+960:     using PreparedPrompt    = qwen4_exp::PreparedPrompt;
+961:     using OutputSession     = qwen4_exp::OutputSession;
+962:     using PublishedOutput   = qwen4_exp::PublishedOutput;
+963:     using RequestBasePlan   = qwen4_exp::RequestBasePlan;
+964:     using SequenceHandle    = qwen4_exp::SequenceHandle;
+965:     using CheckpointHandle  = qwen4_exp::CheckpointHandle;
+966:     using CheckpointSummary = qwen4_exp::CheckpointSummary;
+967:     using SourceCandidate   = qwen4_exp::SourceCandidate;
+968:     using ResumeState       = qwen4_exp::ResumeState;
+969:     using ExecutionUnit     = qwen4_exp::ExecutionUnit;
+970:     using ExecutionUnitKind = qwen4_exp::ExecutionUnitKind;
+971:     using ContextProgress   = qwen4_exp::ContextProgress;
+972:     using PendingBatch      = qwen4_exp::PendingBatch;
+973:     using PrefillProgress   = qwen4_exp::PrefillProgress;
+974:     using ReplayProgress    = qwen4_exp::ReplayProgress;
+975:     using CommitResult      = qwen4_exp::CommitResult;
+976:     using DiscardResult     = qwen4_exp::DiscardResult;
+977:     using FinishResult      = qwen4_exp::FinishResult;
+978:     using AbortResult       = qwen4_exp::AbortResult;
+979:     using Program           = qwen4_exp::Program;
+980:     using CacheSessionKey   = qwen4_exp::PreparedSessionKey;
+981:     using CheckpointImage   = qwen4_exp::CheckpointImage;
+982: };
+983: 
+984: } // namespace ninfer::models::qwen4_exp

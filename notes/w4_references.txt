@@ -1,0 +1,392 @@
+##### flash-2card-vram-sizing.md
+# Flash-Next 125B MoE 2-card VRAM profile & lane-feasibility
+
+## 2-card Flash (cards 0,3) — VRAM state
+
+- Model: Qwen3.8-Flash-Next 125B MoE, Q4_K_XL (4 shards, /mnt/nvme/flash-next/UD-Q4_K_XL/)
+- Cards: 0,3 (different sockets, for host-RAM headroom; leaves 1,2,4,5 = 27B 4-card 2+2)
+- VRAM per card: **~15.5 G of 16 G (97%)** at 524K pool (11-03 measured, 2.0.1.1)
+- Host RAM: ~63 GiB at 2-card × 262K (model expert arena on host; re-verify live)
+- **Key constraint: VRAM is essentially full. Any pool increase → OOM.**
+
+## Lane-feasibility under 524K pool (current ceiling)
+
+| Config | Pool | Per-lane | Concurrency | Status |
+|---|---|---|---|---|
+| np1×524K | 524K | 524K | 1 | Officially tested by fork |
+| np2×262K | 524K | 262K | 2 | 30.6 t/s (with YaRN) — tested |
+| **np4×131K** | 524K | 131K | 4 | **26.7 t/s (no YaRN) — running in production** |
+| np8×64K | 524K | 64K | 8 | Projected, untested |
+| **8×131K** | **1,048K** | 131K | 8 | **INFEASIBLE on 2 cards (needs 2× pool)** |
+
+### The arithmetic rule
+- `N lanes × K context = total pool needed`
+- If total pool > 524K → infeasible on 2-card Flash (VRAM full)
+- There is no heterogeneous-lane mode: cannot mix '2 lanes at 262K + 6 lanes at 64K'
+
+## Card-change paths (to exceed 524K pool)
+
+| Path | Cards | Pool ceiling | 27B impact | Notes |
+|---|---|---|---|---|
+| 4-card Flash | 0,1,3,4 | ~1,048K (est.) | 27B drops to 2-card (2,5): pool 262K→~131K | Untested split; 27B concurrency halved |
+| 6-card Flash | 0-5 | ~1,048K+ | 27B fully evicted | Stop/start switch, not coexistence |
+
+- Going from 2→4 cards spreads model weights thinner per card (~7.25G vs ~14.5G), freeing VRAM for larger KV pool
+- **Always verify with live `nvidia-smi` before quoting** — model quant and draft size shift the numbers
+
+## MoE regression (2.0.1.2+ blocker)
+
+- `ggml_cuda_expert_engine_drain` in `ggml-cuda-expert.cu:4060` does an unconditional `cudaDeviceSynchronize()` during CUDA graph capture
+- Trigger: Flash-Next (routed MoE) + `GGML_CUDA_GRAPHS=ON` + concurrent slots (`-np 4`) + MTP spec
+- Result: SIGABRT ("operation not permitted when stream is capturing")
+- **2.0.1.2 release claims Flash 1/2/3/6-card works, but does NOT cover multi-slot + MTP + CUDA graphs**
+- Flash stays on 2.0.1.1 until upstream fix; np4 on 2.0.1.1 works but is unofficial
+- Practical implication: **do not upgrade Flash to 2.0.1.2+ while running np>1** — the regression specifically hits the multi-slot config
+
+## Pitfalls
+
+- **Do not assume pool ceiling from the 27B 6-card numbers.** Flash 2-card has a different VRAM profile (MoE expert arena on host RAM, 2 cards instead of 4-6). The 524K ceiling for 2-card Flash is an empirical fact, not derived from the 27B formula.
+- **Check live VRAM before projecting.** The 15.5G/card figure is from 11-03; a different quant, draft model, or engine version shifts it. `nvidia-smi` is the source of truth.
+- **np>4 on Flash is untested territory.** The MoE regression makes it risky; even without the regression, per-lane t/s will drop as N grows (prefill queues, draft slot contention).
+
+##### flash-moe-2card-fit.md
+# Flash-Next 2-card MoE fit recipe (Q3_K_XL final, 2026-10-31 measured)
+
+Class: running Qwen3.8-Flash-Next 125B MoE on AC922 cards 0,3 (2×V100-16G), co-resident with the 4-card 27B on 1,2,4,5. Build: llama-v100 fork 2.0.1.1 (ppc64le). Every knob below corresponds to one observed OOM/crash/slow-path.
+
+## Final production config (UD-Q3_K_XL no-MTP, :8081, systemd-finalized 10-31)
+
+```bash
+CUDA_VISIBLE_DEVICES=0,3 numactl --membind=0,8 $BIN/llama-server \
+  -m /mnt/nvme/flash-next/UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00001-of-00003.gguf \
+  -ngl 999 --split-mode layer --tensor-split 1,1 \
+  -c 131072 -np 4 -fa on -ctk q8_0 -ctv q8_0 -b 2048 -ub 2048 --jinja \
+  -nkvo --expert-profile /mnt/nvme/flash-next/flash-next-profile.txt \
+  --reasoning off \
+  --mmproj /mnt/nvme/flash-next/mmproj/mmproj-F16.gguf \
+  -fitt 4096 \
+  --host 0.0.0.0 --port 8081 --metrics
+```
+
+Authoritative script `/root/setup/start_flash_2gpu_q3kxl_131k_fitt4096_np4.sh` (also `ulimit -l unlimited` before launch). np-derivative scripts (`_np2.sh`) exist; **np4 is the final config** (4-lane 16K concurrent all 200 + stability gate passed); np2 is a pure fallback only.
+
+systemd unit `llama-ac922-flash-2gpu` (pattern = 27B unit + two flash-specific lines):
+- `ExecStartPre=/bin/sh -c "sync && echo 3 > /proc/sys/vm/drop_caches"` — page cache from a prior 84G model read can sit on the membind nodes and cut node8 free from ~41G to ~3G; drop before EVERY load, not only after failures.
+- `TimeoutStopSec=15` — the fork llama-server ignores SIGTERM for 30s+; systemd then escalates to SIGKILL. Without this, every stop/restart hangs.
+- Rest: `Type=simple`, `Environment=LD_LIBRARY_PATH=/usr/local/nccl/lib:/usr/local/cuda/lib64`, `LimitMEMLOCK=infinity`, `OOMScoreAdjust=-500`, `Restart=on-failure`, `RestartSec=10`, `KillMode=control-group`, `StandardOutput=append:/root/setup/flash_q3kxl_np4_service.log`.
+
+Verified end state: load 160.9s; 8081=200 + 8080=200 co-resident; OOM/SIGABRT zero-new over a 34-min 4-lane stress + 5-min soak; GPU card0 13306 / card3 15093 MiB; node8 free steady 5.4G; smoke "Pong!" with NO reasoning content (`--reasoning off` live); vision (mmproj) correct on a shape/color probe. **node8 survival line (user-approved): free ≥500MB AND zero new OOM AND 8080=200** — rounds at 166–386MB survived 20min+ with zero OOM, so 500MB is the floor, not a target.
+
+## Quantization ↔ speed (the big one: Q4_K_XL is the fork's only verified fast path)
+
+Same binary, same 2 cards, same host, same 27B co-resident — speed follows the QUANT:
+
+| quant | config | 16K-prompt measured |
+|---|---|---|
+| Q4_K_XL | MTP + tensor + 262K + expert-profile + q8_0 KV | **5.5 s** (~2892 tps effective; 10-23) |
+| IQ3_XXS | MTP + tensor + 131K, no profile, q4_0 KV | 4.05 tps first request (user verdict: speed unusable; 10-30) |
+| Q3_K_XL | no MTP + layer + 131K + fitt4096 + profile + q8_0 KV | **prefill 37.5 tps** (15504 tok / 413.5 s), decode 8.6 tps; np4 4-lane TTFT 490→2054 s (10-31) |
+
+Exclusions that were actually verified (do not re-litigate): binary sha256 identical to the known-good pre-patch snapshot (file mtime ≠ content change — hash it); dmesg MCE/EDAC = 0; expert profile collected for the right model (~200K real code tokens); MTP not the variable (MTP-on Q4 fast, MTP-off Q3 slow); ctx not the variable (-nkvo → GPU alloc independent of -c).
+
+Rules for future sessions:
+- Do NOT expect a smaller quant to be "fine" — Q3_K_XL / IQ3_XXS load and are stable but prefill is 30–75× below the Q4 baseline on this engine. Q3 is acceptable as a text tier only if the user accepts the speed; it is NOT the fast-response tier.
+- Q4_K_XL revival path: re-download 111G from ModelScope `unsloth/Qwen3.8-Flash-Next-GGUF` (direct wget to AC922 NVMe, ~1–3 h), BUT NVMe has ~55G free — deleting IQ3_XXS (77G, user currently keeps it) is required. The 10-30 NVMe backup on the Dell (`/media/dxc/System1/ac922-20261030/nvme`, 155G) PRE-DATES Q4's arrival — it does not contain Q4.
+- The slow path was reported to the fork author (issue #4 with the table above); re-check the fork's verified-quant list before re-deciding.
+
+## 2.0.1.1 MTP + planner bugs (why no MTP; why -fitt 4096 is mandatory)
+
+- **MTP draft single-card placement OOM**: with MTP on, the whole draft (2641 MiB weights + 290 compute ≈ 2931 MiB) lands on the card holding the main model's dense weights (card3), because the draft borrows the main embedding/output head and must share its card: 14107 + 2931 = 17038 > 16384 → `cudaMalloc failed`. Docs' "~316–330 MiB/card" draft figures are 6-card test values; on 2 cards the draft is NOT spread. A shared-Q4_K_M draft saves only ~150 MiB/card — the ~1300 MiB gap is unbridgeable on 2×16G. Workaround: run without MTP (documented fallback: "显存很紧时可以不开 MTP"). Issue reported; re-add MTP only after the author fixes placement/planning.
+- **Planner over-sell after MTP removal**: dropping MTP makes the planner pour the freed budget into expert slots (10678 → 13710 MiB) while the dense (2641 MiB) was already reserved separately and is NOT in the plan → `short by 650.70 MiB. The fit budget was planned from a different free-memory state.` Fix: **`-fitt 4096`** (fit-margin knob, default 800 MiB EP margin; older 8088-era scripts spell it `--fit-target`). 4096 → slots shrink to 10533 MiB, ~2.4G headroom, load succeeds. Do not remove `-fitt 4096` from the script.
+- **mempolicy reset**: the fork resets the process mempolicy to `preferred node: current` at runtime, so host KV first-touch lands almost entirely on node8 (node0 idles 22G). Total RAM fits, but node8 headroom thins to <2G transiently — hence the drop_caches-before-load + 500MB survival line above. Issue reported (asked for a host-node bias knob).
+
+## The mandatory knobs (remove one = one OOM or crash)
+
+| Knob | Failure if missing | Why |
+|---|---|---|
+| `--split-mode layer` | tensor mode aborts at startup on some configs | 2-card MoE tensor-split in this build recurses infinitely in `ggml_backend_meta_buffer_init_tensor_impl ↔ ggml_backend_meta_buffer_simple_tensor` (stack overflow) — observed with Q4_K_XL @131K; the 10-23 fast run was Q4+tensor+262K, so tensor behavior is model/ctx-dependent. If a fast quant route needs tensor, test at the verified ctx first and capture `gdb -batch -ex run -ex "bt 20"` on any abort. |
+| `-nkvo` (KV to host) | OOM at expert/pp buffer, "short by X" | The fit planner budgets ZERO GPU KV (plan line reads `context 0 MiB` — that is the tell). Default kv-offload on = KV allocated after the plan from unplanned headroom. Host KV is cheap with -np 4 × 131K pool. |
+| `-fitt 4096` | expert buffer OOM, "short by N" (planner over-sell, see above) | Per-card fit reservation the planner uses to size expert slots. The 8088-era IQ3 config used `--fit-target 2600`; Q3 @131K fitt4096 verified. Tune by bisection on the reported shortfall, one knob at a time. |
+| `-b/-ub` sized to VRAM headroom | pp compute buffer OOM on the busier card | pp compute buffer scales with `-b`, NOT `-c` (measured: 1024→1.3G, 512→~0.65G, 256→~0.33G per device). The 8088 IQ3 @32K config needed 256 (pp ~12 tok/s); the Q3 @131K fitt4096 config runs 2048 (load + 4-lane verified). |
+
+Tuning loop per attempt: launch → `tail` the append log → read the first `E ... out of memory (N MiB free ...)` line → adjust exactly one knob → reload. Each load cycle is ~2.5–4 min; do not change two knobs at once or the next failure is unattributable. **A planner line saying `fits` is NOT proof the load completes** — Q4 @131K printed `51315 MiB fits` and still OOM-killed at the host level three times; only a real load + /health 200 counts.
+
+## Q4_K_XL @131K: three host-OOM rounds, deleted by user decision (10-31)
+
+131K (two rounds) and 65K (one round) all died at the HOST level: shmem 77.5G / 72.7G / 68.5G, node8 drained to <0.5G mid-load, `dmesg` OOM-killer on shmem-rss ~70G. Main driver: Q4 expert-store host complement is ~51G fixed (vs Q3's ~34G). 65K barely helps (ctx is not the wall). User decided: delete Q4 (111G), go Q3. Q4 is NOT on disk; revival = ModelScope re-download + delete IQ3 77G (see quant section). The 10-25 "Q4 @262K can never co-reside" and the planner's "Q4 @131K fits" were both right within their scope — co-residency on this host is a HOST-RAM wall, not a VRAM wall.
+
+## Host RAM ceiling (the hard wall)
+
+- The server's `RssShmem` is structural and non-reclaimable: model expert weights + host complement (scales with the fit knob). Q3_K_XL fitt4096: complement ~33.7G (node0 18.6G / node8 15.1G), total shmem ~64G — co-resides with 27B (verified np4). IQ3_XXS @fit2600: ~100–104G total (tight). Q4_K_XL: ~91–104G → OOM-killed.
+- `numactl --membind=0,8` restricts to the 128G DDR nodes; free there ≈ 100G after 27B anon + OS, less after page-cache residue (drop_caches first).
+- Outside the window on the high side, the kernel OOM-kills mid-load — `dmesg | grep -i oom` shows `constraint=CONSTRAINT_MEMORY_POLICY` + huge `shmem-rss`; systemd `Restart=on-failure` will loop this, so `systemctl stop` before re-tuning.
+- 27B's real host footprint is ~5–6G per NUMA node and is not reclaimable; do not count page cache as free.
+
+## Measured performance (Q3 np4, cards 0,3, 16K-corpus single lane + 4 lanes)
+
+- Single lane: prefill **37.5 tps**, decode **8.6 tps** (no MTP). 4-lane np4 concurrent 16K: all 200, WALL ~34.4 min, TTFT 490→2054 s — severe prefill serialization under contention (a consequence of the slow path, not a stability failure).
+- Historical IQ3_XXS @8088 (b256, 624-token Chinese prompt + 128 decode): pp ≈ 12–13 tok/s; decode ≈ 8.3 WITH MTP (draft acceptance 0.28) vs ≈ 10.6 WITHOUT — at b256+V100 MTP was a net loss there. Do not extrapolate either direction to the Q3 config without re-measuring; the MTP question on 2 cards is currently moot (draft placement OOM).
+- Baseline to beat (Q4 era, 10-23, MTP+tensor+262K): 16K prompt in 5.5 s. Anything far below that is the slow path, not tuning headroom.
+
+## Shard loading in this build
+
+`-m` takes ONLY the first shard; the loader auto-discovers siblings in the same directory. Comma-separated `-m a,b,c` fails ("failed to open GGUF file 'a,b,c'"); multiple `-m` flags fail ("model must be loaded with the first split" — it loads the LAST one as a standalone model). Keep shards in one directory and pass shard 1.
+
+## ssh/ops notes specific to this machine (cost cycles)
+
+- `nohup ... &` over ssh hangs the ssh session (child holds fds): use `setsid nohup ... </dev/null & disown`, expect the call to time out anyway, then verify state from a FRESH ssh connection.
+- `pkill -f "port 8081"` matches the remote shell's own cmdline → kills your ssh (exit 255). **`pgrep -f "port 8081"` self-matches the same way** (a "residual process" that is actually your checking shell) — enumerate with `pgrep -x llama-server` + `tr "\0" " " < /proc/PID/cmdline`, kill by explicit PID; or `fuser -k <port>/tcp`. When switching a nohup instance to systemd, kill the server AND its launcher (parent bash) pair, then `daemon-reload` + `start`.
+- `numastat -m` on this box prints a TRANSPOSED table (nodes are COLUMNS) plus `Token ... not in hash table` noise — row-based awk ("Node 8" in $1/$2) parses garbage. Read per-node memory from `/sys/devices/system/node/nodeN/meminfo` (MemFree kB) instead.
+- `sync && echo 3 > /proc/sys/vm/drop_caches` before EVERY load (see systemd ExecStartPre above) — repeated 84G model reads accumulate page cache on the membind nodes and shift both the OOM boundary and the node8 survival check.
+- After a failed load, GPUs 0,3 should read ~0 MiB and /dev/shm clean; verify before the next attempt (a zombie holding VRAM changes the planner's "free" numbers).
+
+## Port discipline
+
+Endpoint truth = `~/.hermes/scripts/llm_endpoints.env` on the Dell main box (192.168.8.96) — read it (and `ss -tlnp` on AC922) BEFORE choosing a deploy port. 2026-10-31 final: 8080 = 27B Q8 (production), **8081 = Flash Q3_K_XL fork (systemd active+enabled)**, 8088 = retired (IQ3_XXS stack kept on disk by user decision, no longer served). `llm_switch.py set --llm <8080|8081|url> [--restart]` is the sanctioned switch; `show` prints the current map. Wiring Flash consumers into the endpoint map is a separate user decision — do not flip it on your own.
+
+##### ppc64le-p2p-iommu-probe.md
+# ppc64le P2P / IOMMU feasibility probe (read-only)
+
+Use before entertaining ANY engine that depends on GPUDirect P2P between cards (sFNX-style inter-card rings, custom all-reduce kernels, NCCL P2P transport). Verdict on AC922: **P2P-ring class engines are infeasible — pSeries sPAPR TCE IOMMU never gives identity domains.**
+
+## The probe (all read-only, over `ssh ac922`)
+1. PCI device path prefix on POWER is the PHB domain (`0004:`, `0035:`), NOT x86's `0000:`. nvidia-smi's `pci.bus_id` (e.g. `00000004:04:00.0`) does NOT map directly to `/sys/bus/pci/devices/` — `ls /sys/bus/pci/devices/ | head -5` first, then trim to the 2-segment form (`0004:04:00.0`). Guessing the x86-style path yields false 'device missing' readings.
+2. Identity-domain check per GPU:
+   ```
+   d=/sys/bus/pci/devices/<bdf>
+   g=$(readlink $d/iommu_group | xargs basename)
+   ls /sys/kernel/iommu_groups/$g/devices | wc -l   # members in the group
+   ```
+   - `iommu_group` symlink absent → sPAPR TCE mode, identity domains impossible → stop evaluating the engine.
+   - Group with many members (AC922: GPU0-2 share one 9-member group, GPU3-5 another) → cards cannot P2P via the strict-identity path either.
+3. Topology sanity: `nvidia-smi topo -m` — NVLink2 only intra-socket (GPU0-2 node 0 / GPU3-5 node 8), SYS across sockets; any cross-card scheme must be same-socket or it pays UPI.
+4. Driver/kernel note for context if reporting to the user: driver 550.54.15 ppc64le, kernel `8.8.8-ac922-gw`; community P2P patches (aikitoria fork + open kernel modules) target x86 GeForce workloads and the sPAPR IOMMU is still the wall here.
+
+## Worked example
+sFNX (johnfink8/sfnx) refuses to start unless cards are identity domains; it fails gate 2 on this box. Full verdict: references/engine-fit-eval-sfnx.md.
+
+##### v100-mtp-ring-crash.md
+# MTP draft-ring assert class (distinct from the DFlash2 ggml_is_contiguous class)
+
+The np4+DFlash2 `GGML_ASSERT(ggml_is_contiguous(tensor))` @ `ggml-backend-meta.cpp` (SKILL.md crash-tier section, repro in `crash-repro-restore.md`) is a DIFFERENT crash class from this one. Do not conflate the two when grepping logs: both show up as `GGML_ASSERT` + SIGABRT (exit 134) + systemd auto-restart, but the trap text and the fix are unrelated.
+
+## Signature (verified against 2.0.1.1 source tree)
+- Trap: `llama-context.cpp:3412: GGML_ASSERT(draft_ring_i < draft_ring_n_max && "more draft steps than the ring holds: llama_draft_ring_begin missing?") failed`
+- Backtrace: `pre_decode → common_speculative_impl_draft_mtp::draft_ring → llama_process → ggml_abort`
+- Present on BOTH the v100-2.0.1.1 tag and current master of `1115714829/Llama.cpp-V100` (public repo; local build trees nest paths as `src/src/` + `src/common/` while the GitHub repo is `src/` + `common/` — align paths before quoting line numbers).
+- Affected service: MTP-spec lanes (8081 Flash-Next 2-card, `-np 4`); NOT the DFlash2 lanes.
+
+## Mechanism (the report-grade version)
+- `draft_ring_i` is ONE scalar in the shared draft `llama_context`, advanced by every draft decode that produces a top-1; reset ONLY by `llama_draft_ring_begin` (called exactly once per draft chain at `speculative.cpp` chain start).
+- Chain steps are submitted async (no host wait between steps, one `llama_synchronize_outputs` at the end), so with `-np > 1` an interleaved chain, or a task rejection + LCP slot reuse that leaves the ring position stale, pushes the counter past `n_max` → FATAL abort: one desynced speculation step kills every parallel slot. That is a DoS property of ring mode behind any multi-client gateway.
+- Observed trigger windows in production: (a) an over-context request rejection (`E srv send_error: request (N tokens) exceeds the available context size`) immediately followed by LCP reuse of the same slot (`f_keep = 1.000`); (b) two tasks generating concurrently on different slots.
+
+## Per-slot context gotcha that FEEDS the trigger
+`-c N -np M` gives **N/M tokens PER SLOT**, not N. A client configured with the total pool size as its context window will send over-slot requests → 400 rejection → the rejection+reuse desync path above. Rule: set hermes `custom_providers.<n>.context_length` for an np-slots endpoint to the PER-SLOT value; if that is below hermes' 64K routing floor, keep the endpoint as a fast-response lane only (chat sessions route to the big-model lane).
+
+## Forensics procedure
+1. The assert text is NOT in journalctl — stderr is redirected to the service log file (`/root/setup/*_service.log` on AC922; on NUL-byte logs use `grep -a`). grep `GGML_ASSERT|draft_ring|abort`.
+2. Count aborts only AFTER the newest `n_slots = …` marker (the log mixes generations of process output).
+3. Read the lines immediately preceding each abort: over-context rejection + `f_keep` reuse = trigger (a); concurrent-slot task ids = trigger (b).
+4. After systemd restarts the unit: uptime check + short PONG + re-grep for a fresh `draft_ring` trap.
+
+## Upstream status (report-side)
+- Repo `1115714829/Llama.cpp-V100`, an issue + minimal non-fatal patch were drafted (poison-flag: on `draft_ring_i >= n_max` skip the top-1 readback and let the verifier fall back to sample-and-match, instead of aborting the server). Check the repo's open issues for an existing draft-ring report BEFORE re-filing to avoid duplicates; filing goes through the user's GitHub account (gh device-code flow — see github-auth skill).
+- **The fix does NOT ride in new releases automatically**: the upstream PR stays open across releases — re-verify the repo's PR/issue state before each release, then re-apply the local patch onto the new tree (accumulate as `ac922-local-<ver>.patch` under `/root/setup/llama-v100/`; port by grepping the trap text, not line numbers). See `v100-engine-upgrade.md` for the upgrade procedure.
+
+##### vram-accounting.md
+# Lane feasibility accounting: does N × K context fit on the 6×V100?
+
+Answer "can I run N lanes of ≥K context" with measured numbers, not the dense-model heuristic. Proven 2026-10-25 (4/6/8 × 131K/262K evals).
+
+## 1. Parse the GGUF header for arch keys (the `llama-gguf` binary is often ABSENT from the fork build)
+Python, read the first 48-64 MiB, little-endian: magic `GGUF`, u32 version, u64 tensor_count, u64 kv_count at offset 24, then kv pairs (u64-str key, u32 type, typed value; string-array elements must be skipped one-by-one — a 248k-token tokenizer array blows past an 8 MiB buffer). Keys that matter: `<arch>.block_count`, `<arch>.full_attention_interval`, `<arch>.attention.head_count_kv`, `<arch>.attention.key_length`/`value_length` (head_dim; may be absent → derive from first tensor shape), `<arch>.context_length` (NATIVE ctx — lanes at or below it need no YaRN/rope flags), `ssm.*` (state_size, group_count, inner_size) when the model is hybrid. Cross-check the first tensor's shape for embd/vocab. Do NOT use `llama-gguf r` on multi-GB GGUFs — it walks the whole file and times out; the header+metadata live in the first tens of MiB.
+
+## 2. Per-token KV: ONLY full-attention blocks count
+Hybrid models (Qwen3.8-27B qwen35: 65 blocks, `full_attention_interval=4` → ~17 full blocks; 4 KV heads × head_dim 256):
+`bytes/token (q8_0) = n_full_blocks × 2 × kv_heads × head_dim × 33/32` (q8_0 = 33 B per 32 elements = 1.03125 B/elem).
+→ ≈ 36 KiB/token. A dense 27B-class estimate (≈100+ KiB/token) overstates by 3×. q8_0→q4_0 KV halves this number (the main lever when N lanes don't fit).
+Linear/SSM blocks hold a FIXED per-sequence state, not per-token: `ssm.group_count × (ssm.inner_size/group_count) × ssm.state_size × 2B (f16)` per linear block (~1.5 MiB each, ~75 MiB/sequence total) + conv state — scales with N, negligible vs KV.
+
+## 3. Anchor against LIVE measurements (never trust the pure formula alone)
+Total VRAM = weights(file bytes) + draft(file bytes) + N × (KV + per-slot overhead) + shared overhead.
+- Weights/draft VRAM ≈ the GGUF file's byte size (`stat -c %s`), not the quant label.
+- Per-slot overhead (CUDA graphs + compute buffers at `-b/-ub`) is the unknown: solve it from TWO measured configs — the live `nvidia-smi` sum for the running tier, plus one past tier read from the service append-log's `n_slots = X, n_ctx_slot = Y` init markers (the log is the free empirical record of every tier that ever ran). Sanity-check the solved value against BOTH tiers before quoting it; ±1 G/slot of uncertainty flips a borderline verdict.
+- The service append-log mixes generations: anchor per-past-tier facts to the marker line, and to `/proc/<pid>/cmdline` for the live tier.
+- The user's own context benches live at `/root/ctx_bench_*.log` on the box (measured prefill/decode for nearby ctx/lane configs, JSON lines with pp_tps/tg_tps/draft acceptance). Check there BEFORE projecting any speed number — a measured number for the same or a neighboring tier beats any estimate; cite which log/config it came from. A 4-slot concurrent entry also carries the prefill-contention shape (later slots slow to ~1/3 of solo) — use it to calibrate 'N lanes all busy at once' expectations.
+
+## 4. Feasibility table + speed expectations
+- Usable VRAM = 6 × 16 GiB − ~0.4 GiB CUDA ctx/card. KV headroom left after N lanes feeds the prompt cache; < ~4 G total headroom = reject the tier.
+- Per-lane decode ≈ aggregate bandwidth ceiling (≈150-220 t/s on 6×V100 with spec) ÷ concurrent lanes; a lane's solo speed (no other lane busy) stays near the measured single-lane number. Quote both.
+- Native-ctx shortcut: if K/lane ≤ the model's native `context_length`, drop every YaRN/rope flag — better quality than the bigger-pool YaRN tiers at the same VRAM.
+- An untested tier whose headroom depends on the solved per-slot overhead: recommend the smaller K tier as the safe one and the larger one as "try for a night, fall back if OOM" — cost of the experiment is one config line.
+
+## 5. Crash-class cross-check (a memory-passing tier can still be infeasible)
+Memory + speed math is necessary, not sufficient. Before saying 'yes' to a tier, cross-check its lane count N against the documented crash classes (SKILL.md '现役 1M 档与崩溃类'): on 2.0.1.1, **`-np 4` + any `--model-draft` (DFlash2) SIGABRTs under true 4-way concurrency** (ggml_is_contiguous assert at slot release + LCP re-acquisition; repro in `references/crash-repro-restore.md`). The stable spec tier is `-np 2`; `-np 4` must run no-spec. So 'N×K fits in VRAM' becomes 'N×K fits AS-IS' only when N's crash class is clear — otherwise report the feasible shape (no-spec at N, or spec at lower N) and the trade, not a bare yes.
+
+##### flash-2card-vram-sizing.md
+# Flash-Next 125B MoE 2-card VRAM profile & lane-feasibility
+
+## 2-card Flash (cards 0,3) — VRAM state
+
+- Model: Qwen3.8-Flash-Next 125B MoE, Q4_K_XL (4 shards, /mnt/nvme/flash-next/UD-Q4_K_XL/)
+- Cards: 0,3 (different sockets, for host-RAM headroom; leaves 1,2,4,5 = 27B 4-card 2+2)
+- VRAM per card: **~15.5 G of 16 G (97%)** at 524K pool (11-03 measured, 2.0.1.1)
+- Host RAM: ~63 GiB at 2-card × 262K (model expert arena on host; re-verify live)
+- **Key constraint: VRAM is essentially full. Any pool increase → OOM.**
+
+## Lane-feasibility under 524K pool (current ceiling)
+
+| Config | Pool | Per-lane | Concurrency | Status |
+|---|---|---|---|---|
+| np1×524K | 524K | 524K | 1 | Officially tested by fork |
+| np2×262K | 524K | 262K | 2 | 30.6 t/s (with YaRN) — tested |
+| **np4×131K** | 524K | 131K | 4 | **26.7 t/s (no YaRN) — running in production** |
+| np8×64K | 524K | 64K | 8 | Projected, untested |
+| **8×131K** | **1,048K** | 131K | 8 | **INFEASIBLE on 2 cards (needs 2× pool)** |
+
+### The arithmetic rule
+- `N lanes × K context = total pool needed`
+- If total pool > 524K → infeasible on 2-card Flash (VRAM full)
+- There is no heterogeneous-lane mode: cannot mix '2 lanes at 262K + 6 lanes at 64K'
+
+## Card-change paths (to exceed 524K pool)
+
+| Path | Cards | Pool ceiling | 27B impact | Notes |
+|---|---|---|---|---|
+| 4-card Flash | 0,1,3,4 | ~1,048K (est.) | 27B drops to 2-card (2,5): pool 262K→~131K | Untested split; 27B concurrency halved |
+| 6-card Flash | 0-5 | ~1,048K+ | 27B fully evicted | Stop/start switch, not coexistence |
+
+- Going from 2→4 cards spreads model weights thinner per card (~7.25G vs ~14.5G), freeing VRAM for larger KV pool
+- **Always verify with live `nvidia-smi` before quoting** — model quant and draft size shift the numbers
+
+## MoE regression (2.0.1.2+ blocker)
+
+- `ggml_cuda_expert_engine_drain` in `ggml-cuda-expert.cu:4060` does an unconditional `cudaDeviceSynchronize()` during CUDA graph capture
+- Trigger: Flash-Next (routed MoE) + `GGML_CUDA_GRAPHS=ON` + concurrent slots (`-np 4`) + MTP spec
+- Result: SIGABRT ("operation not permitted when stream is capturing")
+- **2.0.1.2 release claims Flash 1/2/3/6-card works, but does NOT cover multi-slot + MTP + CUDA graphs**
+- Flash stays on 2.0.1.1 until upstream fix; np4 on 2.0.1.1 works but is unofficial
+- Practical implication: **do not upgrade Flash to 2.0.1.2+ while running np>1** — the regression specifically hits the multi-slot config
+
+## Pitfalls
+
+- **Do not assume pool ceiling from the 27B 6-card numbers.** Flash 2-card has a different VRAM profile (MoE expert arena on host RAM, 2 cards instead of 4-6). The 524K ceiling for 2-card Flash is an empirical fact, not derived from the 27B formula.
+- **Check live VRAM before projecting.** The 15.5G/card figure is from 11-03; a different quant, draft model, or engine version shifts it. `nvidia-smi` is the source of truth.
+- **np>4 on Flash is untested territory.** The MoE regression makes it risky; even without the regression, per-lane t/s will drop as N grows (prefill queues, draft slot contention).
+
+##### flash-moe-2card-fit.md
+# Flash-Next 2-card MoE fit recipe (Q3_K_XL final, 2026-10-31 measured)
+
+Class: running Qwen3.8-Flash-Next 125B MoE on AC922 cards 0,3 (2×V100-16G), co-resident with the 4-card 27B on 1,2,4,5. Build: llama-v100 fork 2.0.1.1 (ppc64le). Every knob below corresponds to one observed OOM/crash/slow-path.
+
+## Final production config (UD-Q3_K_XL no-MTP, :8081, systemd-finalized 10-31)
+
+```bash
+CUDA_VISIBLE_DEVICES=0,3 numactl --membind=0,8 $BIN/llama-server \
+  -m /mnt/nvme/flash-next/UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00001-of-00003.gguf \
+  -ngl 999 --split-mode layer --tensor-split 1,1 \
+  -c 131072 -np 4 -fa on -ctk q8_0 -ctv q8_0 -b 2048 -ub 2048 --jinja \
+  -nkvo --expert-profile /mnt/nvme/flash-next/flash-next-profile.txt \
+  --reasoning off \
+  --mmproj /mnt/nvme/flash-next/mmproj/mmproj-F16.gguf \
+  -fitt 4096 \
+  --host 0.0.0.0 --port 8081 --metrics
+```
+
+Authoritative script `/root/setup/start_flash_2gpu_q3kxl_131k_fitt4096_np4.sh` (also `ulimit -l unlimited` before launch). np-derivative scripts (`_np2.sh`) exist; **np4 is the final config** (4-lane 16K concurrent all 200 + stability gate passed); np2 is a pure fallback only.
+
+systemd unit `llama-ac922-flash-2gpu` (pattern = 27B unit + two flash-specific lines):
+- `ExecStartPre=/bin/sh -c "sync && echo 3 > /proc/sys/vm/drop_caches"` — page cache from a prior 84G model read can sit on the membind nodes and cut node8 free from ~41G to ~3G; drop before EVERY load, not only after failures.
+- `TimeoutStopSec=15` — the fork llama-server ignores SIGTERM for 30s+; systemd then escalates to SIGKILL. Without this, every stop/restart hangs.
+- Rest: `Type=simple`, `Environment=LD_LIBRARY_PATH=/usr/local/nccl/lib:/usr/local/cuda/lib64`, `LimitMEMLOCK=infinity`, `OOMScoreAdjust=-500`, `Restart=on-failure`, `RestartSec=10`, `KillMode=control-group`, `StandardOutput=append:/root/setup/flash_q3kxl_np4_service.log`.
+
+Verified end state: load 160.9s; 8081=200 + 8080=200 co-resident; OOM/SIGABRT zero-new over a 34-min 4-lane stress + 5-min soak; GPU card0 13306 / card3 15093 MiB; node8 free steady 5.4G; smoke "Pong!" with NO reasoning content (`--reasoning off` live); vision (mmproj) correct on a shape/color probe. **node8 survival line (user-approved): free ≥500MB AND zero new OOM AND 8080=200** — rounds at 166–386MB survived 20min+ with zero OOM, so 500MB is the floor, not a target.
+
+## Quantization ↔ speed (the big one: Q4_K_XL is the fork's only verified fast path)
+
+Same binary, same 2 cards, same host, same 27B co-resident — speed follows the QUANT:
+
+| quant | config | 16K-prompt measured |
+|---|---|---|
+| Q4_K_XL | MTP + tensor + 262K + expert-profile + q8_0 KV | **5.5 s** (~2892 tps effective; 10-23) |
+| IQ3_XXS | MTP + tensor + 131K, no profile, q4_0 KV | 4.05 tps first request (user verdict: speed unusable; 10-30) |
+| Q3_K_XL | no MTP + layer + 131K + fitt4096 + profile + q8_0 KV | **prefill 37.5 tps** (15504 tok / 413.5 s), decode 8.6 tps; np4 4-lane TTFT 490→2054 s (10-31) |
+
+Exclusions that were actually verified (do not re-litigate): binary sha256 identical to the known-good pre-patch snapshot (file mtime ≠ content change — hash it); dmesg MCE/EDAC = 0; expert profile collected for the right model (~200K real code tokens); MTP not the variable (MTP-on Q4 fast, MTP-off Q3 slow); ctx not the variable (-nkvo → GPU alloc independent of -c).
+
+Rules for future sessions:
+- Do NOT expect a smaller quant to be "fine" — Q3_K_XL / IQ3_XXS load and are stable but prefill is 30–75× below the Q4 baseline on this engine. Q3 is acceptable as a text tier only if the user accepts the speed; it is NOT the fast-response tier.
+- Q4_K_XL revival path: re-download 111G from ModelScope `unsloth/Qwen3.8-Flash-Next-GGUF` (direct wget to AC922 NVMe, ~1–3 h), BUT NVMe has ~55G free — deleting IQ3_XXS (77G, user currently keeps it) is required. The 10-30 NVMe backup on the Dell (`/media/dxc/System1/ac922-20261030/nvme`, 155G) PRE-DATES Q4's arrival — it does not contain Q4.
+- The slow path was reported to the fork author (issue #4 with the table above); re-check the fork's verified-quant list before re-deciding.
+
+## 2.0.1.1 MTP + planner bugs (why no MTP; why -fitt 4096 is mandatory)
+
+- **MTP draft single-card placement OOM**: with MTP on, the whole draft (2641 MiB weights + 290 compute ≈ 2931 MiB) lands on the card holding the main model's dense weights (card3), because the draft borrows the main embedding/output head and must share its card: 14107 + 2931 = 17038 > 16384 → `cudaMalloc failed`. Docs' "~316–330 MiB/card" draft figures are 6-card test values; on 2 cards the draft is NOT spread. A shared-Q4_K_M draft saves only ~150 MiB/card — the ~1300 MiB gap is unbridgeable on 2×16G. Workaround: run without MTP (documented fallback: "显存很紧时可以不开 MTP"). Issue reported; re-add MTP only after the author fixes placement/planning.
+- **Planner over-sell after MTP removal**: dropping MTP makes the planner pour the freed budget into expert slots (10678 → 13710 MiB) while the dense (2641 MiB) was already reserved separately and is NOT in the plan → `short by 650.70 MiB. The fit budget was planned from a different free-memory state.` Fix: **`-fitt 4096`** (fit-margin knob, default 800 MiB EP margin; older 8088-era scripts spell it `--fit-target`). 4096 → slots shrink to 10533 MiB, ~2.4G headroom, load succeeds. Do not remove `-fitt 4096` from the script.
+- **mempolicy reset**: the fork resets the process mempolicy to `preferred node: current` at runtime, so host KV first-touch lands almost entirely on node8 (node0 idles 22G). Total RAM fits, but node8 headroom thins to <2G transiently — hence the drop_caches-before-load + 500MB survival line above. Issue reported (asked for a host-node bias knob).
+
+## The mandatory knobs (remove one = one OOM or crash)
+
+| Knob | Failure if missing | Why |
+|---|---|---|
+| `--split-mode layer` | tensor mode aborts at startup on some configs | 2-card MoE tensor-split in this build recurses infinitely in `ggml_backend_meta_buffer_init_tensor_impl ↔ ggml_backend_meta_buffer_simple_tensor` (stack overflow) — observed with Q4_K_XL @131K; the 10-23 fast run was Q4+tensor+262K, so tensor behavior is model/ctx-dependent. If a fast quant route needs tensor, test at the verified ctx first and capture `gdb -batch -ex run -ex "bt 20"` on any abort. |
+| `-nkvo` (KV to host) | OOM at expert/pp buffer, "short by X" | The fit planner budgets ZERO GPU KV (plan line reads `context 0 MiB` — that is the tell). Default kv-offload on = KV allocated after the plan from unplanned headroom. Host KV is cheap with -np 4 × 131K pool. |
+| `-fitt 4096` | expert buffer OOM, "short by N" (planner over-sell, see above) | Per-card fit reservation the planner uses to size expert slots. The 8088-era IQ3 config used `--fit-target 2600`; Q3 @131K fitt4096 verified. Tune by bisection on the reported shortfall, one knob at a time. |
+| `-b/-ub` sized to VRAM headroom | pp compute buffer OOM on the busier card | pp compute buffer scales with `-b`, NOT `-c` (measured: 1024→1.3G, 512→~0.65G, 256→~0.33G per device). The 8088 IQ3 @32K config needed 256 (pp ~12 tok/s); the Q3 @131K fitt4096 config runs 2048 (load + 4-lane verified). |
+
+Tuning loop per attempt: launch → `tail` the append log → read the first `E ... out of memory (N MiB free ...)` line → adjust exactly one knob → reload. Each load cycle is ~2.5–4 min; do not change two knobs at once or the next failure is unattributable. **A planner line saying `fits` is NOT proof the load completes** — Q4 @131K printed `51315 MiB fits` and still OOM-killed at the host level three times; only a real load + /health 200 counts.
+
+## Q4_K_XL @131K: three host-OOM rounds, deleted by user decision (10-31)
+
+131K (two rounds) and 65K (one round) all died at the HOST level: shmem 77.5G / 72.7G / 68.5G, node8 drained to <0.5G mid-load, `dmesg` OOM-killer on shmem-rss ~70G. Main driver: Q4 expert-store host complement is ~51G fixed (vs Q3's ~34G). 65K barely helps (ctx is not the wall). User decided: delete Q4 (111G), go Q3. Q4 is NOT on disk; revival = ModelScope re-download + delete IQ3 77G (see quant section). The 10-25 "Q4 @262K can never co-reside" and the planner's "Q4 @131K fits" were both right within their scope — co-residency on this host is a HOST-RAM wall, not a VRAM wall.
+
+## Host RAM ceiling (the hard wall)
+
+- The server's `RssShmem` is structural and non-reclaimable: model expert weights + host complement (scales with the fit knob). Q3_K_XL fitt4096: complement ~33.7G (node0 18.6G / node8 15.1G), total shmem ~64G — co-resides with 27B (verified np4). IQ3_XXS @fit2600: ~100–104G total (tight). Q4_K_XL: ~91–104G → OOM-killed.
+- `numactl --membind=0,8` restricts to the 128G DDR nodes; free there ≈ 100G after 27B anon + OS, less after page-cache residue (drop_caches first).
+- Outside the window on the high side, the kernel OOM-kills mid-load — `dmesg | grep -i oom` shows `constraint=CONSTRAINT_MEMORY_POLICY` + huge `shmem-rss`; systemd `Restart=on-failure` will loop this, so `systemctl stop` before re-tuning.
+- 27B's real host footprint is ~5–6G per NUMA node and is not reclaimable; do not count page cache as free.
+
+## Measured performance (Q3 np4, cards 0,3, 16K-corpus single lane + 4 lanes)
+
+- Single lane: prefill **37.5 tps**, decode **8.6 tps** (no MTP). 4-lane np4 concurrent 16K: all 200, WALL ~34.4 min, TTFT 490→2054 s — severe prefill serialization under contention (a consequence of the slow path, not a stability failure).
+- Historical IQ3_XXS @8088 (b256, 624-token Chinese prompt + 128 decode): pp ≈ 12–13 tok/s; decode ≈ 8.3 WITH MTP (draft acceptance 0.28) vs ≈ 10.6 WITHOUT — at b256+V100 MTP was a net loss there. Do not extrapolate either direction to the Q3 config without re-measuring; the MTP question on 2 cards is currently moot (draft placement OOM).
+- Baseline to beat (Q4 era, 10-23, MTP+tensor+262K): 16K prompt in 5.5 s. Anything far below that is the slow path, not tuning headroom.
+
+## Shard loading in this build
+
+`-m` takes ONLY the first shard; the loader auto-discovers siblings in the same directory. Comma-separated `-m a,b,c` fails ("failed to open GGUF file 'a,b,c'"); multiple `-m` flags fail ("model must be loaded with the first split" — it loads the LAST one as a standalone model). Keep shards in one directory and pass shard 1.
+
+## ssh/ops notes specific to this machine (cost cycles)
+
+- `nohup ... &` over ssh hangs the ssh session (child holds fds): use `setsid nohup ... </dev/null & disown`, expect the call to time out anyway, then verify state from a FRESH ssh connection.
+- `pkill -f "port 8081"` matches the remote shell's own cmdline → kills your ssh (exit 255). **`pgrep -f "port 8081"` self-matches the same way** (a "residual process" that is actually your checking shell) — enumerate with `pgrep -x llama-server` + `tr "\0" " " < /proc/PID/cmdline`, kill by explicit PID; or `fuser -k <port>/tcp`. When switching a nohup instance to systemd, kill the server AND its launcher (parent bash) pair, then `daemon-reload` + `start`.
+- `numastat -m` on this box prints a TRANSPOSED table (nodes are COLUMNS) plus `Token ... not in hash table` noise — row-based awk ("Node 8" in $1/$2) parses garbage. Read per-node memory from `/sys/devices/system/node/nodeN/meminfo` (MemFree kB) instead.
+- `sync && echo 3 > /proc/sys/vm/drop_caches` before EVERY load (see systemd ExecStartPre above) — repeated 84G model reads accumulate page cache on the membind nodes and shift both the OOM boundary and the node8 survival check.
+- After a failed load, GPUs 0,3 should read ~0 MiB and /dev/shm clean; verify before the next attempt (a zombie holding VRAM changes the planner's "free" numbers).
+
+## Port discipline
+
+Endpoint truth = `~/.hermes/scripts/llm_endpoints.env` on the Dell main box (192.168.8.96) — read it (and `ss -tlnp` on AC922) BEFORE choosing a deploy port. 2026-10-31 final: 8080 = 27B Q8 (production), **8081 = Flash Q3_K_XL fork (systemd active+enabled)**, 8088 = retired (IQ3_XXS stack kept on disk by user decision, no longer served). `llm_switch.py set --llm <8080|8081|url> [--restart]` is the sanctioned switch; `show` prints the current map. Wiring Flash consumers into the endpoint map is a separate user decision — do not flip it on your own.
+
+##### ppc64le-p2p-iommu-probe.md
+# ppc64le P2P / IOMMU feasibility probe (read-only)
+
+Use before entertaining ANY engine that depends on GPUDirect P2P between cards (sFNX-style inter-card rings, custom all-reduce kernels, NCCL P2P transport). Verdict on AC922: **P2P-ring class engines are infeasible — pSeries sPAPR TCE IOMMU never gives identity domains.**
+
+## The probe (all read-only, over `ssh ac922`)
+1. PCI device path prefix on POWER is the PHB domain (`0004:`, `0035:`), NOT x86's `0000:`. nvidia-smi's `pci.bus_id` (e.g. `00000004:04:00.0`) does NOT map directly to `/sys/bus/pci/devices/` — `ls /sys/bus/pci/devices/ | head -5` first, then trim to the 2-segment form (`0004:04:00.0`). Guessing the x86-style path yields false 'device missing' readings.
+2. Identity-domain check per GPU:
+   ```
+   d=/sys/bus/pci/devices/<bdf>
+   g=$(readlink $d/iommu_group | xargs basename)
+   ls /sys/kernel/iommu_groups/$g/devices | wc -l   # members in the group
+   ```
+   - `iommu_group` symlink absent → sPAPR TCE mode, identity domains impossible → stop evaluating the engine.
+   - Group with many members (AC922: GPU0-2 share one 9-member group, GPU3-5 another) → cards cannot P2P via the strict-identity path either.
+3. Topology sanity: `nvidia-smi topo -m` — NVLink2 only intra-socket (GPU0-2 node 0 / GPU3-5 node 8), SYS across sockets; any cross-card scheme must be same-socket or it pays UPI.
+4. Driver/kernel note for context if reporting to the user: driver 550.54.15 ppc64le, kernel `8.8.8-ac922-gw`; community P2P patches (aikitoria fork + open kernel modules) target x86 GeForce workloads and the sPAPR IOMMU is still the wall here.
+
+## Worked example
+sFNX (johnfink8/sfnx) refuses to start unless cards are identity domains; it fails gate 2 on this box. Full verdict: references/engine-fit-eval-sfnx.md.

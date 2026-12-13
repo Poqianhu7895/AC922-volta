@@ -94,7 +94,7 @@ available host RAM; do not run it while someone is benchmarking on the same mach
 `ninfer_tests` targets for a deployment.
 
 Expected result: `build-v100/apps/ninfer-serve` exists and `build-v100/apps/ninfer-serve --version`
-prints `ninfer-serve 0.24.0-v100-qwen4.5`.
+prints `ninfer-serve 0.24.0-v100-qwen4.4`.
 
 To build in a container instead of on the host:
 
@@ -378,7 +378,6 @@ Ask the operator which deployment form they want; both use the same launcher.
 | Upgrade | build the new version beside the old one, run step 6 on it by hand on the freed GPU, then switch the path |
 | Roll back | point the unit or manifest at the previous build and restart |
 | Keep the disk fast | run TRIM every hour on the drive of `NINFER_CONTEXT_DIR` (deploy/v100-qwen4/README.md shows the systemd timer); check with `systemctl list-timers fstrim.timer` |
-| Control NVMe checkpoint writes | set `NINFER_NVME_WRITE_GATE=prefill` (default: run beside decode, pause during prefill), `idle` (wait until no request runs), or `never` |
 
 Known limits to communicate to the operator:
 

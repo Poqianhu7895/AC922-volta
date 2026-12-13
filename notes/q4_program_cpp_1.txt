@@ -1,0 +1,797 @@
+### src/models/qwen4_exp/program/program.cpp lines 1140-1360
+1140:         std::uint32_t permit_frontier   = 0;
+1141:         // The KV pool pages of the lane's extent, in logical order (its block table's column).
+1142:         std::vector<std::uint32_t> pages;
+1143:     };
+1144: 
+1145:     ProgramImpl(const execution::Parameters& parameters, DeviceContext& device, ProgramOptions options)
+1146:         : parameters_(parameters), device_(device), c_(parameters.model.config()), options_(std::move(options)),
+1147:           plan_(plan_layout(options_, c_, parameters.model.resources().public_token_count, strides(parameters))) {
+1148:         exempt_process_from_power_throttling();
+1149:         // Relaxed drafting's tokenizer facts, refused here when the tokenizer cannot give them.
+1150:         if (options_.relaxed_drafting) {
+1151:             relaxed_tokens_ = qwen3_5::frontend::relaxed_drafting_tokens(*parameters.model.resources().tokenizer);
+1152:         }
+1153:         if (c_.ple) {
+1154:             // The PLE layer's n-gram volume (a model without a PLE layer reads none).
+1155:             volume_.emplace(options_.ngram_volume, c_.ple->table);
+1156:             hash_.emplace(c_.ple->ngram, 0);
+1157:             // A read after ngram_keepalive_ms of idleness within a minute of a request keeps the
+1158:             // volume's drive awake (a zero period leaves the keep-alive off).
+1159:             volume_->set_keepalive(std::chrono::milliseconds(options_.ngram_keepalive_ms),
+1160:                                    std::chrono::milliseconds(kNgramKeepaliveWindowMs));
+1161:             // --ngram-ram-mib: a prefix of the volume's blocks loads into RAM in the background.
+1162:             volume_->hold_in_ram(options_.ngram_ram_bytes);
+1163:         }
+1164:         vocab_ = dim(c_.vocab_size);
+1165: 
+1166:         // Every fixed allocation is checked against the plan and against device free memory (an
+1167:         // allocation the driver placed in system memory fails startup).
+1168:         vram_ = open_vram_budget_source(device_.device);
+1169:         SpillGuard guard(*vram_);
+1170:         guard.begin();
+1171:         std::uint64_t allocated = 0;
+1172: 
+1173:         state_backing_ = DeviceBuffer(plan_.bytes.state);
+1174:         allocated += plan_.bytes.state;
+1175:         {
+1176:             // The PLE slot of each lane: its own index, for the slotted Ops.
+1177:             std::vector<std::int32_t> slots(plan_.lanes);
+1178:             for (std::uint32_t s = 0; s < plan_.lanes; ++s) { slots[s] = static_cast<std::int32_t>(s); }
+1179:             CUDA_CHECK(cudaMemcpy(static_cast<std::byte*>(state_backing_.p) + plan_.slots_at, slots.data(),
+1180:                                   slots.size() * 4, cudaMemcpyHostToDevice));
+1181:         }
+1182:         if (plan_.vmm) {
+1183:             kv_vmm_ = std::make_unique<VmmRange>(device_.device, plan_.kv.bytes, kKvChunkBytes);
+1184:             kv_base_ = static_cast<std::byte*>(kv_vmm_->base());
+1185:             if (!map_kv(plan_.base_pages)) { throw std::runtime_error("Qwen3.8-Flash-Next: the KV pool's base does not fit"); }
+1186:             allocated += kv_vmm_->mapped_bytes();
+1187:         } else {
+1188:             kv_backing_ = DeviceBuffer(plan_.kv.bytes);
+1189:             kv_backing_.fill(0);
+1190:             kv_base_ = static_cast<std::byte*>(kv_backing_.p);
+1191:             allocated += plan_.kv.bytes;
+1192:         }
+1193:         backed_pages_ = plan_.vmm ? plan_.base_pages : plan_.pool_pages;
+1194:         page_used_.assign(plan_.pool_pages, 0);
+1195:         drain_holds_.assign(plan_.pool_pages, 0);
+1196: 
+1197:         io_device_ = DeviceBuffer(plan_.bytes.io);
+1198:         allocated += plan_.bytes.io;
+1199:         io_host_ = PinnedHostBuffer(plan_.io.bytes);
+1200:         host_token_ = PinnedHostBuffer(64);
+1201:         // A grammar mask per lane, or with --mtp-constrained one per verified position when more.
+1202:         mask_host_  = PinnedHostBuffer(std::max<std::uint64_t>(4ULL * plan_.mask_words * plan_.lanes,
+1203:                                                                plan_.bytes.mtp_constrained_masks) +
+1204:                                        64);
+1205:         config_host_ = PinnedHostBuffer(sizeof(ops::SamplingConfig) * plan_.lanes + 64);
+1206:         auto* io = static_cast<std::byte*>(io_device_.p);
+1207:         std::size_t at = align(plan_.io.bytes);
+1208:         // One column's logits; a verification round reads the widest round's columns (and a round
+1209:         // over the lanes one per lane, or with --mtp-rows-verify every lane's own widest round at
+1210:         // once) from here on.
+1211:         const std::size_t logit_columns =
+1212:             logit_columns_for(plan_.max_width, plan_.lanes, options_.mtp_rows_verify);
+1213:         logits_capacity_columns_ = logit_columns;
+1214:         logits32_ = Tensor(io + at, DType::FP32, {vocab_, 1});
+1215:         at = align(at + sizeof(float) * c_.vocab_size * logit_columns);
+1216:         logits16_ = Tensor(io + at, DType::BF16, {vocab_, 1});
+1217:         at = align(at + 2ULL * c_.vocab_size * logit_columns);
+1218:         lane_logits_ = Tensor(io + at, DType::BF16, {vocab_, static_cast<std::int32_t>(plan_.lanes)});
+1219:         at = align(at + 2ULL * c_.vocab_size * plan_.lanes);
+1220:         sampled_ = Tensor(io + at, DType::I32, {1});
+1221:         at = align(at + 4ULL * plan_.lanes);
+1222:         sample_position_ = Tensor(io + at, DType::I32, {1});
+1223:         at = align(at + 4ULL * plan_.lanes);
+1224:         // A SamplingConfig per row of a round, the committed-token counts and the grammar mask of
+1225:         // each lane.
+1226:         configs_ = reinterpret_cast<ops::SamplingConfig*>(io + at);
+1227:         at = align(at + sizeof(ops::SamplingConfig) * plan_.lanes);
+1228:         token_counts_ = Tensor(io + at, DType::I32, {plan_.token_domain, static_cast<std::int32_t>(plan_.lanes)});
+1229:         at = align(at + 4ULL * plan_.token_domain * plan_.lanes);
+1230:         masks_ = reinterpret_cast<std::uint32_t*>(io + at);
+1231:         at = align(at + 4ULL * plan_.mask_words * plan_.lanes);
+1232:         if (at > io_device_.bytes) { throw std::logic_error("Qwen3.8-Flash-Next: io layout exceeds its plan"); }
+1233:         if (plan_.bytes.mtp_constrained_masks != 0) {
+1234:             verify_masks_ = DeviceBuffer(plan_.bytes.mtp_constrained_masks);
+1235:             allocated += plan_.bytes.mtp_constrained_masks;
+1236:         }
+1237:         if (plan_.bytes.mtp_draft_probs != 0) {
+1238:             draft_probs_ = DeviceBuffer(plan_.bytes.mtp_draft_probs);
+1239:             allocated += plan_.bytes.mtp_draft_probs;
+1240:             draft_probs_host_ = PinnedHostBuffer(plan_.bytes.mtp_draft_probs);
+1241:         }
+1242:         if (plan_.bytes.hot_embedding != 0) {
+1243:             // --hot-embedding-rows: the token embedding is in the mapped pinned block (the forward reads
+1244:             // its rows through the device pointer); its first rows get a device copy.
+1245:             const Weight& table = parameters_.token_embedding;
+1246:             void* mapped        = nullptr;
+1247:             if (cudaHostGetDevicePointer(&mapped, const_cast<void*>(table.qdata), 0) != cudaSuccess ||
+1248:                 mapped == nullptr) {
+1249:                 (void)cudaGetLastError();
+1250:                 throw std::runtime_error("--hot-embedding-rows: the token embedding is not in mapped pinned memory "
+1251:                                          "(load the model with its embedding in the pinned block)");
+1252:             }
+1253:             cold_embedding_ = mapped;
+1254:             hot_embedding_  = DeviceBuffer(plan_.bytes.hot_embedding);
+1255:             allocated += plan_.bytes.hot_embedding;
+1256:             CUDA_CHECK(cudaMemcpy(hot_embedding_.p, table.qdata, plan_.bytes.hot_embedding, cudaMemcpyHostToDevice));
+1257:         }
+1258:         if (plan_.bytes.mtp_draft_head != 0) {
+1259:             build_draft_head();
+1260:             allocated += plan_.bytes.mtp_draft_head;
+1261:         }
+1262: 
+1263:         // The shared expert's side-stream carve (when on) comes out of the same arena.
+1264:         work_ = std::make_unique<WorkspaceArena>(plan_.work + plan_.bytes.shared_expert_workspace);
+1265:         allocated += plan_.work + plan_.bytes.shared_expert_workspace;
+1266:         staging_ = DeviceBuffer(plan_.staging);
+1267:         allocated += plan_.staging;
+1268:         if (plan_.drafts > 0) {
+1269:             spec_backing_ = DeviceBuffer(plan_.spec.bytes);
+1270:             spec_backing_.fill(0);
+1271:             allocated += plan_.spec.bytes;
+1272:             spec_host_ = PinnedHostBuffer(4 * plan_.spec.w_count + 64);
+1273:             // --gdn-async-commit: a stream and two events, no device memory.
+1274:             if (options_.gdn_async_commit) { fold_stream_ = std::make_unique<GdnFoldStream>(); }
+1275:         }
+1276: 
+1277:         if (plan_.bytes.cpu_misses != 0 && !options_.partial_ram_residency) { start_cpu_misses(); }
+1278:         allocated += plan_.bytes.cpu_misses;
+1279:         if (plan_.bytes.ngram_flag_wait != 0) { start_ngram_flag(); }
+1280:         allocated += plan_.bytes.ngram_flag_wait;
+1281:         if (plan_.bytes.hc_int8_bytes != 0) {
+1282:             // --hc-int8: the int8 copies of every mixer the forward runs, made from the BF16 weights
+1283:             // (which stay loaded); the forward's mixers read them.
+1284:             hc_int8_ = std::make_unique<execution::HcInt8Copies>(
+1285:                 execution::HcInt8Copies::mixers(parameters_.layers, parameters_.final_mixer,
+1286:                                                 parameters_.mtp ? &*parameters_.mtp : nullptr),
+1287:                 plan_.bytes.hc_int8_bytes, device_.stream);
+1288:         }
+1289:         allocated += plan_.bytes.hc_int8_bytes;
+1290:         if (plan_.bytes.steering != 0) { build_steering_table(); }
+1291:         allocated += plan_.bytes.steering;
+1292:         if (plan_.bytes.endpoint_staging != 0) {
+1293:             endpoint_staging_ = DeviceBuffer(plan_.bytes.endpoint_staging);
+1294:             allocated += plan_.bytes.endpoint_staging;
+1295:         }
+1296:         if (plan_.bytes.lora != 0) { build_lora_table(); }
+1297:         allocated += plan_.bytes.lora;
+1298: 
+1299:         if (c_.moe) {
+1300:             // A dense model has no routed experts: no residency, frames, expert cache or stream.
+1301:             std::vector<const std::uint8_t*> banks;
+1302:             std::vector<std::uint64_t> bank_strides;
+1303:             for (const auto& bank : parameters_.model.expert_banks()) {
+1304:                 banks.push_back(bank.host_records);
+1305:                 bank_strides.push_back(bank.record_stride);
+1306:             }
+1307:             residency_ = std::make_unique<ExpertResidency>(c_, std::move(banks), std::move(bank_strides),
+1308:                                                            plan_.expert_route_columns, device_.device, partial_setup());
+1309:         }
+1310:         allocated += plan_.bytes.residency;
+1311:         // Partial RAM residency: the CPU miss service reads the residency's host slot tables.
+1312:         if (options_.partial_ram_residency && plan_.bytes.cpu_misses != 0) { start_cpu_misses(); }
+1313:         // --spec dflash2: the drafter is built after the forward (it writes taps through it), so its VRAM is held
+1314:         // here, before the expert cache takes what is left, and handed back just before the drafter allocates it.
+1315:         if (plan_.bytes.dflash2 != 0) {
+1316:             dflash2_reserve_ = DeviceBuffer(plan_.bytes.dflash2);
+1317:             allocated += plan_.bytes.dflash2;
+1318:         }
+1319:         if (allocated != plan_.bytes.fixed_bytes()) {
+1320:             throw std::logic_error("Qwen3.8-Flash-Next: the Program's device allocations differ from its plan");
+1321:         }
+1322:         if (const std::uint64_t spilled = guard.end(allocated); spilled != 0) {
+1323:             throw std::runtime_error(std::to_string(spilled >> 20) +
+1324:                                      " MiB of NInfer's VRAM allocations were placed in shared system memory by the "
+1325:                                      "driver's sysmem fallback: free VRAM, or lower --max-context or --prefill-chunk");
+1326:         }
+1327:         measure_link();
+1328: 
+1329:         // The VRAM expert cache takes what the fixed allocations, the reserve for graph executables
+1330:         // and the display headroom leave.
+1331:         if (options_.expert_cache && residency_) {
+1332:             VramDemand demand;
+1333:             demand.headroom    = options_.vram_headroom;
+1334:             // Partial RAM residency keeps the pool's startup size: a shrink would evict experts held
+1335:             // only in VRAM without a round to write them back in.
+1336:             demand.elastic     = residency_->elastic() && options_.vram_monitor && !options_.partial_ram_residency;
+1337:             demand.graphs      = plan_.bytes.graph_bound;
+1338:             demand.frame_bytes = plan_.frame_stride;
+1339:             demand.max_frames  = residency_->frame_limit();
+1340:             if (options_.expert_cache_bytes) {
+1341:                 // Bounded before the narrowing so a huge byte budget cannot truncate to a small count.
+1342:                 demand.max_frames = static_cast<std::uint32_t>(
+1343:                     std::min<std::uint64_t>(*options_.expert_cache_bytes / plan_.frame_stride, demand.max_frames));
+1344:             }
+1345:             // The KV above the base comes out of the frames: keep room for the request's whole extent.
+1346:             const std::uint64_t kv_growth = plan_.vmm ? plan_.kv.mapped_bytes(plan_.pool_pages) - kv_vmm_->mapped_bytes() : 0;
+1347:             sizing_ = size_expert_frames(vram_->query(), demand);
+1348:             demand_ = demand;
+1349:             const auto grown = residency_->resize(sizing_.frames, device_.stream, *vram_);
+1350:             if (grown.spilled != 0 || grown.refused) {
+1351:                 char reading[200] = "";
+1352:                 if (grown.spilled != 0) {
+1353:                     std::snprintf(reading, sizeof(reading),
+1354:                                   " (%llu MiB of a chunk missing from free memory; then free %llu MiB, OS budget %llu, "
+1355:                                   "used %llu)",
+1356:                                   static_cast<unsigned long long>(grown.spilled >> 20),
+1357:                                   static_cast<unsigned long long>(grown.at_spill.device_free >> 20),
+1358:                                   static_cast<unsigned long long>(grown.at_spill.local_budget >> 20),
+1359:                                   static_cast<unsigned long long>(grown.at_spill.local_usage >> 20));
+1360:                 }
+### src/models/qwen4_exp/program/program.cpp lines 2040-2185
+2040:         const auto& s = cache_stats();
+2041:         return {.routed = s.routed, .hits = s.hits, .promotions = s.promotions, .seeded = s.seeded,
+2042:                 .frames = expert_frames()};
+2043:     }
+2044: 
+2045:     static ProgramDevicePlan plan_device(const ProgramOptions& options, const TextConfig& config,
+2046:                                          std::uint32_t public_tokens, std::span<const std::uint64_t> strides) {
+2047:         return plan_layout(options, config, public_tokens, strides).bytes;
+2048:     }
+2049: 
+2050:     static CheckpointGeometry plan_checkpoint(const ProgramOptions& options, const TextConfig& config,
+2051:                                               std::uint32_t public_tokens, std::span<const std::uint64_t> strides) {
+2052:         return checkpoint_geometry(plan_layout(options, config, public_tokens, strides), config);
+2053:     }
+2054: 
+2055:     // ---------------------------------------------------------------- admission
+2056:     RequestBasePlan plan_request(PreparedPrompt&& prompt, const runtime::ResolvedExecutionOptions& options) {
+2057:         auto data = qwen3_5::PreparedPromptAccess::take(std::move(prompt));
+2058:         if (data.token_ids.empty()) { throw std::invalid_argument("prompt must contain tokens"); }
+2059:         if (data.token_ids.size() > options_.max_context) {
+2060:             throw std::invalid_argument("prompt exceeds configured context capacity");
+2061:         }
+2062:         auto base = std::make_shared<BasePlanImpl>();
+2063:         if (data.has_media()) { plan_vision(data, *base); }
+2064:         if (data.steering >= 0 && static_cast<std::size_t>(data.steering) >= options_.steering.size()) {
+2065:             throw std::invalid_argument("prompt selects a steering vector this Program does not hold");
+2066:         }
+2067:         if (data.lora >= 0 && static_cast<std::size_t>(data.lora) >= options_.loras.size()) {
+2068:             throw std::invalid_argument("prompt selects a LoRA adapter this Program does not hold");
+2069:         }
+2070:         base->steering     = data.steering;
+2071:         base->lora         = data.lora;
+2072:         if (options_.ngram_draft_tokens != 0) { base->ngram_index = std::move(data.ngram_index.index); }
+2073:         // Every record the lane captures carries its request's tag, not only a reusable prompt's.
+2074:         base->identity_tag = request_tag(data.steering, data.lora);
+2075:         if (data.external_prefix_tokens != 0) {
+2076:             throw std::invalid_argument("Qwen3.8-Flash-Next has no prompt grafts (they need the context cache)");
+2077:         }
+2078:         for (const TokenId id : data.token_ids) {
+2079:             if (id < 0 || id >= plan_.token_domain) {
+2080:                 throw std::invalid_argument("prompt contains token outside the public token domain");
+2081:             }
+2082:         }
+2083:         base->summary.prompt_tokens          = static_cast<std::uint32_t>(data.token_ids.size());
+2084:         base->summary.reported_prompt_tokens = base->summary.prompt_tokens;
+2085:         base->summary.requested_output_tokens = options.requested_output_tokens;
+2086:         const std::uint32_t capacity_output  = options_.max_context - base->summary.prompt_tokens + 1U;
+2087:         base->summary.effective_output_tokens = std::min(options.requested_output_tokens, capacity_output);
+2088:         base->summary.effective_limit_reason  = options.requested_output_tokens <= capacity_output
+2089:                                                     ? FinishReason::OutputLimit
+2090:                                                     : FinishReason::ContextCapacity;
+2091:         base->sampling      = translate(options.sampling);
+2092:         // The added-token floor relaxed drafting compares drafts against (zero relaxes nothing).
+2093:         base->sampling.added_token_floor = relaxed_tokens_.added_token_floor;
+2094:         if (!options_.relaxed_drafting) { base->sampling.relaxed_threshold = 0.0F; }
+2095:         base->context_cache = data.context_cache;
+2096:         // Prefix reuse (the Qwen3.5 Program's plan_request): the prompt's identity and its capture
+2097:         // groups, an InputReplay point at the typed recovery frontier (else the prompt's end) and the
+2098:         // Frontend's cache opportunities; none strictly inside an image.
+2099:         const auto n = static_cast<std::uint32_t>(data.token_ids.size());
+2100:         if (const auto& rewrite = data.identity.rewrite_checkpoint;
+2101:             rewrite && (rewrite->recovery_frontier == 0 || rewrite->recovery_frontier > rewrite->frontier ||
+2102:                         rewrite->frontier > n)) {
+2103:             throw std::invalid_argument("input recovery is outside its typed rewrite prefix");
+2104:         }
+2105:         base->reuse = cache_ != nullptr && options.allow_prefix_reuse && data.identity.reusable;
+2106:         base->summary.publish_continuation = base->reuse;
+2107:         // The groups' frontiers split prefill calls whether or not this request captures them, so
+2108:         // a prompt's greedy output does not depend on whether the cache is on (the forward's
+2109:         // numerics depend on where calls start), and a later request resuming at one of them runs
+2110:         // the calls a cold run of its prompt runs.
+2111:         const auto accepts = [&](std::uint32_t frontier) {
+2112:             // A checkpoint costs a 111 MiB state image (and a split prefill call when it falls
+2113:             // inside the prompt) for what it saves: below kMinimumCaptureTokens it saves less
+2114:             // prefill than it costs, so the group is not planned.
+2115:             if (frontier < kMinimumCaptureTokens || frontier > n) { return false; }
+2116:             for (const auto& item : data.vision_items) {
+2117:                 if (item.token_spans.empty()) { continue; }
+2118:                 const auto begin = item.token_spans.front().begin;
+2119:                 const auto end   = item.token_spans.back().begin + item.token_spans.back().count;
+2120:                 if (begin < frontier && frontier < end) { return false; }
+2121:             }
+2122:             return true;
+2123:         };
+2124:         std::vector<BasePlanImpl::CaptureGroup> groups;
+2125:         const auto add = [&](std::uint32_t frontier, runtime::CheckpointRole role) {
+2126:             if (!accepts(frontier)) { return; }
+2127:             auto it = std::find_if(groups.begin(), groups.end(), [&](const auto& group) { return group.frontier == frontier; });
+2128:             if (it == groups.end()) {
+2129:                 groups.push_back({.frontier = frontier, .roles = {}});
+2130:                 it = std::prev(groups.end());
+2131:             }
+2132:             if (std::find(it->roles.begin(), it->roles.end(), role) == it->roles.end()) { it->roles.push_back(role); }
+2133:         };
+2134:         const auto& rewrite = data.identity.rewrite_checkpoint;
+2135:         base->recovery      = rewrite ? rewrite->recovery_frontier : 0;
+2136:         add(rewrite ? rewrite->recovery_frontier : n, runtime::CheckpointRole::InputReplay);
+2137:         for (const auto& opportunity : data.context_cache.opportunities) {
+2138:             add(opportunity.frontier, opportunity.kind == PromptCacheMarkerKind::PrivateLongAnchor
+2139:                                           ? runtime::CheckpointRole::LongAnchor
+2140:                                           : runtime::CheckpointRole::SharedPrefix);
+2141:         }
+2142:         std::sort(groups.begin(), groups.end(), [](const auto& a, const auto& b) { return a.frontier < b.frontier; });
+2143:         // Calls also end at the typed rewrite's execution frontiers (the Qwen3.5 Program's prefill
+2144:         // does the same): a resumed request and its cold run must decompose the recurrent state
+2145:         // there identically. The prefix identity already compares them.
+2146:         const auto& execution = data.identity.rewrite_execution_frontiers;
+2147:         for (std::uint32_t previous = 0; const std::uint32_t frontier : execution) {
+2148:             if (frontier <= previous || frontier > n) {
+2149:                 throw std::invalid_argument("rewrite execution frontiers must be ordered prompt positions");
+2150:             }
+2151:             previous = frontier;
+2152:         }
+2153:         std::vector<std::uint32_t> capture_frontiers;
+2154:         capture_frontiers.reserve(groups.size());
+2155:         for (const auto& group : groups) { capture_frontiers.push_back(group.frontier); }
+2156:         base->splits = prefill_splits(capture_frontiers, execution, n);
+2157: 
+2158:         // What a source restoring before an image leaves to encode (inspect_source's pricing).
+2159:         for (const auto& item : data.vision_items) {
+2160:             MediaCost cost{.patches = item.patch_count};
+2161:             for (const auto& span : item.token_spans) {
+2162:                 // Inside the prompt (checked by the frontend), so they fit 32 bits.
+2163:                 cost.spans.emplace_back(static_cast<std::uint32_t>(span.begin), static_cast<std::uint32_t>(span.count));
+2164:             }
+2165:             base->media.push_back(std::move(cost));
+2166:         }
+2167:         if (base->reuse) {
+2168:             auto identity    = std::make_shared<CheckpointIdentity>();
+2169:             identity->ledger = data.token_ids;
+2170:             identity->prefix_identity.assign(data);
+2171:             identity->digests.assign(data);
+2172:             base->identity     = std::move(identity);
+2173:             base->captures     = std::move(groups);
+2174:         }
+2175:         base->prompt = std::make_shared<const std::vector<TokenId>>(std::move(data.token_ids));
+2176:         return RequestBasePlan(std::move(base));
+2177:     }
+2178: 
+2179:     static const BasePlanImpl& base_of(const RequestBasePlan& plan) {
+2180:         if (!plan.impl_) { throw std::logic_error("Qwen3.8-Flash-Next: empty request plan"); }
+2181:         return *plan.impl_;
+2182:     }
+2183: 
+2184:     // A source candidate (the Qwen3.5 Program's inspect_source): the root, or an exact-matching
+2185:     // checkpoint with the work left after it, its Host-to-Device transfer, the private points the
+### src/models/qwen4_exp/program/program.cpp lines 5410-5460
+5410:         b.positions_end = static_cast<std::uint32_t>(begin + width); // stage_inputs: positions begin .. begin + width - 1
+5411:         // --prefill-cpu-share: the call hands the CPU its share of each layer's misses (a call wider
+5412:         // than the prefill channel's columns stays on the GPU). A streamed call first leaves each
+5413:         // layer's predicted-cold experts out of the stream (ExpertStream::Share), so they are misses.
+5414:         b.cpu_share = width <= prefill_cpu_columns_ && prefill_cpu_share_live();
+5415:         // --prefill-cpu-all-columns: a short call's misses see few tokens each, so the CPU takes them all.
+5416:         const bool all_to_cpu = b.cpu_share && width <= static_cast<std::int32_t>(options_.prefill_cpu_all_columns);
+5417:         forward_->set_prefill_cpu_all(all_to_cpu);
+5418:         if (b.cpu_share) {
+5419:             arm_cpu_error(true);
+5420:         } else {
+5421:             cpu_error_word_.skip();
+5422:         }
+5423:         if (mtp_chunk_) { b.mtp_chunk = &*mtp_chunk_; }
+5424:         b.vision = call_vision_;
+5425:         // The forward in two parts around the n-gram read: the front (the layers before the PLE
+5426:         // layer, the only reader of the rows) and the expert stream's first copies are queued
+5427:         // before the read, so a call whose rows were not prefetched (a prompt's first) reads them
+5428:         // from the volume while the device and the link work. Once this chunk's rows are copied out
+5429:         // of ngram_next_, kick off the next chunk's NVMe prefetch on a background thread BEFORE
+5430:         // run_back so it overlaps 100% with the 38-layer GPU forward even when CUDA's launch queue
+5431:         // throttles the main thread.
+5432:         const std::uint32_t split = forward_->rows_layer();
+5433:         const auto forward        = [&] {
+5434:             forward_->run_front(b, split);
+5435:             upload_rows(begin, width);
+5436:             if (next_prefetch_width > 0) { start_async_prefetch(begin + width, next_prefetch_width); }
+5437:             forward_->run_back(b, split, logits32_);
+5438:         };
+5439:         if (!wide) {
+5440:             const bool partial_stream =
+5441:                 stream_ && residency_ && residency_->partial() && residency_->stream_ring_frames() >= 2 &&
+5442:                 width >= kStreamMinColumns;
+5443:             if (!partial_stream) {
+5444:                 forward();
+5445:             } else {
+5446:                 try {
+5447:                     execution::ExpertStream::Share share;
+5448:                     if (b.cpu_share) {
+5449:                         residency_->use_counts(stream_counts_);
+5450:                         int share_num = all_to_cpu ? 1 : static_cast<int>(options_.prefill_cpu_share_num);
+5451:                         int share_den = all_to_cpu ? 1 : static_cast<int>(options_.prefill_cpu_share_den);
+5452:                         static const int cold_share_pct = [] {
+5453:                             const char* v = std::getenv("NINFER_PARTIAL_STREAM_COLD_SHARE_PCT");
+5454:                             if (v == nullptr || *v == '\0') { return -1; }
+5455:                             return std::clamp(std::atoi(v), 0, 100);
+5456:                         }();
+5457:                         if (!all_to_cpu && cold_share_pct >= 0) {
+5458:                             share_num = cold_share_pct;
+5459:                             share_den = 100;
+5460:                         }
+### src/models/qwen4_exp/program/program.cpp lines 5550-5640
+5550:         std::uint32_t dead         = 0;
+5551:         if (masks != nullptr && masks->constrained(0)) {
+5552:             auto* words = static_cast<std::uint32_t*>(mask_host_.data());
+5553:             dead        = masks->fill(0, {}, std::span<std::uint32_t>(words, plan_.mask_words));
+5554:             upload_pinned(masks_, words, 4 * plan_.mask_words, device_.stream);
+5555:             masks->uploaded(0, 4 * plan_.mask_words);
+5556:             config.mask = {masks_, static_cast<std::int32_t>(plan_.mask_words)};
+5557:         }
+5558:         auto* host_config = static_cast<ops::SamplingConfig*>(config_host_.data());
+5559:         *host_config      = config;
+5560:         upload_pinned(configs_, host_config, sizeof(ops::SamplingConfig), device_.stream);
+5561:         upload_pinned(sample_position_.data, &position_word(0, position), 4, device_.stream);
+5562:         // The forward's workspace is free once its kernels precede these in stream order.
+5563:         work_->reset();
+5564:         ops::sample(logits != nullptr ? *logits : logits16_, sampled_, plan_.token_domain, configs_, sample_position_,
+5565:                     ops::kSamplePurposeDecode, *work_, device_.stream);
+5566:         CUDA_CHECK(cudaMemcpyAsync(host_token_.data(), sampled_.data, 4, cudaMemcpyDeviceToHost, device_.stream));
+5567:         return (dead & 1U) != 0;
+5568:     }
+5569: 
+5570:     // Row `row`'s sampling position word (after the sampled tokens in the small pinned block).
+5571:     std::int32_t& position_word(std::size_t row, std::int32_t position) {
+5572:         auto* word = reinterpret_cast<std::int32_t*>(static_cast<std::byte*>(host_token_.data()) + 32) + row;
+5573:         *word      = position;
+5574:         return *word;
+5575:     }
+5576: 
+5577:     TokenId sampled_token(std::size_t row = 0) const {
+5578:         const TokenId token = static_cast<const std::int32_t*>(host_token_.data())[row];
+5579:         if (token < 0 || token >= plan_.token_domain) {
+5580:             throw std::runtime_error("Qwen3.8-Flash-Next: the forward produced non-finite logits (sampled " +
+5581:                                      std::to_string(token) + ")");
+5582:         }
+5583:         return token;
+5584:     }
+5585: 
+5586:     // ---------------------------------------------------------------- a plain round over several lanes
+5587:     // Each row is one lane's next token; the forward decodes them in one call (Forward::run_rows),
+5588:     // and every row's logits are bitwise those of that lane decoding alone (the column-invariant
+5589:     // Ops). The drafter is not run: its cells are written from the round's exported residuals when
+5590:     // the tokens commit (mtp_catch_up_row), so a lane that decodes alone afterwards drafts as before.
+5591:     PendingBatch decode_rows(std::span<const SequenceHandle> sequences, runtime::ExecutionTiming* failed,
+5592:                              runtime::TokenMaskProvider* masks, Clock::time_point start) {
+5593:         const nvtx::ScopedRange range(nvtx::Name::DecodeOrdinaryRound, nvtx::Category::Decode);
+5594:         const auto B = static_cast<std::int32_t>(sequences.size());
+5595:         for (std::int32_t b = 0; b < B; ++b) {
+5596:             round_lanes_[static_cast<std::size_t>(b)] = ContractAccess::lane(sequences[static_cast<std::size_t>(b)]);
+5597:         }
+5598:         try {
+5599:             std::array<bool, kMaximumLanes> constraint_failed{};
+5600:             const std::span<const std::uint32_t> lanes(round_lanes_.data(), static_cast<std::size_t>(B));
+5601:             if (plan_.drafts > 0) {
+5602:                 // Each drafter's pending cell first (after a prompt), the round's cell at commit.
+5603:                 for (std::int32_t b = 0; b < B; ++b) {
+5604:                     select_lane(lanes[static_cast<std::size_t>(b)]);
+5605:                     const bool written = L().mtp_live && L().mtp_cells < L().state_tokens;
+5606:                     mtp_write_pending();
+5607:                     // The staging block of the drafter's words is rewritten by the next lane's.
+5608:                     if (written) { device_.synchronize(); }
+5609:                     round_catch_up_[static_cast<std::size_t>(b)] = L().mtp_live;
+5610:                     ++L().speculative.fallback_steps;
+5611:                 }
+5612:             }
+5613:             stage_rows_inputs(lanes);
+5614:             cache_before_round(device_.stream);
+5615:             run_rows_part(lanes, Part::Front);
+5616:             {
+5617:                 const nvtx::ScopedRange rows(nvtx::Name::DecodeOrdinarySubmit, nvtx::Category::Decode);
+5618:                 const std::size_t bytes = read_rows_of(lanes);
+5619:                 upload_pinned(static_cast<std::byte*>(io_device_.p) + plan_.io.ngram,
+5620:                               static_cast<std::byte*>(io_host_.data()) + plan_.io.ngram, bytes, device_.stream);
+5621:             }
+5622:             run_rows_part(lanes, Part::Back);
+5623:             for (std::int32_t b = 0; b < B; ++b) { ++lanes_[lanes[static_cast<std::size_t>(b)]].state_tokens; }
+5624:             sample_rows(lanes, masks, constraint_failed);
+5625:             cache_route_download(device_.stream, B);
+5626:             const auto wait = Clock::now();
+5627:             {
+5628:                 const nvtx::ScopedRange waiting(nvtx::Name::DecodeOrdinaryWait, nvtx::Category::Decode);
+5629:                 device_.synchronize();
+5630:             }
+5631:             runtime::ExecutionTiming timing;
+5632:             timing.device_wait_ns = elapsed_ns(wait);
+5633:             for (std::int32_t b = 0; b < B; ++b) { round_tokens_[static_cast<std::size_t>(b)] = sampled_token(static_cast<std::size_t>(b)); }
+5634:             deferred_ = true; // the round's cache update runs at commit
+5635:             pending_  = ++transaction_;
+5636:             timing.submit_host_ns = elapsed_ns(start) - timing.device_wait_ns;
+5637:             for (std::int32_t b = 0; b < B; ++b) {
+5638:                 Lane& lane = lanes_[lanes[static_cast<std::size_t>(b)]];
+5639:                 lane.phase = Phase::Pending;
+5640:                 lane.decode_ns += elapsed_ns(start);
+### src/models/qwen4_exp/program/program.cpp lines 6430-6570
+6430:             while (kept < dflash2_drafts_.size() && (joint *= dflash2_probs_[kept]) >= options_.dflash2_min_p) { ++kept; }
+6431:             if (kept > 0) {
+6432:                 L().dflash2_backoff         = 0;
+6433:                 L().last_neural_was_dflash2 = true;
+6434:                 ++L().dflash2_rounds;
+6435:                 L().joint_offered = 0; // the MTP threshold learns from MTP rounds only
+6436:                 mtp_write_pending();   // the MTP drafter's cells stay current for its own rounds (catch-up at commit)
+6437:                 return verify(row, std::span<const TokenId>(dflash2_drafts_.data(), kept), start, nullptr);
+6438:             }
+6439:             if (!dflash2_adaptive) {
+6440:                 L().dflash2_backoff = std::min(kDFlash2MaxRest, std::max(1, 2 * L().dflash2_backoff));
+6441:                 L().dflash2_rest    = L().dflash2_backoff;
+6442:             } else {
+6443:                 // DFlash2 produced 0 confident drafts: count as a 1-token round so the arbiter probes MTP.
+6444:                 ++L().df2_obs_rounds;
+6445:                 const double a      = L().df2_obs_rounds <= 3 ? 1.0 / static_cast<double>(L().df2_obs_rounds) : 0.25;
+6446:                 L().df2_ema_tokens  = (1.0 - a) * L().df2_ema_tokens + a * 1.0;
+6447:                 L().df2_ema_tps     = (1.0 - a) * L().df2_ema_tps + a * 50.0;
+6448:             }
+6449:         }
+6450:         L().last_neural_was_dflash2 = false;
+6451:         // In adaptive mode, MTP fallback uses full `limit` (joint-acceptance dynamically picks 1..7);
+6452:         // static mode keeps the legacy 2-draft cap (or NINFER_DFLASH2_MTP_DRAFTS).
+6453:         static const std::int32_t dflash2_mtp_drafts = [] {
+6454:             const char* env = std::getenv("NINFER_DFLASH2_MTP_DRAFTS");
+6455:             if (env == nullptr || *env == '\0') { return kDFlash2MtpDrafts; }
+6456:             const int parsed = std::atoi(env);
+6457:             return parsed >= 1 && parsed <= 7 ? static_cast<std::int32_t>(parsed) : kDFlash2MtpDrafts;
+6458:         }();
+6459:         const std::int32_t mtp_limit = (dflash2_ && !dflash2_adaptive) ? std::min(limit, dflash2_mtp_drafts) : limit;
+6460:         // --mtp-joint-acceptance (phase A): draft the ceiling, then verify the prefix the joint rule
+6461:         // keeps under the request's threshold (at least the first draft). A constrained row's masks
+6462:         // are filled for the verified drafts only.
+6463:         std::int32_t steps = options_.mtp_joint_acceptance ? mtp_limit : choose_draft_length(mtp_limit);
+6464:         if (steps == 0) { return std::nullopt; }
+6465:         auto drafts = options_.mtp_staged_drafts && options_.mtp_joint_acceptance
+6466:                           ? mtp_draft_staged(steps, L().joint_threshold.current())
+6467:                           : mtp_draft(steps);
+6468:         steps = static_cast<std::int32_t>(drafts.size());
+6469:         if (options_.mtp_joint_acceptance) {
+6470:             const std::span<const float> probs(static_cast<const float*>(draft_probs_host_.data()),
+6471:                                                static_cast<std::size_t>(steps));
+6472:             const int kept = joint_acceptance_window(probs, L().joint_threshold.current());
+6473:             std::copy_n(probs.begin(), kept, L().joint_probs.begin());
+6474:             L().joint_offered = kept;
+6475:             drafts            = drafts.first(static_cast<std::size_t>(kept));
+6476:         }
+6477:         return verify(row, drafts, start, masks != nullptr && masks->constrained(0) ? masks : nullptr);
+6478:     }
+6479: 
+6480:     // One verification round (Infernix verify): the anchor and the drafts as W consecutive
+6481:     // columns, one forward that leaves the recurrent state in place, then acceptance on the device.
+6482:     // A constrained row (`masks`, with --mtp-constrained) accepts under one grammar mask per column.
+6483:     // copy: the drafts are an n-gram copy (--ngram-draft-tokens): they count as copy statistics and move the copy
+6484:     // backoff, not the MTP drafter's per-position acceptance.
+6485:     PendingBatch verify(SequenceHandle row, std::span<const TokenId> drafts, Clock::time_point start,
+6486:                         runtime::TokenMaskProvider* masks, bool copy = false) {
+6487:         const cudaStream_t s  = device_.stream;
+6488:         const std::int32_t K  = static_cast<std::int32_t>(drafts.size()), W = K + 1;
+6489:         const std::int32_t S  = static_cast<std::int32_t>(L().state_tokens);
+6490:         const auto& sp        = plan_.spec;
+6491:         const nvtx::ScopedRange range(nvtx::Name::DecodeMtpRound, nvtx::Category::Decode);
+6492:         // --cpu-verify-misses: the round's CPU legs report to a clear error word.
+6493:         arm_cpu_error(false);
+6494:         // The columns' tokens: the history's anchor, then the drafts (appended while staging).
+6495:         const std::size_t history = L().history.size();
+6496:         L().history.insert(L().history.end(), drafts.begin(), drafts.end());
+6497:         write_inputs(S, W);
+6498:         auto* columns = reinterpret_cast<std::int32_t*>(static_cast<std::byte*>(io_host_.data()) + plan_.io.logit_columns);
+6499:         for (std::int32_t j = 0; j < W; ++j) { columns[j] = j; }
+6500:         upload_input_words(W); // on device_.stream, which is s
+6501:         // Acceptance's inputs: the drafts, their count, the length (sampling positions) and anchor.
+6502:         auto* words = spec_words_host();
+6503:         for (std::int32_t j = 0; j < K; ++j) { words[sp.w_drafts + j] = drafts[static_cast<std::size_t>(j)]; }
+6504:         words[sp.w_extents] = K;
+6505:         words[sp.w_lengths] = S;
+6506:         words[sp.w_anchors] = L().history[history - 1];
+6507:         upload_pinned(spec_words_device(), words, 4 * sp.w_mtp_ids, s);
+6508:         cache_before_round(s);
+6509:         const execution::ForwardVerify view = verify_view(W);
+6510:         const std::uint32_t split          = forward_->rows_layer();
+6511:         const Tensor wide32(logits32_.data, DType::FP32, {vocab_, W});
+6512:         Tensor wide16(logits16_.data, DType::BF16, {vocab_, W});
+6513:         const auto w = static_cast<std::size_t>(W);
+6514:         // --gdn-async-commit: the previous commit's fold lands before the front reads the state and
+6515:         // rewrites the records the fold reads.
+6516:         join_gdn_fold();
+6517:         // The verification pools from copies of the live tails.
+6518:         // (the lane's tails sit one lane stride apart per layer; the copies are packed)
+6519:         const auto front = [&] {
+6520:             CUDA_CHECK(cudaMemcpy2DAsync(spec_base() + sp.tails, align(plan_.tail), tails_base_, tail_layer_stride_,
+6521:                                          plan_.tail, c_.attention_layers, cudaMemcpyDeviceToDevice, s));
+6522:             forward_->run_front(batch(W, true, &view), split);
+6523:         };
+6524:         const auto back = [&] {
+6525:             Tensor logits = wide32;
+6526:             forward_->run_back(batch(W, true, &view), split, logits);
+6527:             ops::cast_fp32_to_bf16(wide32, wide16, s);
+6528:         };
+6529:         if (rows_in_graph(G().verify_runs.at(w) > 0 && G().verify_back_runs.at(w) > 0)) {
+6530:             // --ngram-flag-wait: one graph, the rows behind the flag (raised once they are read).
+6531:             launch_round(
+6532:                 G().verify_round.at(w), G().verify_round_exec.at(w),
+6533:                 [&] {
+6534:                     front();
+6535:                     wait_for_rows(W);
+6536:                     back();
+6537:                 },
+6538:                 g_ngram_flag_verifications);
+6539:             const nvtx::ScopedRange rows(nvtx::Name::DecodeOrdinarySubmit, nvtx::Category::Decode);
+6540:             gather_rows(S, W);
+6541:         } else {
+6542:             replay(G().verify_front.at(w), G().verify_front_exec.at(w), G().verify_runs.at(w), front);
+6543:             {
+6544:                 const nvtx::ScopedRange rows(nvtx::Name::DecodeOrdinarySubmit, nvtx::Category::Decode);
+6545:                 upload_rows(S, W);
+6546:             }
+6547:             replay(G().verify_back.at(w), G().verify_back_exec.at(w), G().verify_back_runs.at(w), back);
+6548:         }
+6549:         L().history.resize(history);
+6550:         cache_route_download(s, W);
+6551:         // A constrained row's masks, filled on the host while the forward runs (the drafts are
+6552:         // already here) and uploaded ahead of acceptance.
+6553:         ops::SamplingMask mask;
+6554:         std::uint32_t dead = 0;
+6555:         if (masks != nullptr) { dead = stage_verify_masks(*masks, drafts, mask); }
+6556:         // Acceptance from BF16 logits, as plain decode samples them.
+6557:         Tensor target = spec_word(sp.w_target, W);
+6558:         ops::argmax(wide16, target, plan_.token_domain, s);
+6559:         // A positive threshold runs the relaxed acceptance instance (relaxed drafting).
+6560:         const bool relaxed = install_round_config(mask) > 0.0F;
+6561:         {
+6562:             auto scope = work_->scope();
+6563:             Tensor licensed = spec_word(sp.w_licensed, W).view({W, 1});
+6564:             Tensor counts   = spec_word(sp.w_counts, 1);
+6565:             Tensor accepted = spec_word(sp.w_accepted, 1);
+6566:             Tensor lengths  = spec_word(sp.w_lengths, 1);
+6567:             Tensor anchors  = spec_word(sp.w_anchors, 1);
+6568:             Tensor kept     = spec_word(sp.w_relaxed, 1);
+6569:             ops::speculative_accept_greedy_drafts(target.view({W, 1}), wide16.view({vocab_, W, 1}),
+6570:                                                   spec_word(sp.w_drafts, K).view({K, 1}), spec_word(sp.w_extents, 1),
+### src/models/qwen4_exp/program/program.cpp lines 7030-7170
+7030:         stats.relaxed_kept += static_cast<std::uint64_t>(kept);
+7031:         if (stats.accepted_per_position.size() < static_cast<std::size_t>(plan_.neural_drafts)) {
+7032:             stats.accepted_per_position.resize(static_cast<std::size_t>(plan_.neural_drafts), 0);
+7033:         }
+7034:         for (std::int32_t j = 0; j < A; ++j) { ++stats.accepted_per_position[static_cast<std::size_t>(j)]; }
+7035:         for (std::int32_t j = 0; j < K; ++j) {
+7036:             ++L().mtp_offered[static_cast<std::size_t>(j)];
+7037:             if (j < A) { ++L().mtp_taken[static_cast<std::size_t>(j)]; }
+7038:         }
+7039:         for (std::int32_t j = 0; j < K && j <= A; ++j) {
+7040:             double& a = L().mtp_accept[static_cast<std::size_t>(j)];
+7041:             a         = (1.0 - kAcceptanceWeight) * a + kAcceptanceWeight * (j < A ? 1.0 : 0.0);
+7042:         }
+7043:         return LC;
+7044:     }
+7045: 
+7046:     // The round's eligibility, every active row (try_speculate's own checks, generalized): one
+7047:     // ineligible row falls the whole round back to today's plain decode_rows(), simple and
+7048:     // conservative.
+7049:     std::optional<PendingBatch> try_speculate_rows(std::span<const SequenceHandle> sequences,
+7050:                                                    std::span<const runtime::RoundBudget> budgets,
+7051:                                                    runtime::TokenMaskProvider* masks, Clock::time_point start) {
+7052:         if (!options_.mtp_joint_acceptance || !options_.mtp_rows_verify) { return std::nullopt; }
+7053:         const auto B = static_cast<std::int32_t>(sequences.size());
+7054:         std::array<std::int32_t, kMaximumLanes> limits{};
+7055:         for (std::int32_t b = 0; b < B; ++b) {
+7056:             select_lane(ContractAccess::lane(sequences[static_cast<std::size_t>(b)]));
+7057:             const auto& budget = budgets[static_cast<std::size_t>(b)];
+7058:             if (plan_.drafts == 0 || !L().mtp_live || (masks != nullptr && masks->constrained(static_cast<std::size_t>(b))) ||
+7059:                 cpu_verify_failed()) {
+7060:                 return std::nullopt;
+7061:             }
+7062:             const std::int64_t room = std::min<std::int64_t>(static_cast<std::int64_t>(budget.generated_tokens_remaining) - 1,
+7063:                                                               static_cast<std::int64_t>(L().extent) - L().state_tokens - 1);
+7064:             const std::int32_t limit = static_cast<std::int32_t>(std::clamp<std::int64_t>(room, 0, plan_.neural_drafts));
+7065:             if (limit <= 0) { return std::nullopt; }
+7066:             limits[static_cast<std::size_t>(b)] = limit;
+7067:         }
+7068:         // Fewer drafts per row as rows are added, so N * W stays within the column bound below:
+7069:         // two rows verify three drafts each, three or four rows one, five or more decode plain.
+7070:         const std::int32_t shared_limit = std::min(*std::min_element(limits.begin(), limits.begin() + B),
+7071:                                                    execution::kMaxForwardRows / B - 1);
+7072:         if (shared_limit <= 0) { return std::nullopt; }
+7073:         // The dense Ops' column-invariance bound (design doc: "the real ceiling on N is the dense
+7074:         // Ops' column-invariance bound, N * W <= kMaxForwardRows"), checked here, before staging or
+7075:         // drafting anything, so a config that cannot batch (e.g. 2 lanes at --mtp 7) declines to the
+7076:         // existing plain decode_rows() fallback instead of reaching run_rows_verify_front's own
+7077:         // bound check after both lanes are already committed to this round.
+7078:         if (B * (shared_limit + 1) > execution::kMaxForwardRows) { return std::nullopt; }
+7079:         return verify_rows(sequences, shared_limit, start);
+7080:     }
+7081: 
+7082:     // The round's speculative verification over every row in `sequences`: every row drafts the
+7083:     // same shared ceiling, verified together in one batched forward call; acceptance stays per row
+7084:     // (accept_row above) against each row's own joint-acceptance-trimmed count.
+7085:     PendingBatch verify_rows(std::span<const SequenceHandle> sequences, std::int32_t limit, Clock::time_point start) {
+7086:         const nvtx::ScopedRange range(nvtx::Name::DecodeMtpRound, nvtx::Category::Decode);
+7087:         // --cpu-verify-misses: the round's CPU legs report to a clear error word, matching the
+7088:         // single-row verify()'s own arm/check pair. Without this the batched path's two new MoE
+7089:         // calls (layer_rows_verify) could hand the CPU miss service work and never notice it failed
+7090:         // (codepulse, PR #451).
+7091:         arm_cpu_error(false);
+7092:         const auto B    = static_cast<std::int32_t>(sequences.size());
+7093:         const std::int32_t W = limit + 1;
+7094:         for (std::int32_t b = 0; b < B; ++b) {
+7095:             round_lanes_[static_cast<std::size_t>(b)] = ContractAccess::lane(sequences[static_cast<std::size_t>(b)]);
+7096:         }
+7097:         const std::span<const std::uint32_t> lanes(round_lanes_.data(), static_cast<std::size_t>(B));
+7098:         try {
+7099:             // Draft every row in turn: cheap beside the verify forward below, reused unchanged from
+7100:             // the single-row path via select_lane. row_drafts holds every row's FULL `limit`
+7101:             // drafted tokens (not joint-acceptance-trimmed): the round's shared width W = limit + 1
+7102:             // must stay uniform across rows for staging (every row's history is extended by exactly
+7103:             // limit tokens below), so joint acceptance's own per-row trim (row_kept, which can be
+7104:             // smaller than limit) is applied only at accept time, as a narrower span over the same
+7105:             // full drafts -- never by shortening what is staged into the forward.
+7106:             std::array<std::vector<TokenId>, kMaximumLanes> row_drafts;
+7107:             std::array<std::int32_t, kMaximumLanes> row_kept{};
+7108:             for (std::int32_t b = 0; b < B; ++b) {
+7109:                 select_lane(lanes[static_cast<std::size_t>(b)]);
+7110:                 // The round's attention verify pools from a copy of row b's own live tail (the
+7111:                 // single-row path's "verification pools from copies of the live tails", generalized
+7112:                 // per row): without this, attention_rows_verify's qsa_pool_keys reads whatever
+7113:                 // rows_tails last held, which was never written for this row, every round.
+7114:                 if (tails_base_ != nullptr) {
+7115:                     CUDA_CHECK(cudaMemcpy2DAsync(spec_base() + plan_.spec.rows_tails + static_cast<std::size_t>(b) * plan_.tail,
+7116:                                                  plan_.spec.rows_tails_layer_stride, tails_base_, tail_layer_stride_,
+7117:                                                  plan_.tail, c_.attention_layers, cudaMemcpyDeviceToDevice,
+7118:                                                  device_.stream));
+7119:                 }
+7120:                 const auto drafted = mtp_draft(limit);
+7121:                 const std::span<const float> probs(static_cast<const float*>(draft_probs_host_.data()),
+7122:                                                    static_cast<std::size_t>(limit));
+7123:                 const int kept     = joint_acceptance_window(probs, L().joint_threshold.current());
+7124:                 L().joint_offered  = kept;
+7125:                 std::copy_n(probs.begin(), kept, L().joint_probs.begin());
+7126:                 row_kept[static_cast<std::size_t>(b)] = kept;
+7127:                 row_drafts[static_cast<std::size_t>(b)].assign(drafted.begin(), drafted.end());
+7128:             }
+7129:             if (static_cast<std::size_t>(B) * static_cast<std::size_t>(W) > logits_capacity_columns_) {
+7130:                 throw std::logic_error("Qwen3.8-Flash-Next: rows-verify round exceeds the logits scratch capacity");
+7131:             }
+7132:             stage_rows_verify_inputs(lanes, row_drafts, W);
+7133:             cache_before_round(device_.stream);
+7134:             join_gdn_fold();
+7135:             const execution::ForwardRowsVerify view = rows_verify_view(W);
+7136:             auto batch                              = rows_verify_batch(lanes, W, &view);
+7137:             Tensor wide32(logits32_.data, DType::FP32, {vocab_, B * W});
+7138:             Tensor wide16(logits16_.data, DType::BF16, {vocab_, B * W});
+7139:             forward_->run_rows_verify_front(batch);
+7140:             forward_->run_rows_verify_back(batch, wide32);
+7141:             ops::cast_fp32_to_bf16(wide32, wide16, device_.stream);
+7142:             // The single-row verify()'s own enqueue_route_download(s, W) call, generalized to this
+7143:             // round's B * W columns: Forward::moe() recorded routes for all of them, and
+7144:             // settle_round(B * W, ...) below drives ExpertResidency::after_round() over that same
+7145:             // column count -- without this download, after_round() reads the previous round's
+7146:             // stale host route buffer instead, corrupting cache hit/promotion decisions on every
+7147:             // batched round (codepulse, PR #451).
+7148:             cache_route_download(device_.stream, B * W);
+7149:             std::array<std::int32_t, kMaximumLanes> counts{};
+7150:             std::array<bool, kMaximumLanes> constraint_failed{};
+7151:             // accept_row's own device_.synchronize() (once per row) is this round's device wait;
+7152:             // timed as a whole below so submit_host_ns stays host-only, matching the single-row
+7153:             // verify()'s own split (it was all landing in submit_host_ns before, codepulse PR #451).
+7154:             const auto wait = Clock::now();
+7155:             for (std::int32_t b = 0; b < B; ++b) {
+7156:                 select_lane(lanes[static_cast<std::size_t>(b)]);
+7157:                 const std::span<const TokenId> kept_drafts(row_drafts[static_cast<std::size_t>(b)].data(),
+7158:                                                            static_cast<std::size_t>(row_kept[static_cast<std::size_t>(b)]));
+7159:                 counts[static_cast<std::size_t>(b)] =
+7160:                     accept_row(b, W, kept_drafts, wide16, constraint_failed[static_cast<std::size_t>(b)]);
+7161:                 rows_pending_count_[static_cast<std::size_t>(b)] = counts[static_cast<std::size_t>(b)];
+7162:                 // Distinguishes a genuine batched round from a single-row MTP round that happened
+7163:                 // to run while the other lane was idle: rounds/drafted_tokens/accepted_tokens (set
+7164:                 // by accept_row above) count identically either way, so a test asserting the
+7165:                 // batched path was actually exercised needs this (codepulse, PR #451).
+7166:                 ++L().speculative.rows_rounds;
+7167:             }
+7168:             // Every accept_row above synchronized the device at least once, so this is safe to read
+7169:             // now, matching the single-row verify()'s own placement (after its device sync, before
+7170:             // anything trusts the round's outputs).

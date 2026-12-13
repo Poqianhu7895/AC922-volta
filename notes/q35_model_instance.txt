@@ -1,0 +1,188 @@
+### src/runtime/engine/model_instance.cpp lines 170-200
+170: 
+171: namespace {
+172: using Clock = std::chrono::steady_clock;
+173: 
+174: std::size_t current_free_device_bytes() {
+175:     std::size_t free_bytes  = 0;
+176:     std::size_t total_bytes = 0;
+177:     CUDA_CHECK(cudaMemGetInfo(&free_bytes, &total_bytes));
+178:     return free_bytes;
+179: }
+180: 
+181: // Free memory on each rank's device, in rank order, less `reserve_bytes` kept spare once per
+182: // physical device. Ranks that share a physical device (the `--devices 0,0` mode that exercises the
+183: // stage path on one card) split what is left between them, since each one's budget is spent from
+184: // the same memory.
+185: std::vector<std::size_t> free_bytes_by_rank(const DeviceContext& device,
+186:                                             std::size_t reserve_bytes = 0) {
+187:     std::vector<std::size_t> out;
+188:     out.reserve(device.size());
+189:     for (std::size_t rank = 0; rank < device.size(); ++rank) {
+190:         std::size_t sharing = 0;
+191:         for (std::size_t other = 0; other < device.size(); ++other) {
+192:             if (device.same_physical_device(rank, other)) { ++sharing; }
+193:         }
+194:         const RankBinding bind(device, rank);
+195:         const std::size_t free_bytes = current_free_device_bytes();
+196:         out.push_back((free_bytes > reserve_bytes ? free_bytes - reserve_bytes : 0) / sharing);
+197:     }
+198:     return out;
+199: }
+200: 
+### src/runtime/engine/model_instance.cpp lines 400-470
+400:     if (options.kv_value_means.empty()) {
+401:         throw std::invalid_argument("kv_value_means must be auto, off or a means file");
+402:     }
+403:     // The Qwen3.5-family program reads both options, Inkling-2 (its low-bit rings) a means file but
+404:     // not the capture (it has no causal scoring; its means come from the KV KLD harness). Every
+405:     // other artifact's constructor would ignore them, so they are refused there rather than
+406:     // dropped; `auto` and `off` stay harmless no-ops.
+407:     const bool qwen3_5_family = !artifact_is_qwen4_exp(options.artifact_path) &&
+408:                                 !artifact_is_inkling2(options.artifact_path) &&
+409:                                 !artifact_is_dsv4(options.artifact_path);
+410:     const bool reads_means = qwen3_5_family || artifact_is_inkling2(options.artifact_path);
+411:     if (!reads_means && options.kv_value_means != "auto" && options.kv_value_means != "off") {
+412:         throw std::invalid_argument(
+413:             "KV value means files are for Qwen3.5-family and Inkling-2 models; drop --kv-value-means");
+414:     }
+415:     if (!qwen3_5_family && !options.kv_value_means_capture.empty()) {
+416:         throw std::invalid_argument(
+417:             "KV value mean capture is for Qwen3.5-family models; drop --write-kv-value-means");
+418:     }
+419:     if (options.scoring_decode_window != 0) {
+420:         if (options.purpose != EnginePurpose::CausalScoring) {
+421:             throw std::invalid_argument("scoring_decode_window requires a CausalScoring Engine");
+422:         }
+423:         if (options.scoring_decode_window > kMaximumScoringDecodeWindow) {
+424:             throw std::invalid_argument("scoring_decode_window must be in [1,16]");
+425:         }
+426:         if (options.devices.size() > 1) {
+427:             throw std::invalid_argument(
+428:                 "scoring_decode_window supports one device; drop the pipeline device list");
+429:         }
+430:     }
+431:     if (options.max_concurrency == 0 || options.max_concurrency > max_concurrency_for(options)) {
+432:         throw std::invalid_argument("Engine max_concurrency must be in [1," + std::to_string(max_concurrency_for(options)) + "]");
+433:     }
+434:     validate_relaxed_drafting(options);
+435:     validate_draft_context_rows(options);
+436: 
+437:     if (options.prefill_schedule.stall_budget_ms > kMaximumPrefillStallBudgetMs) {
+438:         throw std::invalid_argument("prefill_schedule.stall_budget_ms must be at most 60000");
+439:     }
+440:     if (options.prefill_schedule.yield_remaining_ms > kMaximumPrefillYieldRemainingMs) {
+441:         throw std::invalid_argument("prefill_schedule.yield_remaining_ms must be at most 3600000");
+442:     }
+443:     if (options.prefill_schedule.decode_share_percent > kMaximumPrefillDecodeSharePercent) {
+444:         throw std::invalid_argument("prefill_schedule.decode_share_percent must be at most 90");
+445:     }
+446:     if (options.prefill_schedule.layer_slices > kMaximumPrefillLayerSlices) {
+447:         throw std::invalid_argument("prefill_schedule.layer_slices must be at most 16");
+448:     }
+449:     // The CLI checks these too, but a caller building EngineOptions directly does not go through it.
+450:     models::qwen3_5::validate_lossy_prefill_options(options.lossy_prefill);
+451:     // Control vectors (GGUF --graft files) steer the residual on the device that holds their table.
+452:     if (!artifact_is_qwen4_exp(options.artifact_path) && options.devices.size() > 1 &&
+453:         !models::qwen3_5::control_vector_sources(options.grafts).empty()) {
+454:         throw std::invalid_argument(
+455:             "control vectors (GGUF --graft files) run on one GPU: drop the pipeline device list");
+456:     }
+457:     ContextCacheOptions& cache      = options.context_cache;
+458:     const std::uint32_t concurrency = options.max_concurrency;
+459:     // Each direct graft is installed as a pinned context-cache checkpoint that holds one StateImage
+460:     // for the Engine's life, so the Device state pool grows by one per graft.
+461:     // A Qwen3.8-Flash-Next --graft names a refusal-steering vector (a GGUF file with no sidecar and no
+462:     // KV to install), and an Inkling-2 one a per-visit ablation (models/inkling2/program/adapters.h), so
+463:     // neither holds a state image.
+464:     const auto direct_grafts =
+465:         artifact_is_qwen4_exp(options.artifact_path) || artifact_is_inkling2(options.artifact_path)
+466:             ? 0U
+467:             : static_cast<std::uint32_t>(models::qwen3_5::direct_graft_slots(options.grafts).size());
+468:     if (direct_grafts != 0 && !cache.enabled) {
+469:         throw std::invalid_argument(
+470:             "direct prompt grafts are held in the context cache, which is disabled");
+### src/runtime/engine/model_instance.cpp lines 530-560
+530:                             .lora_names               = lora_names(options.loras),
+531:                             .ngram_index = options.speculative.ngram_draft_tokens != 0});
+532: }
+533: 
+534: // EngineOptions::kv_value_means for `model`: one cache storage per full-attention layer.
+535: models::qwen3_5::execution::ValueCentringRequest
+536: value_centring_request(const models::qwen3_5::Model& model, const EngineOptions& options) {
+537:     models::qwen3_5::execution::ValueCentringRequest request{
+538:         .means           = options.kv_value_means,
+539:         .capture         = options.kv_value_means_capture,
+540:         .layer_storage   = options.kv_layers,
+541:         .several_devices = options.devices.size() > 1,
+542:     };
+543:     if (request.layer_storage.empty()) {
+544:         request.layer_storage.assign(model.config().text.full_attention_layers, options.kv_cache);
+545:     }
+546:     return request;
+547: }
+548: 
+549: } // namespace
+550: 
+551: ModelInstance::ModelInstance(std::unique_ptr<models::qwen3_5::Model> source,
+552:                              const EngineOptions& options)
+553:     : model(std::move(source)),
+554:       parameters(*model, options.loras, models::qwen3_5::control_vector_sources(options.grafts),
+555:                  value_centring_request(*model, options)),
+556:       frontend(make_instance_frontend(*model, options)), capacity(options.max_context) {}
+557: 
+558: void ModelInstance::refit_context(const EngineOptions& options) {
+559:     if (program != nullptr) {
+560:         throw std::logic_error("the context cannot be refitted once the Program exists");
+### src/runtime/engine/model_instance.cpp lines 700-750
+700:     const auto start = Clock::now();
+701:     StartupPhaseScope inspect(options.startup_observer, StartupPhase::ArtifactInspect);
+702:     // Shared so a suspendable model can keep its files open and upload the weights again on resume.
+703:     const auto retained_reader = std::make_shared<artifact::Reader>(options.artifact_path);
+704:     const artifact::Reader& reader = *retained_reader;
+705:     inspect.complete();
+706:     // Every later stage of startup checks its options against the ones the model was loaded with,
+707:     // so the stage split is decided once, here, and carried in the options from then on.
+708:     if (options.devices.size() > 1 && options.stage_layers.empty()) {
+709:         const std::vector<std::size_t> free_now = free_bytes_by_rank(device);
+710:         const std::vector<std::uint64_t> free_bytes(free_now.begin(), free_now.end());
+711:         const models::qwen3_5::StageSizing sizing{
+712:             .kv_storage  = options.kv_cache,
+713:             .kv_layers   = options.kv_layers,
+714:             .state_slots = options.max_concurrency +
+715:                            options.context_cache.device_state_slots.value_or(0U)};
+716:         options.stage_layers = models::qwen3_5::default_stage_layers(
+717:             reader, models::load_options(options), sizing, free_bytes);
+718:     }
+719:     StartupPhaseScope binding(options.startup_observer, StartupPhase::TargetPlan);
+720:     auto plan = models::qwen3_5::plan_load(reader, models::load_options(options));
+721:     binding.complete();
+722:     artifact::MaterializeOptions materialize_options;
+723:     if (options.suspend.enabled) {
+724:         materialize_options.suspendable      = true;
+725:         materialize_options.retained_reader = retained_reader;
+726:     }
+727:     auto model = models::qwen3_5::materialize_model(std::move(plan), device,
+728:                                                     &options.startup_observer, materialize_options);
+729:     device.synchronize();
+730:     StartupPhaseScope frontend(options.startup_observer, StartupPhase::FrontendInitialize);
+731:     auto instance = std::make_unique<ModelInstance>(std::move(model), options);
+732:     {
+733:         // Before the Program exists, so its captured graphs see the setting. Every stream of
+734:         // every rank: the forward forks onto the side streams during capture.
+735:         std::vector<cudaStream_t> streams;
+736:         for (std::size_t rank = 0; rank < device.size(); ++rank) {
+737:             const RankContext& r = device.rank(rank);
+738:             streams.insert(streams.end(), {r.stream, r.transfer_stream, r.vision_stream});
+739:         }
+740:         instance->stream_a8 = ops::StreamA8Registration(std::move(streams), options.verify_a8);
+741:     }
+742:     frontend.complete();
+743:     StartupPhaseScope planning(options.startup_observer, StartupPhase::TargetFinalize);
+744:     // Overlay Vision: size the encode window and pin the borrowable weight tail's mirror before
+745:     // anything measures free device memory, so the KV capacity sees the final picture.
+746:     const std::size_t overlay_window_bytes =
+747:         models::qwen3_5::prepare_vision_overlay(instance->parameters, device, options);
+748:     if (options.context_cache.auto_host_cache) {
+749:         // Sized here, after the weights are loaded and pinned, from the host memory still free;
+750:         // planning then treats it exactly like an explicit capacity. Host capacity does not enter

@@ -1,0 +1,35 @@
+[1/35] Linking CXX static library third_party/spdlog/libninfer_third_party_spdlog.a
+[2/35] Building CXX object src/serve/CMakeFiles/ninfer_serve_dashboard.dir/dashboard_page.cpp.o
+[3/35] Building CXX object tests/CMakeFiles/ninfer_tests.dir/ninfer_tests_dispatch.cpp.o
+[4/35] Building CXX object src/serve/CMakeFiles/ninfer_serve_dashboard.dir/embedded/dashboard_html.cpp.o
+[5/35] Linking CXX static library src/serve/libninfer_serve_dashboard.a
+[6/35] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/engine/public_types.cpp.o
+[7/35] Building CXX object src/product/CMakeFiles/ninfer_product_logging.dir/logging/pretty_format.cpp.o
+[8/35] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/engine/host_cache.cpp.o
+[9/35] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/engine/context_cache/context_cost_defaults.cpp.o
+[10/35] Building CXX object src/serve/CMakeFiles/ninfer_serve_security.dir/http_security.cpp.o
+[11/35] Linking CXX static library src/serve/libninfer_serve_security.a
+[12/35] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/engine/compaction/summary_split.cpp.o
+[13/35] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/engine/kv_capacity.cpp.o
+[14/35] Building CXX object src/product/CMakeFiles/ninfer_product_logging.dir/logging/logging.cpp.o
+[15/35] Building CXX object src/product/CMakeFiles/ninfer_media_acquire.dir/media_acquire/acquire.cpp.o
+[16/35] Linking CXX static library src/product/libninfer_media_acquire.a
+[17/35] Building CXX object tests/CMakeFiles/ninfer_perplexity_evaluation.dir/__/apps/perplexity/evaluation.cpp.o
+[18/35] Linking CXX static library tests/libninfer_perplexity_evaluation.a
+[19/35] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/engine/compaction/summary_registry.cpp.o
+[20/35] Building CXX object src/media/CMakeFiles/ninfer_media_decode.dir/decode/decode.cpp.o
+[21/35] Linking CXX static library src/media/libninfer_media_decode.a
+[22/35] Building CXX object src/product/CMakeFiles/ninfer_product_logging.dir/logging/startup_log.cpp.o
+[23/35] Linking CXX static library src/product/libninfer_product_logging.a
+[24/35] Building CXX object src/product/CMakeFiles/ninfer_s3_object_store.dir/object_store/s3_object_store.cpp.o
+[25/35] Linking CXX static library src/product/libninfer_s3_object_store.a
+[26/35] Building CXX object src/serve/CMakeFiles/ninfer_serve_config_file.dir/serve_config_file.cpp.o
+[27/35] Linking CXX static library src/serve/libninfer_serve_config_file.a
+[28/35] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/engine/compaction/summary_strategy.cpp.o
+[29/35] Building CXX object src/product/CMakeFiles/ninfer_product_prompt_input.dir/prompt_input/prompt_input.cpp.o
+[30/35] Linking CXX static library src/product/libninfer_product_prompt_input.a
+[31/35] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/engine/compaction/vcc_projector.cpp.o
+[32/35] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/engine/context_store/context_store.cpp.o
+[33/35] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/engine/context_cache/context_cost.cpp.o
+[34/35] Linking CXX static library src/runtime/libninfer_runtime_support.a
+[35/35] Linking CXX executable tests/ninfer_tests

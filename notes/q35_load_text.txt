@@ -1,0 +1,146 @@
+### src/models/qwen3_5/load/text.cpp lines 140-300
+140:     BlockWeights out;
+141:     out.input_norm          = b.direct(p + "input_norm", {config.hidden_size});
+142:     out.post_attention_norm = b.direct(p + "post_attention_norm", {config.hidden_size});
+143:     if (mixer == MixerKind::FullAttention) {
+144:         out.mixer = bind_attention(b, config, p);
+145:     } else {
+146:         out.mixer = bind_gdn(b, config, p);
+147:     }
+148:     if (const auto* dense = std::get_if<DenseConfig>(&config.ffn)) {
+149:         out.ffn = bind_dense(b, config.hidden_size, dense->intermediate_size, p);
+150:     } else {
+151:         out.ffn = bind_moe(b, config, p);
+152:     }
+153:     return out;
+154: }
+155: 
+156: StagePlan plan_stage_plan(std::uint32_t layers, const LoadOptions& options) {
+157:     if (options.ranks <= 1) {
+158:         if (!options.stage_layers.empty()) {
+159:             throw std::invalid_argument("--stage-layers needs --devices naming more than one device");
+160:         }
+161:         return StagePlan(layers);
+162:     }
+163:     if (options.ranks > layers) {
+164:         throw std::invalid_argument("--devices asks for more devices than the model has layers");
+165:     }
+166:     // The layer counts come from the caller when it has measured device memory (the engine solves
+167:     // them against each card's free bytes), or from `--stage-layers`. Without either, equal counts:
+168:     // the sensible default while layers are near-uniform in size.
+169:     if (!options.stage_layers.empty()) {
+170:         if (options.stage_layers.size() != options.ranks) {
+171:             throw std::invalid_argument("--stage-layers lists " +
+172:                                         std::to_string(options.stage_layers.size()) +
+173:                                         " counts but --devices names " +
+174:                                         std::to_string(options.ranks) + " devices");
+175:         }
+176:         return StagePlan::from_layer_counts(layers, options.stage_layers);
+177:     }
+178:     return StagePlan::even(layers, options.ranks);
+179: }
+180: 
+181: namespace {
+182: 
+183: // --hot-embedding-rows: the Model copies the table's first rows out of its two RowSplit planes
+184: // (Model::hot_embedding) and the gather is ops::embedding_split, so the table must be one whole
+185: // Q4_G64_FP16 RowSplit object. A Hadamard-rotated (T2) table is another format and is refused too.
+186: void require_hot_embedding(const Bindings& b, WeightId embedding, const TextConfig& config,
+187:                            const LoadOptions& options) {
+188:     const std::uint32_t rows = options.hot_embedding_rows;
+189:     if (rows > config.vocab_size) {
+190:         throw std::invalid_argument("--hot-embedding-rows " + std::to_string(rows) +
+191:                                     " exceeds the model's " + std::to_string(config.vocab_size) +
+192:                                     " embedding rows: use at most " +
+193:                                     std::to_string(config.vocab_size));
+194:     }
+195:     if (options.ranks > 1) {
+196:         throw std::invalid_argument(
+197:             "--hot-embedding-rows runs on one GPU: start without it, or with one device in --devices");
+198:     }
+199:     if (options.embedding_q4 || options.embedding_q6) {
+200:         throw std::invalid_argument(
+201:             "--hot-embedding-rows keeps the stored token embedding and cannot be combined with "
+202:             "--embedding-q4 or --embedding-q6: drop one of them");
+203:     }
+204:     const auto& binding = b.at(embedding).reference.binding;
+205:     const auto& reader  = b.binder.reader();
+206:     bool q4             = binding.whole_object && binding.parts.size() == 1;
+207:     for (const auto& part : binding.parts) {
+208:         const auto& geometry = reader.geometry(part.object);
+209:         q4 = q4 && geometry.format == QType::Q4_G64_FP16 && geometry.layout == QuantLayout::RowSplit;
+210:     }
+211:     if (!q4) {
+212:         const std::string stored =
+213:             binding.parts.empty()
+214:                 ? std::string("empty")
+215:                 : std::string(artifact::format_name(reader.geometry(binding.parts[0].object).format));
+216:         throw std::invalid_argument(
+217:             "--hot-embedding-rows needs a token embedding stored as one Q4_G64_FP16 table; this "
+218:             "model's is " + stored + " (start without --hot-embedding-rows)");
+219:     }
+220: }
+221: 
+222: } // namespace
+223: 
+224: TextWeights bind_text(Bindings& b, const TextConfig& config, const LoadOptions& options,
+225:                       StagePlan stages) {
+226:     TextWeights out;
+227:     out.stages = std::move(stages);
+228:     // --hot-embedding-rows: the whole table in the pinned Host block (mapped, so the gather reads it
+229:     // through its device pointer); only its first rows get a device copy, made by the Model.
+230:     out.token_embedding =
+231:         b.parameter("text/token_embedding", {config.vocab_size, config.hidden_size}, {}, {},
+232:                     options.hot_embedding_rows != 0 ? artifact::Residency::Pinned
+233:                                                     : artifact::Residency::Device);
+234:     if (options.hot_embedding_rows != 0) { require_hot_embedding(b, out.token_embedding, config, options); }
+235:     std::vector<std::string> head_inputs{"text/final_hidden"};
+236:     if (options.speculative != SpeculativeBackend::None && !options.proposal_enabled()) {
+237:         head_inputs.push_back(std::string(options.speculative_component()) + "/final_hidden");
+238:     }
+239:     out.output_head = b.parameter("text/output_head", {config.vocab_size, config.hidden_size},
+240:                                   std::move(head_inputs));
+241:     out.final_norm  = b.direct("text/final_norm", {config.hidden_size});
+242:     out.layers.reserve(config.num_hidden_layers);
+243:     for (std::uint32_t i = 0; i < config.num_hidden_layers; ++i) {
+244:         out.layers.push_back(
+245:             bind_block(b, config, "text/layers/" + std::to_string(i) + "/", config.layer_types[i]));
+246:         // A layer lives on its stage. The embedding, final norm and head stay on rank 0 with the
+247:         // round state, sampling and prefill buffers that reach them directly: the last stage sends
+248:         // the residual back, one extra hop per forward pass.
+249:         // One stage is the single-GPU route and binds exactly what it always bound.
+250:         if (!out.stages.single_stage()) {
+251:             place_layer(b, out.layers.back(), out.stages.placement(i).stage);
+252:         }
+253:     }
+254:     return out;
+255: }
+256: 
+257: ProposalWeights bind_proposal(Bindings& b, const artifact::Proposal& proposal,
+258:                               const TextConfig& target, const LoadOptions& options,
+259:                               std::uint32_t public_tokens) {
+260:     const auto rows = proposal.indexed ? proposal.rows : target.vocab_size;
+261:     if (rows > std::numeric_limits<std::uint32_t>::max() ||
+262:         (proposal.indexed && rows > public_tokens)) {
+263:         throw artifact::ArtifactError("proposal rows exceed the output domain");
+264:     }
+265:     ProposalWeights out;
+266:     out.rows = static_cast<std::uint32_t>(rows);
+267:     out.head = b.parameter("proposal/head", {rows, target.hidden_size},
+268:                            {std::string(options.speculative_component()) + "/final_hidden"});
+269:     if (proposal.indexed) {
+270:         out.token_ids = b.direct("proposal/token_ids", {rows}, QType::INT32);
+271:         out.global_token_ids =
+272:             b.binder.values(b.at(*out.token_ids).reference.binding, QType::INT32).integers();
+273:         std::set<std::int32_t> unique;
+274:         for (const auto id : out.global_token_ids) {
+275:             if (id < 0 || std::uint32_t(id) >= public_tokens || !unique.insert(id).second) {
+276:                 throw artifact::ArtifactError(
+277:                     "proposal token IDs must be unique and in the public domain");
+278:             }
+279:         }
+280:     }
+281:     return out;
+282: }
+283: 
+284: } // namespace ninfer::models::qwen3_5::loading

@@ -1,0 +1,152 @@
+### src/models/qwen3_5/load.cpp lines 120-270
+120:             bindings.use(out->weights.draft->output_head,
+121:                          std::string(options.speculative_component()) + "/final_hidden");
+122:     }
+123:     out->pending         = std::move(bindings.weights);
+124:     out->materialization = std::move(binder).finish(
+125:         options.overlay_vision() ? EvictableWeightPool::kChunkBytes : 1);
+126:     out->info.name       = reader.directory().metadata.value(
+127:         "name", std::string(architecture_name(text.architecture)));
+128:     out->info.metadata_json   = reader.directory().metadata.dump();
+129:     out->info.provenance_json = reader.directory().provenance.dump();
+130:     out->info.artifact_id     = reader.artifact_id();
+131:     return LoadPlan(std::move(out));
+132: }
+133: 
+134: namespace {
+135: 
+136: // What one stage's device needs whatever layers it owns, beyond weights: the CUDA context, the
+137: // workspace and graph memory of a forward pass over a full chunk. An estimate, since the Program
+138: // plans these later; it only decides how the layers are dealt out, and `--stage-layers` overrides it.
+139: constexpr std::uint64_t kStageFixedBytes = 1536ULL << 20;
+140: // What rank 0 needs on top: the round buffers, logits and sampling state that stay with the head.
+141: constexpr std::uint64_t kHeadStageFixedBytes = 1024ULL << 20;
+142: 
+143: std::uint64_t parameter_bytes(const artifact::Reader& reader, const loading::Bindings& bindings,
+144:                               WeightId id) {
+145:     std::uint64_t total = 0;
+146:     for (const auto& part : bindings.at(id).reference.binding.parts) {
+147:         total += reader.geometry(part.object).bytes;
+148:     }
+149:     return total;
+150: }
+151: 
+152: } // namespace
+153: 
+154: std::vector<std::uint32_t> default_stage_layers(const artifact::Reader& reader,
+155:                                                 LoadOptions options, const StageSizing& sizing,
+156:                                                 std::span<const std::uint64_t> free_bytes) {
+157:     if (free_bytes.size() < 2) {
+158:         throw std::invalid_argument("default stage layers need at least two devices");
+159:     }
+160:     // Bind the text model on one stage purely to size its layers.
+161:     options.ranks = 1;
+162:     options.stage_layers.clear();
+163:     const Config config = parse_config(reader.directory(), options);
+164:     const auto& text    = config.text;
+165:     artifact::Binder binder(reader);
+166:     loading::Bindings bindings(binder);
+167:     const TextWeights weights =
+168:         loading::bind_text(bindings, text, options, StagePlan(text.num_hidden_layers));
+169: 
+170:     std::vector<LayerCost> layers;
+171:     layers.reserve(weights.layers.size());
+172:     std::uint64_t layer_bytes_total = 0;
+173:     std::size_t full_attention_index = 0;
+174:     for (std::size_t layer = 0; layer < weights.layers.size(); ++layer) {
+175:         LayerCost cost;
+176:         for (const WeightId id : loading::layer_weights(weights.layers[layer])) {
+177:             cost.weight_bytes += parameter_bytes(reader, bindings, id);
+178:         }
+179:         if (text.layer_types[layer] == MixerKind::FullAttention && text.attention) {
+180:             // One page group of this layer: every plane of a page, for every KV head, as stored.
+181:             const std::size_t index = full_attention_index++;
+182:             if (!sizing.kv_layers.empty() && index >= sizing.kv_layers.size()) {
+183:                 throw std::invalid_argument("a per-layer KV spec names fewer layers than this model's full-attention layers");
+184:             }
+185:             const PagedKVStorageLayout storage = paged_kv_storage_layout(
+186:                 sizing.kv_layers.empty() ? sizing.kv_storage : sizing.kv_layers[index],
+187:                 static_cast<std::int32_t>(text.attention->head_dim));
+188:             cost.kv_bytes_per_page_group = static_cast<std::uint64_t>(kPagedKVPageSize) *
+189:                                            text.attention->num_key_value_heads *
+190:                                            storage.physical_bytes_per_token_head();
+191:         } else if (text.gdn) {
+192:             // The convolution window and the recurrent matrix of every state slot.
+193:             const auto& gdn = *text.gdn;
+194:             const std::uint64_t conv_bytes =
+195:                 gdn.conv_channels() * (gdn.linear_conv_kernel_dim - 1) * dtype_size(DType::BF16);
+196:             const std::uint64_t recurrent_bytes =
+197:                 static_cast<std::uint64_t>(gdn.linear_key_head_dim) * gdn.linear_value_head_dim *
+198:                 gdn.linear_num_value_heads *
+199:                 dtype_size(options.gdn_state_fp16 ? DType::FP16 : DType::FP32);
+200:             cost.state_bytes = sizing.state_slots * (conv_bytes + recurrent_bytes);
+201:         }
+202:         layer_bytes_total += cost.weight_bytes;
+203:         layers.push_back(cost);
+204:     }
+205: 
+206:     // The head stage keeps the embedding, the head and the final norm; MTP's layer sits with them.
+207:     std::uint64_t head_bytes = parameter_bytes(reader, bindings, weights.token_embedding) +
+208:                                parameter_bytes(reader, bindings, weights.output_head) +
+209:                                parameter_bytes(reader, bindings, weights.final_norm);
+210:     if (config.mtp && options.speculative == SpeculativeBackend::Mtp) {
+211:         head_bytes += layer_bytes_total / std::max<std::size_t>(layers.size(), 1);
+212:     }
+213:     // A resident Vision tower sits on the primary device too. An overlay tower is pinned on the
+214:     // host and borrows the head's evictable tail, which `head_bytes` already counts.
+215:     if (config.vision && options.vision && !options.overlay_vision()) {
+216:         const std::size_t first = bindings.weights.size();
+217:         (void)loading::bind_vision(bindings, *config.vision, text, artifact::Residency::Device);
+218:         for (std::size_t index = first; index < bindings.weights.size(); ++index) {
+219:             head_bytes += parameter_bytes(reader, bindings, WeightId{index});
+220:         }
+221:     }
+222:     // A DFlash draft runs entirely on the primary device; its embedding and head are the target's,
+223:     // already counted, so only the draft's own parameters are new.
+224:     if (config.draft) {
+225:         const std::size_t first = bindings.weights.size();
+226:         (void)loading::bind_draft(bindings, *config.draft, text, weights,
+227:                                   std::string(options.speculative_component()));
+228:         for (std::size_t index = first; index < bindings.weights.size(); ++index) {
+229:             head_bytes += parameter_bytes(reader, bindings, WeightId{index});
+230:         }
+231:     }
+232: 
+233:     std::vector<StageBudget> budgets;
+234:     budgets.reserve(free_bytes.size());
+235:     for (std::size_t stage = 0; stage < free_bytes.size(); ++stage) {
+236:         budgets.push_back({.available_bytes = free_bytes[stage],
+237:                            .fixed_bytes     = kStageFixedBytes +
+238:                                           (stage == 0 ? kHeadStageFixedBytes + head_bytes : 0)});
+239:     }
+240:     // The estimates above are rough. When they say nothing fits, deal the layers out evenly and let
+241:     // the Program's exact planning accept the split or report which device runs out.
+242:     const StagePlan plan = [&] {
+243:         try {
+244:             return solve_stage_plan(layers, budgets).plan;
+245:         } catch (const std::runtime_error&) {
+246:             return StagePlan::even(text.num_hidden_layers, free_bytes.size());
+247:         }
+248:     }();
+249:     std::vector<std::uint32_t> counts;
+250:     counts.reserve(plan.stages());
+251:     for (std::size_t stage = 0; stage < plan.stages(); ++stage) {
+252:         counts.push_back(plan.stage_layers(stage));
+253:     }
+254:     return counts;
+255: }
+256: 
+257: namespace {
+258: 
+259: // The device pointer of mapped page-locked Host memory (the pinned block).
+260: const void* mapped_device_pointer(const void* host, const std::string& name) {
+261:     void* mapped = nullptr;
+262:     if (cudaHostGetDevicePointer(&mapped, const_cast<void*>(host), 0) != cudaSuccess ||
+263:         mapped == nullptr) {
+264:         (void)cudaGetLastError();
+265:         throw std::runtime_error("--hot-embedding-rows: " + name +
+266:                                  " is not in mapped pinned memory");
+267:     }
+268:     return mapped;
+269: }
+270: 

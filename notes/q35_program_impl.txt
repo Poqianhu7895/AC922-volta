@@ -1,0 +1,332 @@
+### src/models/qwen3_5/program/program_impl.cpp lines 100-430
+100:         out.workspace_by_rank.push_back(make_region(device, rank, plan.workspace.general_capacity));
+101:     }
+102:     return out;
+103: }
+104: 
+105: DeviceArena make_persistent(EvictableKVPool* arena, const ProgramImpl::SuspendableStorage& region,
+106:                             std::size_t bytes) {
+107:     if (arena != nullptr) { return DeviceArena(arena->arena()); }
+108:     return region.persistent ? DeviceArena(region.persistent->span()) : DeviceArena(bytes);
+109: }
+110: 
+111: // Persistent state for the ranks beyond the first, each allocated while its own device is current
+112: // so it lands in that card's memory. Empty on one device. With suspendable storage the arenas view
+113: // its regions instead.
+114: std::vector<DeviceArena> make_rank_persistent(const DeviceContext& device,
+115:                                               const std::vector<std::size_t>& bytes_by_rank,
+116:                                               std::span<const VmmRegion> regions) {
+117:     if (bytes_by_rank.size() + 1 != device.size()) {
+118:         throw std::invalid_argument("the sequence plan does not cover every attached device");
+119:     }
+120:     std::vector<DeviceArena> out;
+121:     out.reserve(bytes_by_rank.size());
+122:     for (std::size_t index = 0; index < bytes_by_rank.size(); ++index) {
+123:         if (!regions.empty()) {
+124:             out.emplace_back(regions[index].span());
+125:             continue;
+126:         }
+127:         RankBinding bind(device, index + 1);
+128:         out.emplace_back(bytes_by_rank[index]);
+129:     }
+130:     return out;
+131: }
+132: 
+133: // Scratch for the ranks beyond the first, allocated on each rank's own device. Only the general
+134: // region is duplicated: a stage runs its layers and nothing else, so it never needs the Vision or
+135: // causal-score regions the primary card's capacity also covers.
+136: std::vector<DeviceArena> make_rank_workspaces(const DeviceContext& device,
+137:                                               std::size_t general_capacity_bytes,
+138:                                               std::span<const VmmRegion> regions) {
+139:     std::vector<DeviceArena> out;
+140:     out.reserve(device.size() - 1);
+141:     for (std::size_t rank = 1; rank < device.size(); ++rank) {
+142:         if (!regions.empty()) {
+143:             out.emplace_back(regions[rank - 1].span());
+144:             continue;
+145:         }
+146:         RankBinding bind(device, rank);
+147:         out.emplace_back(general_capacity_bytes);
+148:     }
+149:     return out;
+150: }
+151: 
+152: bool force_staged_links() {
+153:     const char* value = std::getenv("NINFER_FORCE_STAGED_LINKS");
+154:     return value != nullptr && value[0] != '\0' && value[0] != '0';
+155: }
+156: 
+157: // The state shards, boundary links and fences a forward pass across pipeline stages uses, sized for
+158: // the widest pass the Program will run.
+159: std::unique_ptr<execution::StageRuntime>
+160: make_stage_runtime(DeviceContext& device, const execution::Parameters& parameters,
+161:                    qwen3_5::StateImageDevicePool& state, const SequencePlanImpl& plan) {
+162:     const auto& text         = parameters.text;
+163:     const std::size_t stages = text.rank_count;
+164:     auto runtime             = std::make_unique<execution::StageRuntime>();
+165:     for (std::size_t shard = 0; shard < state.shard_count(); ++shard) {
+166:         runtime->state.push_back(&state.linear(shard));
+167:         runtime->state_first_layer.push_back(state.shard(shard).first_layer);
+168:     }
+169: 
+170:     const std::uint64_t columns = stage_boundary_columns(plan);
+171:     const std::size_t hidden = static_cast<std::size_t>(parameters.model.config().text.hidden_size);
+172:     const bool force_staged  = force_staged_links();
+173:     const StageLinkOptions residual{.slot_bytes   = columns * hidden * sizeof(std::uint16_t),
+174:                                     .slots        = 2,
+175:                                     .force_staged = force_staged};
+176:     // Six int32 control tensors, plus alignment. Of the six, only the position pair is ever full
+177:     // width in prefill (cache `columns`, multimodal rope `3 * columns`), so the sum stays inside
+178:     // `6 * columns`; `run_staged` checks the packed size against this slot regardless.
+179:     const StageLinkOptions control{.slot_bytes   = (6 * columns + 16) * sizeof(std::int32_t),
+180:                                    .slots        = 2,
+181:                                    .force_staged = force_staged};
+182:     for (std::size_t stage = 0; stage + 1 < stages; ++stage) {
+183:         runtime->forward.emplace_back(device, stage, stage + 1, residual);
+184:     }
+185:     runtime->back.emplace(device, stages - 1, 0, residual);
+186:     for (std::size_t stage = 1; stage < stages; ++stage) {
+187:         runtime->control.emplace_back(device, 0, stage, control);
+188:     }
+189:     // DFlash reads the hidden state after each of its feature layers in rank 0's buffers; a later
+190:     // stage owning some of them sends them back in one block per pass.
+191:     runtime->features.resize(stages - 1);
+192:     for (std::size_t stage = 1; stage < stages; ++stage) {
+193:         const std::size_t layers = stage_feature_layer_count(plan, stage);
+194:         if (layers == 0) { continue; }
+195:         runtime->features[stage - 1].emplace(
+196:             device, stage, 0,
+197:             StageLinkOptions{.slot_bytes   = layers * columns * hidden * sizeof(std::uint16_t),
+198:                              .slots        = 2,
+199:                              .force_staged = force_staged});
+200:     }
+201:     runtime->rank_fences.reserve(device.size());
+202:     for (std::size_t rank = 0; rank < device.size(); ++rank) {
+203:         runtime->rank_fences.emplace_back(device.rank(rank));
+204:     }
+205:     return runtime;
+206: }
+207: 
+208: } // namespace
+209: 
+210: ProgramImpl::ProgramImpl(const execution::Parameters& parameters_in, const SequencePlanImpl& plan,
+211:                          DeviceContext& device_in, const StartupObserver& startup_observer)
+212:     : parameters(parameters_in), device(device_in), capacity(plan.capacity),
+213:       kv_capacity(plan.kv_capacity), max_concurrency(plan.max_concurrency),
+214:       context_cache(plan.context_cache), prefill_chunk(plan.prefill_chunk),
+215:       prefill_tail_floor(plan.prefill_tail_floor),
+216:       progress_anchor_tokens(plan.progress_anchor_tokens),
+217:       progress_anchors_shared(plan.progress_anchors_shared),
+218:       draft_window(plan.draft_window),
+219:       max_verify_drafts(detail::max_verify_drafts(plan.round_shapes)),
+220:       ngram_draft_tokens(plan.ngram_draft_tokens), ngram_min_match(plan.ngram_min_match),
+221:       adaptive_draft_tokens(plan.adaptive_draft_tokens),
+222:       mtp_batch_window(plan.mtp_batch_window),
+223:       speculative_backend(plan.speculative_backend), relaxed_drafting(plan.relaxed_drafting),
+224:       relaxed_tokens(plan.relaxed_drafting
+225:                          ? frontend::relaxed_drafting_tokens(*parameters_in.model.resources().tokenizer)
+226:                          : frontend::RelaxedDraftingTokens{}),
+227:       kv_storage(plan.kv_storage), kv_layers(plan.kv_layers), proposal_head(plan.proposal_head),
+228:       vision_enabled(plan.features.vision), use_cuda_graph(plan.use_cuda_graph),
+229:       causal_scoring(plan.causal_scoring), kv_payload_bytes(plan.persistent.kv_payload_bytes),
+230:       graph_allowance_bytes(plan.graph_allowance_bytes), workspace_plan(plan.workspace),
+231:       kv_arena(make_kv_arena(device_in, parameters_in, plan)),
+232:       suspendable(make_suspendable_storage(device_in, parameters_in, plan, kv_arena != nullptr)),
+233:       persistent(make_persistent(kv_arena.get(), suspendable, plan.persistent.bytes)),
+234:       persistent_by_rank(make_rank_persistent(device_in, plan.persistent.extra_rank_bytes,
+235:                                               suspendable.persistent_by_rank)),
+236:       workspace_storage(suspendable.workspace ? DeviceArena(suspendable.workspace->span())
+237:                                               : DeviceArena(plan.workspace.capacity)),
+238:       workspace_storage_by_rank(make_rank_workspaces(device_in, plan.workspace.general_capacity,
+239:                                                      suspendable.workspace_by_rank)),
+240:       work(DeviceSpan{workspace_storage.base(), plan.workspace.general_capacity}),
+241:       compute_streams(RankStreams::compute(device_in)),
+242:       transfer_streams(RankStreams::transfer(device_in)),
+243:       round_host(plan.causal_scoring
+244:                      ? std::nullopt
+245:                      : std::make_optional<PinnedHostBuffer>(sizeof(qwen3_5::PrefillRoundHost))),
+246:       score_logprobs_host(plan.causal_scoring ? std::make_optional<PinnedHostBuffer>(
+247:                                                     kCausalScoreTile * sizeof(float))
+248:                                               : std::nullopt),
+249:       score_decode_host(plan.scoring_decode_window != 0
+250:                             ? std::make_optional<PinnedHostBuffer>(
+251:                                   sizeof(qwen3_5::ScoreDecodeIngress) +
+252:                                   qwen3_5::kScoreDecodeMaximumWidth * sizeof(float))
+253:                             : std::nullopt),
+254:       score_decode_logits_host(
+255:           plan.scoring_decode_window != 0
+256:               ? std::make_optional<PinnedHostBuffer>(
+257:                     static_cast<std::size_t>(parameters_in.model.config().text.vocab_size) *
+258:                     plan.scoring_decode_window * sizeof(std::uint16_t))
+259:               : std::nullopt),
+260:       ordinary_host(
+261:           !plan.causal_scoring && (plan.speculative_backend == SpeculativeBackend::None ||
+262:                                    detail::mtp_plain_rounds(plan))
+263:               ? std::make_optional<PinnedHostBuffer>(sizeof(qwen3_5::OrdinaryDecodeIngress) +
+264:                                                      sizeof(qwen3_5::OrdinaryDecodeEgress))
+265:               : std::nullopt),
+266:       mtp_host(plan.speculative_backend == SpeculativeBackend::Mtp
+267:                    ? std::make_optional<PinnedHostBuffer>(sizeof(qwen3_5::MtpDecodeIngress) +
+268:                                                           sizeof(qwen3_5::MtpDecodeEgress))
+269:                    : std::nullopt),
+270:       dflash_host(is_masked_draft_backend(plan.speculative_backend)
+271:                       ? std::make_optional<PinnedHostBuffer>(sizeof(qwen3_5::DFlashDecodeIngress) +
+272:                                                              sizeof(qwen3_5::DFlashDecodeEgress) +
+273:                                                              sizeof(qwen3_5::DFlashPrefillIngress))
+274:                       : std::nullopt),
+275:       context_source_ready_(device_in), context_completion_(device_in),
+276:       context_transfer_timers_{CudaEventTimer(device_in, device_in.transfer_stream),
+277:                                CudaEventTimer(device_in, device_in.transfer_stream),
+278:                                CudaEventTimer(device_in, device_in.transfer_stream)},
+279:       prefill_gpu_timer_(device_in) {
+280:     if (&parameters != plan.parameters || parameters.model.options() != plan.features) {
+281:         throw std::invalid_argument("Program parameters do not match the frozen sequence plan");
+282:     }
+283:     if (workspace_plan.general_capacity == 0 ||
+284:         workspace_plan.vision.has_value() != vision_enabled ||
+285:         causal_scoring != plan.persistent.score_hidden.has_value() ||
+286:         causal_scoring != (workspace_plan.causal_score != 0) ||
+287:         workspace_plan.vision_resident == plan.features.overlay_vision() ||
+288:         (workspace_plan.vision && workspace_plan.vision_resident &&
+289:          workspace_plan.vision->general_capacity_bytes != workspace_plan.general_capacity)) {
+290:         throw std::invalid_argument("Qwen3.5 workspace plan does not match startup features");
+291:     }
+292:     if (plan.features.overlay_vision()) {
+293:         EvictableWeightPool* const pool = parameters.model.weight_pool();
+294:         if (pool == nullptr || !parameters.model.vision_overlay() || !workspace_plan.vision ||
+295:             workspace_plan.vision_bridge_bytes == 0 ||
+296:             workspace_plan.vision_bridge_offset + workspace_plan.vision_bridge_bytes >
+297:                 workspace_storage.capacity()) {
+298:             throw std::invalid_argument("overlay Vision assets are incomplete");
+299:         }
+300:         vision_broker.emplace(device, *pool);
+301:         // One slot per lane is pinned up front. A resumed lane briefly holds a replay session, a
+302:         // prefill session and the session it replaces; those extra slots are pinned on demand.
+303:         vision_results.emplace(max_concurrency, 3U * max_concurrency,
+304:                                workspace_plan.vision->handoff_capacity_bytes);
+305:     }
+306:     if (parameters.text.rank_count != device.size()) {
+307:         throw std::invalid_argument("the model's pipeline stages do not match the attached devices");
+308:     }
+309:     if (plan.numeric_tripwire.enabled) {
+310:         if (device.size() != 1) {
+311:             throw std::invalid_argument(
+312:                 "--numeric-tripwire does not support a model split over several devices");
+313:         }
+314:         // The CLI parsers check this too; EngineOptions is public, so reject it here at startup
+315:         // rather than on the first decode (or graph capture). +infinity is allowed.
+316:         if (std::isnan(plan.numeric_tripwire.abs_limit) || !(plan.numeric_tripwire.abs_limit > 0.0F)) {
+317:             throw std::invalid_argument("numeric tripwire abs_limit must be positive");
+318:         }
+319:         tripwire          = std::make_unique<execution::NumericTripwire>(plan.numeric_tripwire.abs_limit);
+320:         tripwire_listener = plan.numeric_tripwire.listener;
+321:     }
+322:     // From here one workspace arena serves every rank: the layer loop switches it alongside the
+323:     // device, and every workspace call site is unchanged.
+324:     for (DeviceArena& rank_storage : workspace_storage_by_rank) {
+325:         work.attach_rank_storage(DeviceSpan{rank_storage.base(), workspace_plan.general_capacity});
+326:     }
+327:     const DeviceSpan backing = persistent.alloc_bytes(plan.persistent.bytes, 256);
+328:     // Every rank's persistent memory, in rank order: rank 0's is `backing`.
+329:     std::vector<DeviceSpan> backings{backing};
+330:     for (std::size_t index = 0; index < persistent_by_rank.size(); ++index) {
+331:         backings.push_back(
+332:             persistent_by_rank[index].alloc_bytes(plan.persistent.extra_rank_bytes[index], 256));
+333:     }
+334:     decoder      = std::make_unique<qwen3_5::DecoderState>(backings, plan.persistent.decoder);
+335:     state_images = std::make_unique<StateImageDevicePool>(backings, plan.persistent.state_images);
+336:     if (plan.persistent.extra_replay_records.size() + 1 !=
+337:         (plan.persistent.replay_records ? state_images->shard_count() : 1)) {
+338:         throw std::logic_error("ReplaySSM records do not cover every StateImage shard");
+339:     }
+340:     if (plan.persistent.replay_records) {
+341:         // Each shard records and folds only its own layers, in its own device's memory.
+342:         replay_records.emplace(backings[state_images->shard(0).rank],
+343:                                *plan.persistent.replay_records);
+344:         replay_fold.emplace(*replay_records, state_images->linear(0).all_layers_view());
+345:         for (std::size_t shard = 1; shard < state_images->shard_count(); ++shard) {
+346:             extra_replay_records.push_back(std::make_unique<GdnReplayRecords>(
+347:                 backings[state_images->shard(shard).rank],
+348:                 plan.persistent.extra_replay_records.at(shard - 1)));
+349:             extra_replay_fold.push_back(std::make_unique<ops::GdnReplayFoldPlan>(
+350:                 *extra_replay_records.back(), state_images->linear(shard).all_layers_view()));
+351:         }
+352:         for (const SpeculativeRoundShape& shape : plan.round_shapes) {
+353:             if (shape.verify_drafts == max_verify_drafts ||
+354:                 round_replay_records(shape.verify_drafts) != nullptr) {
+355:                 continue;
+356:             }
+357:             if (state_images->shard_count() != 1) {
+358:                 throw std::logic_error("pipeline stages verify every round at one width");
+359:             }
+360:             GdnReplayRecords narrowed =
+361:                 replay_records->narrowed(static_cast<std::int32_t>(shape.verify_drafts + 1U));
+362:             ops::GdnReplayFoldPlan fold(narrowed, state_images->linear(0).all_layers_view());
+363:             narrow_replay_views.push_back(NarrowReplayView{narrowed, std::move(fold)});
+364:         }
+365:     }
+366:     for (const SpeculativeRoundShape& shape : plan.round_shapes) {
+367:         round_families.push_back(SpeculativeRoundFamily{.shape = shape});
+368:     }
+369:     draft_window_selector = DraftWindowSelector(adaptive_draft_tokens, draft_window);
+370:     if (parameters.text.split_execution()) {
+371:         stage_runtime = make_stage_runtime(device, parameters, *state_images, plan);
+372:         if (replay_records) {
+373:             stage_runtime->replay.push_back(&*replay_records);
+374:             for (const auto& records : extra_replay_records) {
+375:                 stage_runtime->replay.push_back(records.get());
+376:             }
+377:         }
+378:     }
+379:     if (plan.persistent.dflash) {
+380:         auto* local = state_images->dflash_local();
+381:         if (!local) { throw std::logic_error("DFlash StateImage has no local state"); }
+382:         dflash.emplace(backing, *plan.persistent.dflash, *local);
+383:     }
+384:     std::size_t host_bytes = plan.context_cache.host_capacity_bytes.value();
+385:     std::vector<HostKVPageLayout> layouts{
+386:         plan_host_kv_page_layout(decoder->text_kv.page_pool().geometry())};
+387:     text_host_kv_page_stride = layouts.front().page_stride;
+388:     if (const auto* backend = backend_kv_cache()) {
+389:         auto layout                 = plan_host_kv_page_layout(backend->page_pool().geometry());
+390:         backend_host_kv_page_stride = layout.page_stride;
+391:         if (layout != layouts.front()) { layouts.push_back(std::move(layout)); }
+392:     }
+393:     std::size_t minimum_stride    = state_images->host_layout().image_bytes;
+394:     std::size_t minimum_kv_stride = layouts.front().page_stride;
+395:     for (const auto& layout : layouts) {
+396:         minimum_stride    = std::min(minimum_stride, layout.page_stride);
+397:         minimum_kv_stride = std::min(minimum_kv_stride, layout.page_stride);
+398:     }
+399:     // The Host context arena is pinned at its full size on every platform. This fork used to clamp
+400:     // it on Windows to (free VRAM - 1 GiB) / 2, after a measurement where the largest single
+401:     // cudaMallocHost tracked free VRAM (WDDM charging pinned memory to the card). That coupling
+402:     // is gone on current drivers: on an RTX 3090 with driver 616.64, 22,528 MiB resident on the
+403:     // device and 804 MiB free, cudaHostAlloc pinned 16 GiB in one allocation and 32 GiB in 1 GiB
+404:     // chunks, reported free VRAM fell by a fixed ~0.5 GiB, and a further 512 MiB cudaMalloc still
+405:     // succeeded. The clamp had shrunk the 27B profiles' host tier to a few hundred MiB for nothing.
+406:     const auto checked_count = [](std::uint64_t value) {
+407:         if (value > std::numeric_limits<std::uint32_t>::max()) {
+408:             throw std::overflow_error("context resource descriptor capacity exceeds uint32");
+409:         }
+410:         return static_cast<std::uint32_t>(value);
+411:     };
+412:     const auto logical_states = checked_count(state_images->slot_count() +
+413:                                               host_bytes / state_images->host_layout().image_bytes);
+414:     // One immutable image can serve private replay, an explicit anchor, a public view and an
+415:     // exact-hit endpoint. Alias descriptors are bounded separately from physical state slots.
+416:     checkpoints.resize(checked_count(4ULL * logical_states + 2ULL * max_concurrency));
+417:     const auto address_capacity = checked_count(checkpoints.size() + max_concurrency + 2U);
+418:     const std::size_t pause_reserve = plan.context_cache.host_pause_reserve_bytes;
+419:     if (pause_reserve && pause_reserve >= host_bytes) {
+420:         throw std::invalid_argument(
+421:             "--host-pause-reserve-mib must be smaller than the Host context capacity "
+422:             "(--host-context-mib or --auto-host-cache), and needs one");
+423:     }
+424:     // A reserve that cannot hold one state image can never take a snapshot.
+425:     if (pause_reserve && pause_reserve < state_images->host_layout().image_bytes) {
+426:         throw std::invalid_argument(
+427:             "--host-pause-reserve-mib must hold at least one state image (" +
+428:             std::to_string((state_images->host_layout().image_bytes + (1U << 20) - 1) >> 20) +
+429:             " MiB for this model)");
+430:     }

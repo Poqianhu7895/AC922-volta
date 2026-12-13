@@ -1,0 +1,1235 @@
+ninja: warning: premature end of file; recovering
+[1/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/q8/shapes/n34816_k5120.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[2/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/linear/q8/shapes/n5120_k4608.cpp.o
+[3/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/q8/shapes/n14336_k5120.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[4/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/q8/shapes/n248320_k5120.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[5/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/q8/q8_mma.cu.o
+[6/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/linear/q8/shapes/n9216_k2048.cpp.o
+[7/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/q8/shapes/n5120_k25600.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[8/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/linear/t2/t2_dispatch.cpp.o
+[9/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/q8/shapes/n5120_k10240.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[10/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/t2/t2_rowsplit_gemm_mma.cu.o
+[11/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/q8/shapes/n12288_k2560.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[12/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/q8/shapes/n10240_k2560.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[13/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/t2/t2_rowsplit_gemm_simt.cu.o
+[14/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/t2/t2_rowsplit_gemv.cu.o
+[15/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/t2/t2_small_t_mma.cu.o
+[16/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/q8/shapes/n16384_k2560.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[17/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/bf16/bf16_linear_add_plan.cpp.o
+[18/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/q8/shapes/n2048_k4096.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[19/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/bf16/bf16_linear_add_decode.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/bf16/bf16_a16_sliced_k_mma.cuh(141): warning #128-D: loop is not reachable
+          for (int k_step = 0; k_step < kMmaK / 16; ++k_step) {
+          ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+[20/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/q8/shapes/n6144_k5120.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[21/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/nvfp4/nvfp4_linear_add_plan.cpp.o
+[22/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/t2/t2_small_t_v2.cu.o
+[23/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/bf16/bf16_linear_add_small_t.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/bf16/bf16_a16_sliced_k_mma.cuh(141): warning #128-D: loop is not reachable
+          for (int k_step = 0; k_step < kMmaK / 16; ++k_step) {
+          ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+[24/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/fp8/fp8_linear_add_plan.cpp.o
+[25/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/bf16/bf16_linear_add_gemm_mma.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/bf16/bf16_a16_sliced_k_mma.cuh(141): warning #128-D: loop is not reachable
+          for (int k_step = 0; k_step < kMmaK / 16; ++k_step) {
+          ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear_add/bf16/bf16_linear_add_gemm_mma.cu(29): warning #177-D: variable "data" was declared but never referenced
+      auto* data = static_cast<__nv_bfloat16*>(residual.data);
+            ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+[26/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/t2/t2_a8.cu.o
+[27/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/q8/shapes/n5120_k6144.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[28/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/q8/shapes/n5120_k17408.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[29/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/nvfp4/shapes/n5120_k6144.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[30/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/nvfp4/shapes/n14336_k5120.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[31/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/nvfp4/shapes/n16384_k5120.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[32/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/q5/q5_linear_add_plan.cpp.o
+[33/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/nvfp4/shapes/n248320_k5120.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[34/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/nvfp4/shapes/n34816_k5120.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[35/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/q5/q5_linear_add_small_t.cu.o
+[36/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/q5/q5_linear_add_gemm_mma.cu.o
+[37/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/fp8/fp8_linear_add_a16.cu.o
+[38/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/q8/q8_linear_add_plan.cpp.o
+[39/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/wrapper/linear_add.cpp.o
+[40/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/fp8/fp8_linear_add_decode.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+[41/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/q8/q8_linear_add_gemm_simt.cu.o
+[42/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/linear_attention/gated_delta_net/gated_delta_net.cpp.o
+[43/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/linear_attention/gated_delta_net/replay.cpp.o
+[44/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_attention/gated_delta_net/state_convert.cu.o
+[45/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/q8/q8_linear_add_gemm_grouped.cu.o
+[46/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/linear_attention/kimi_delta_attention/kimi_delta_attention.cpp.o
+[47/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_attention/gated_delta_net/chunked/prepare.cu.o
+[48/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_attention/gated_delta_net/chunked/volta_chunked.cu.o
+[49/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_attention/kimi_delta_attention/chunked/prepare.cu.o
+[50/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_attention/gated_delta_net/chunked/recurrence.cu.o
+[51/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/nvfp4/shapes/n5120_k17408.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[52/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_attention/kimi_delta_attention/recurrent.cu.o
+[53/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/q4/q4_a16_gemv.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[54/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/linear_pair/q8/q8_pair_plan.cpp.o
+[55/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/wrapper/linear_pair.cpp.o
+[56/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_attention/gated_delta_net/recurrent.cu.o
+[57/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/q8/shapes/n2048_k16384.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[58/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/linear_swiglu/q4/q4_linear_swiglu_plan.cpp.o
+[59/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_attention/kimi_delta_attention/chunked/recurrence.cu.o
+[60/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_pair/q8/q8_pair_decode.cu.o
+[61/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_swiglu/q4a8/q4a8_linear_swiglu.cu.o
+[62/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_swiglu/q4/q4_linear_swiglu_gemm_mma.cu.o
+[63/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/q5/q5_linear_add_sliced_k_mma.cu.o
+[64/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/linear_swiglu/nvfp4/nvfp4_linear_swiglu_plan.cpp.o
+[65/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_pair/q8/q8_pair_gemm_mma.cu.o
+[66/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_swiglu/q4cublas/w4_cublas_prefill.cu.o
+[67/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/linear_swiglu/fp8/fp8_linear_swiglu_plan.cpp.o
+[68/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_swiglu/fp8/fp8_linear_swiglu_decode.cu.o
+[69/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_swiglu/q4a8/a8_linear_add.cu.o
+[70/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_swiglu/q8/q8_linear_swiglu_decode.cu.o
+[71/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_swiglu/nvfp4/nvfp4_linear_swiglu_matrix.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+[72/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/linear_swiglu/q8/q8_linear_swiglu_plan.cpp.o
+[73/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/wrapper/linear_swiglu.cpp.o
+[74/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_rows/linear_rows.cu.o
+[75/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/linear_topk/linear_topk.cpp.o
+[76/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_swiglu/fp8/fp8_linear_swiglu_a16.cu.o
+[77/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_swiglu/q8/q8_dflash2_linear_swiglu.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[78/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_topk/q8_m64.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+[79/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/q8/shapes/n6144_k2560.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[80/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_topk/fp8.cu.o
+[81/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_topk/fp8_m64.cu.o
+[82/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_topk/q8.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+[83/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_topk/merge.cu.o
+[84/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_topk/t2.cu.o
+[85/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_topk/q4_m64.cu.o
+[86/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/offloaded_sparse_moe/cpu/expert_avx2.cpp.o
+[87/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_topk/q4.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[88/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/offloaded_sparse_moe/cpu/expert_team.cpp.o
+[89/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/offloaded_sparse_moe/cpu/miss_service.cpp.o
+[90/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/moe_mix/moe_mix.cu.o
+[91/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/nvfp4/nvfp4_linear_add_small_t.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[92/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/nvfp4/nvfp4_linear_add_decode.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[93/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_swiglu/nvfp4/nvfp4_linear_swiglu_decode.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[94/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/ple/ple.cu.o
+[95/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/attention_rows/attention_rows.cu.o
+[96/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/position_selection/weighted_relu_dot_scores.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/position_selection/weighted_relu_dot_scores.cu(120): warning #177-D: variable "ninfer::ops::<unnamed>::kMmaMinColumns" was declared but never referenced
+  constexpr int kMmaMinColumns = 8;
+                ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+[97/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/position_selection/top_k_positions.cu.o
+[98/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/nvfp4/nvfp4_linear_add_a16.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[99/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/requantize/requantize_iq4_xs.cu.o
+[100/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/projection_fp32/projection_q8.cu.o
+[101/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/qsa/qsa.cpp.o
+[102/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_pair/q8/q8_pair_gemm_concat.cu.o
+[103/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_swiglu/q8/q8_linear_swiglu_gemm_mma.cu.o
+[104/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/projection_fp32/projection_fp32.cu.o
+[105/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_swiglu/nvfp4/nvfp4_linear_swiglu_small_t.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[106/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/qsa/prep.cu.o
+[107/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/qsa/select_tiled.cu.o
+[108/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/rmsnorm_rope/rmsnorm_rope.cpp.o
+[109/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/qsa/select_sliced.cu.o
+[110/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/rmsnorm_rope/launch.cu.o
+[111/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/rope_pairs/rope_pairs.cu.o
+[112/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/rows/rows.cu.o
+[113/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/qsa/attention_split.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/qsa/attention_split.cu(166): warning #128-D: loop is not reachable
+      for (int j = 0; j < 8; ++j) {
+      ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/qsa/attention_split.cu(166): warning #128-D: loop is not reachable
+      for (int j = 0; j < 8; ++j) {
+      ^
+          detected during:
+            instantiation of "void ninfer::ops::detail::<unnamed>::attention_kernel<Stages,kHq,kHkv>(const ninfer::ops::detail::<unnamed>::bf16 *, const int32_t *, const int32_t *, const int32_t *, ninfer::ops::detail::<unnamed>::Planes, float, int, float *, ninfer::ops::detail::<unnamed>::bf16 *) [with Stages=2, kHq=24, kHkv=2]" at line 1103
+            instantiation of "void ninfer::ops::detail::<unnamed>::launch_attention<Stages,kHq,kHkv>(const dim3 &, const ninfer::ops::detail::<unnamed>::bf16 *, const int32_t *, const int32_t *, const int32_t *, const ninfer::ops::detail::<unnamed>::Planes &, float, int, float *, ninfer::ops::detail::<unnamed>::bf16 *, cudaStream_t) [with Stages=2, kHq=24, kHkv=2]" at line 1142
+            instantiation of "void ninfer::ops::detail::<unnamed>::launch_split<kHq,kHkv>(const ninfer::Tensor &, const ninfer::Tensor &, const ninfer::Tensor &, const ninfer::Tensor &, float, const ninfer::ops::detail::<unnamed>::Planes &, const ninfer::ops::detail::QsaAttentionPlan &, float *, ninfer::Tensor &, cudaStream_t) [with kHq=24, kHkv=2]" at line 1198
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/qsa/attention_split.cu(79): warning #177-D: function "ninfer::ops::detail::<unnamed>::codes_to_half2" was declared but never referenced
+                            unsigned codes_to_half2(unsigned biased, unsigned selector) {
+                                     ^
+
+[114/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/short_conv/short_conv.cu.o
+[115/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/offloaded_sparse_moe/cuda/expert_hmma_sm70.cu.o
+[116/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/qsa/attention_wide.cu.o
+[117/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/causal_cache/bf16/plan.cpp.o
+[118/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/packed/packed_softmax_attention.cpp.o
+[119/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/offloaded_sparse_moe/cuda/wide_expert.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/wide_expert.cu(789): warning #177-D: variable "hi" was declared but never referenced
+                          int lo[kT][4], hi[kT][4];
+                                         ^
+          detected during:
+            instantiation of "void ninfer::ops::offloaded_moe::wide::<unnamed>::wide_gate_up_kernel<F,kLayout>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::offloaded_moe::wide::Geometry, int, const uint8_t *const *, const int32_t *, const int32_t *, int, const int8_t *, float *) [with F=ninfer::QType::GGML_IQ2_XXS, kLayout=1]" at line 927
+            instantiation of "void ninfer::ops::offloaded_moe::wide::<unnamed>::launch_gate_up_layout<F,kLayout>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::offloaded_moe::wide::Geometry &, int, const uint8_t *const *, const ninfer::ops::offloaded_moe::wide::Workspace &, int, int, float *, cudaStream_t) [with F=ninfer::QType::GGML_IQ2_XXS, kLayout=1]" at line 946
+            instantiation of "void ninfer::ops::offloaded_moe::wide::<unnamed>::launch_gate_up<F>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::offloaded_moe::wide::Geometry &, int, const uint8_t *const *, const ninfer::ops::offloaded_moe::wide::Workspace &, int, int, float *, cudaStream_t) [with F=ninfer::QType::GGML_IQ2_XXS]" at line 1048
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/wide_expert.cu(188): warning #177-D: function "ninfer::ops::offloaded_moe::wide::<unnamed>::cp_async4" was declared but never referenced
+                            void cp_async4(void* dst, const void* src, bool valid) {
+                                 ^
+
+[120/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/causal_cache/causal_softmax_attention.cpp.o
+[121/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/projection_fp32/projection_fp32_ggml.cu.o
+[122/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/q4/q4_linear_add.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[123/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/context/context_softmax_attention.cpp.o
+[124/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/sliding_window/sliding_window_attention.cpp.o
+[125/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/tensor_core_fp32/tensor_core_fp32.cu.o
+[126/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/qsa/attention_wide_hmma.cu.o
+[127/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/packed/launch.cu.o
+[128/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/causal_cache/small_t.cu.o
+[129/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/q8/q8_linear_add_gemm_mma.cu.o
+[130/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/q5/q5_linear_add_gemm_simt.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[131/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_swiglu/q4/q4_linear_swiglu_gemv.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[132/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/relative_bias_attention/relative_bias_attention.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/relative_bias_attention/relative_bias_attention.cu(76): warning #177-D: function "ninfer::ops::<unnamed>::ValueLanes<false, 1>::widen" was declared but never referenced
+                static void widen(Word w, float (&v)[1]) { v[0] = w; }
+                            ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/relative_bias_attention/relative_bias_attention.cu(68): warning #177-D: function "ninfer::ops::<unnamed>::ValueLanes<false, 4>::widen" was declared but never referenced
+                static void widen(Word w, float (&v)[4]) { v[0] = w.x, v[1] = w.y, v[2] = w.z, v[3] = w.w; }
+                            ^
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/relative_bias_attention/relative_bias_attention.cu(64): warning #177-D: function "ninfer::ops::<unnamed>::ValueLanes<true, 1>::widen" was declared but never referenced
+                static void widen(Word w, float (&v)[1]) { v[0] = __half2float(w); }
+                            ^
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/relative_bias_attention/relative_bias_attention.cu(49): warning #177-D: function "ninfer::ops::<unnamed>::ValueLanes<true, 4>::widen" was declared but never referenced
+                static void widen(Word w, float (&v)[4]) {
+                            ^
+
+[133/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/moe_situ/moe_situ.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/moe_situ/moe_situ.cu(752): warning #174-D: expression has no effect
+          rows.dot<1>(x, 0, lut, stage + warp * kStageWords, dots);
+                      ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/moe_situ/moe_situ.cu(791): warning #174-D: expression has no effect
+          rows.dot<1>(a, 0, lut, stage + warp * kStageWords, dots);
+                      ^
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/moe_situ/moe_situ.cu(885): warning #174-D: expression has no effect
+              rows.dot<1>(x, 0, lut, stage + warp * kStageWords, dots);
+                          ^
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/moe_situ/moe_situ.cu(917): warning #174-D: expression has no effect
+              rows.dot<1>(x, 0, lut, stage + warp * kStageWords, dots);
+                          ^
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/moe_situ/moe_situ.cu(885): warning #174-D: expression has no effect
+              rows.dot<1>(x, 0, lut, stage + warp * kStageWords, dots);
+                          ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/moe_situ/moe_situ.cu(917): warning #174-D: expression has no effect
+              rows.dot<1>(x, 0, lut, stage + warp * kStageWords, dots);
+                          ^
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/moe_situ/moe_situ.cu(752): warning #174-D: expression has no effect
+          rows.dot<1>(x, 0, lut, stage + warp * kStageWords, dots);
+                      ^
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/moe_situ/moe_situ.cu(791): warning #174-D: expression has no effect
+          rows.dot<1>(a, 0, lut, stage + warp * kStageWords, dots);
+                      ^
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/moe_situ/moe_situ.cu(320): warning #177-D: function "ninfer::ops::<unnamed>::quotient" was declared but never referenced
+                            int quotient(int n, std::uint32_t magic) {
+                                ^
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/moe_situ/moe_situ.cu(323): warning #177-D: function "ninfer::ops::<unnamed>::magic_for" was declared but never referenced
+                            std::uint32_t magic_for(int d) { return d == 1 ? 0U : 0xFFFFFFFFU / static_cast<std::uint32_t>(d) + 1U; }
+                                          ^
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/moe_situ/moe_situ.cu(371): warning #177-D: function "ninfer::ops::<unnamed>::lane_of" was declared but never referenced
+                            float lane_of(const float4& v, int i) { return i == 0 ? v.x : i == 1 ? v.y : i == 2 ? v.z : v.w; }
+                                  ^
+
+[134/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_pair/q8/q8_pair_gemm_splitk.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+[135/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/q8/q8_linear_add_gemm_capacity.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[136/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/sliding_window/launch.cu.o
+[137/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/causal_cache/prompt.cu.o
+[138/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/gdn_input_proj/q4_q5/q4_q5_gdn_input_independent.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[139/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/causal_cache/prompt_fp8.cu.o
+[140/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/causal_cache/small_t_i8_g24_t4.cu.o
+[141/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/offloaded_sparse_moe/cuda/moe_layer.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q2_0, NC=1]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q2_0, NC=1]" at line 1428
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=1]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=1, P=true]" at line 1516
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ4_NL, NC=1]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ4_NL, NC=1]" at line 1429
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=1]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=1, P=true]" at line 1516
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q8_0, NC=1]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q8_0, NC=1]" at line 1433
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=1]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=1, P=true]" at line 1516
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ3_XXS, NC=1]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ3_XXS, NC=1]" at line 1447
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=1]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=1, P=true]" at line 1516
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ3_S, NC=1]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ3_S, NC=1]" at line 1448
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=1]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=1, P=true]" at line 1516
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ4_XS, NC=1]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ4_XS, NC=1]" at line 1449
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=1]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=1, P=true]" at line 1516
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q4_K, NC=1]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q4_K, NC=1]" at line 1450
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=1]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=1, P=true]" at line 1516
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q5_K, NC=1]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q5_K, NC=1]" at line 1451
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=1]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=1, P=true]" at line 1516
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q6_K, NC=1]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q6_K, NC=1]" at line 1452
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=1]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=1, P=true]" at line 1516
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q2_0, NC=4]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q2_0, NC=4]" at line 1428
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=4]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=4, P=true]" at line 1519
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ4_NL, NC=4]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ4_NL, NC=4]" at line 1429
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=4]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=4, P=true]" at line 1519
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q8_0, NC=4]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q8_0, NC=4]" at line 1433
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=4]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=4, P=true]" at line 1519
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ3_XXS, NC=4]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ3_XXS, NC=4]" at line 1447
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=4]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=4, P=true]" at line 1519
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ3_S, NC=4]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ3_S, NC=4]" at line 1448
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=4]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=4, P=true]" at line 1519
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ4_XS, NC=4]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ4_XS, NC=4]" at line 1449
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=4]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=4, P=true]" at line 1519
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q4_K, NC=4]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q4_K, NC=4]" at line 1450
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=4]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=4, P=true]" at line 1519
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q5_K, NC=4]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q5_K, NC=4]" at line 1451
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=4]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=4, P=true]" at line 1519
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q6_K, NC=4]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q6_K, NC=4]" at line 1452
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=4]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=4, P=true]" at line 1519
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q2_0, NC=8]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q2_0, NC=8]" at line 1428
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=8]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=8, P=true]" at line 1522
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ4_NL, NC=8]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ4_NL, NC=8]" at line 1429
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=8]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=8, P=true]" at line 1522
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q8_0, NC=8]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q8_0, NC=8]" at line 1433
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=8]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=8, P=true]" at line 1522
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ3_XXS, NC=8]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ3_XXS, NC=8]" at line 1447
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=8]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=8, P=true]" at line 1522
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ3_S, NC=8]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ3_S, NC=8]" at line 1448
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=8]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=8, P=true]" at line 1522
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ4_XS, NC=8]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_IQ4_XS, NC=8]" at line 1449
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=8]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=8, P=true]" at line 1522
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q4_K, NC=8]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q4_K, NC=8]" at line 1450
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=8]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=8, P=true]" at line 1522
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q5_K, NC=8]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q5_K, NC=8]" at line 1451
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=8]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=8, P=true]" at line 1522
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/offloaded_sparse_moe/cuda/moe_layer.cu(1332): warning #128-D: loop is not reachable
+          for (int half = 0; half < 2; ++half) {
+          ^
+          detected during:
+            instantiation of "void ninfer::ops::<unnamed>::down_kernel<Dm,D,NC>(ninfer::ops::MoeDispatch, ninfer::ops::MoeExpertSource, ninfer::ops::<unnamed>::Geometry, const uint8_t *const *, const int32_t *, int, const float *, ninfer::ops::<unnamed>::bf16 *) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q6_K, NC=8]" at line 1400
+            instantiation of "void ninfer::ops::<unnamed>::launch_down<Dm,D,NC>(const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, D=ninfer::QType::GGML_Q6_K, NC=8]" at line 1452
+            instantiation of "void ninfer::ops::<unnamed>::launch_down_format<Dm,NC>(ninfer::QType, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, const uint8_t *const *, const int32_t *, int, int, const float *, ninfer::ops::<unnamed>::bf16 *, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, NC=8]" at line 1505
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_nc<Dm,F,NC,P>(ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, NC=8, P=true]" at line 1522
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_columns<Dm,F,P>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, __nv_bool, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S, P=true]" at line 1534
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass_format<Dm,F>(int, ninfer::QType, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims, F=ninfer::QType::GGML_IQ2_S]" at line 1571
+            instantiation of "void ninfer::ops::<unnamed>::launch_pass<Dm>(ninfer::QType, ninfer::QType, int, const ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, const ninfer::ops::<unnamed>::Geometry &, int, const uint8_t *const *, const int32_t *, int, int, float *, ninfer::ops::<unnamed>::bf16 *, const ninfer::ops::<unnamed>::PrecastInput &, cudaStream_t) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2444
+            instantiation of "void ninfer::ops::<unnamed>::narrow_shape_passes<Dm>(const ninfer::ops::offloaded_moe::RecordGeometry &, const ninfer::Tensor &, const ninfer::ops::MoeDispatch &, const ninfer::ops::MoeExpertSource &, int32_t, int32_t, void *, ninfer::Tensor &, cudaStream_t, __nv_bool, ninfer::ops::MoeA8Input) [with Dm=ninfer::ops::<unnamed>::Qwen4A3bDims]" at line 2531
+
+[142/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_pool/softmax_pool.cu.o
+[143/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/causal_cache/prompt_nvfp4.cu.o
+[144/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/sparse_moe/decode/sparse_moe_decode_plan.cpp.o
+[145/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/context/launch.cu.o
+[146/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/sparse_moe/decode/sparse_moe_decode_kernels.cu.o
+[147/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/attn_input_proj/q4_q5/q4_q5_attn_input_small_t.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[148/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/causal_cache/prompt_k8v4.cu.o
+[149/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/sparse_moe/small_t/sparse_moe_small_t_plan.cpp.o
+[150/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/causal_cache/small_t_i8_g16_t4.cu.o
+[151/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/sparse_moe/prefill/sparse_moe_prefill_plan.cpp.o
+[152/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/sparse_moe/prefill/sparse_moe_prefill_hmma_sm70.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/sparse_moe/prefill/sparse_moe_prefill_hmma_sm70.cu(124): warning #177-D: member "ninfer::ops::detail::<unnamed>::HmmaTile<Rows, JobBN>::kFragments [with Rows=128, JobBN=32]" was declared but never referenced
+      static constexpr int kFragments = 2 * kFragN;
+                           ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/sparse_moe/prefill/sparse_moe_prefill_hmma_sm70.cu(124): warning #177-D: member "ninfer::ops::detail::<unnamed>::HmmaTile<Rows, JobBN>::kFragments [with Rows=128, JobBN=64]" was declared but never referenced
+      static constexpr int kFragments = 2 * kFragN;
+                           ^
+
+[153/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/nvfp4_sm86_stubs.cpp.o
+[154/393] Building CXX object src/ops/CMakeFiles/ninfer_ops.dir/wrapper/sparse_moe.cpp.o
+[155/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/sparse_moe/moe_route_sqrt_softplus.cu.o
+[156/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen3_5/model.cpp.o
+[157/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen3_5/load/text.cpp.o
+[158/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen3_5/load.cpp.o
+[159/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen3_5/load/vision.cpp.o
+[160/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen3_5/load/mtp.cpp.o
+[161/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen3_5/load/dflash.cpp.o
+[162/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/registry.cpp.o
+[163/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/sparse_moe/small_t/sparse_moe_small_t_kernels.cu.o
+[164/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen3_5/load/dflash2.cpp.o
+[165/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen3_5/load/lora.cpp.o
+[166/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen3_5/load/resources.cpp.o
+[167/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen3_5/config.cpp.o
+[168/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen3_5/load/prepare.cpp.o
+[169/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen3_5/load/storage_trades.cpp.o
+[170/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen3_5/load/vision_overlay.cpp.o
+[171/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen3_5/frontend/resources.cpp.o
+[172/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen4_exp/config.cpp.o
+[173/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear/common/stream_tokens_sm70.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[174/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen4_exp/memory_plan.cpp.o
+[175/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen4_exp/load.cpp.o
+[176/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen4_exp/steering.cpp.o
+[177/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen4_exp/frontend/ngram_hash.cpp.o
+[178/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/dflash2/release.cpp.o
+[179/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen3_5/load/peft.cpp.o
+[180/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen3_5/frontend/tokenizer.cpp.o
+[181/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/causal_cache/small_t_i8_g24_t5.cu.o
+[182/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/dsv4/config.cpp.o
+[183/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/qwen4_exp/lora.cpp.o
+[184/393] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/engine/compaction/summary_registry.cpp.o
+[185/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/inkling2/config.cpp.o
+[186/393] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/engine/compaction/summary_split.cpp.o
+[187/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/sparse_moe/prefill/sparse_moe_prefill_kernels.cu.o
+[188/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/dsv4/load.cpp.o
+[189/393] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/engine/context_cache/context_cost_defaults.cpp.o
+[190/393] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/engine/public_types.cpp.o
+[191/393] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/engine/host_cache.cpp.o
+[192/393] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/engine/kv_capacity.cpp.o
+[193/393] Building CXX object src/models/CMakeFiles/ninfer_model_loading.dir/inkling2/load.cpp.o
+[194/393] Building CXX object src/product/CMakeFiles/ninfer_media_acquire.dir/media_acquire/acquire.cpp.o
+[195/393] Linking CXX static library src/product/libninfer_media_acquire.a
+[196/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_swiglu/q8/q8_linear_swiglu_gemm_splitk.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+[197/393] Building CXX object src/product/CMakeFiles/ninfer_product_logging.dir/logging/logging.cpp.o
+[198/393] cd /mnt/hp-ex900/volta/build/src/product && /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/bin/cmake -DSRC_DIR=/mnt/hp-ex900/volta/volta-revival-main -DIN=/mnt/hp-ex900/volta/volta-revival-main/src/product/version/version.cpp.in -DOUT=/mnt/hp-ex900/volta/build/src/product/version/version.cpp -P /mnt/hp-ex900/volta/volta-revival-main/cmake/NinferVersion.cmake
+[199/393] Building CXX object src/product/CMakeFiles/ninfer_product_version.dir/version/version.cpp.o
+[200/393] Linking CXX static library src/product/libninfer_product_version.a
+[201/393] Building CXX object src/product/CMakeFiles/ninfer_s3_object_store.dir/object_store/s3_object_store.cpp.o
+[202/393] Linking CXX static library src/product/libninfer_s3_object_store.a
+[203/393] Building CXX object src/product/CMakeFiles/ninfer_product_logging.dir/logging/pretty_format.cpp.o
+[204/393] Building CXX object src/serve/CMakeFiles/ninfer_serve_dashboard.dir/dashboard_page.cpp.o
+[205/393] Building CXX object src/serve/CMakeFiles/ninfer_serve_dashboard.dir/embedded/dashboard_html.cpp.o
+[206/393] Linking CXX static library src/serve/libninfer_serve_dashboard.a
+[207/393] Building CXX object src/serve/CMakeFiles/ninfer_serve_security.dir/http_security.cpp.o
+[208/393] Linking CXX static library src/serve/libninfer_serve_security.a
+[209/393] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/engine/compaction/vcc_projector.cpp.o
+[210/393] Building CXX object src/product/CMakeFiles/ninfer_product_logging.dir/logging/startup_log.cpp.o
+[211/393] Linking CXX static library src/product/libninfer_product_logging.a
+[212/393] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/engine/context_cache/context_cost.cpp.o
+[213/393] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/engine/compaction/summary_strategy.cpp.o
+[214/393] Building CXX object src/serve/CMakeFiles/ninfer_serve_config_file.dir/serve_config_file.cpp.o
+[215/393] Linking CXX static library src/serve/libninfer_serve_config_file.a
+[216/393] Building CXX object src/product/CMakeFiles/ninfer_product_prompt_input.dir/prompt_input/prompt_input.cpp.o
+[217/393] Linking CXX static library src/product/libninfer_product_prompt_input.a
+[218/393] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/engine/context_store/context_store.cpp.o
+[219/393] Linking CXX static library src/runtime/libninfer_runtime_support.a
+[220/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/causal_cache/small_t_i8_g24_t1_3.cu.o
+[221/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/causal_cache/small_t_i8_g16_t5.cu.o
+[222/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/gdn_input_proj/q8/q8_gdn_input_gemm_splitk.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/gdn_input_proj/q8/q8_gdn_input_gemm_splitk.cu(38): warning #177-D: member "ninfer::ops::detail::<unnamed>::Q8GdnSplitKConvEpilogue<Publish>::kWholeCallTokens [with Publish=ninfer::ops::detail::RecordColumnPublish]" was declared but never referenced
+      static constexpr bool kWholeCallTokens = true;
+                            ^
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/gdn_input_proj/q8/q8_gdn_input_gemm_splitk.cu(38): warning #177-D: member "ninfer::ops::detail::<unnamed>::Q8GdnSplitKConvEpilogue<Publish>::kWholeCallTokens [with Publish=ninfer::ops::detail::SnapshotHistoryPublish]" was declared but never referenced
+      static constexpr bool kWholeCallTokens = true;
+                            ^
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[223/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/causal_cache/bf16/launch.cu.o
+[224/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/causal_cache/small_t_i8_g16_t1_3.cu.o
+[225/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/causal_cache/small_t_i8_g24_t6.cu.o
+[226/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/causal_cache/small_t_i8_g24_t8.cu.o
+[227/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/causal_cache/small_t_i8_g24_t7.cu.o
+[228/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/attn_input_proj/q8/q8_attn_input_gemm_splitk.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[229/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/causal_cache/small_t_i8_g16_t6.cu.o
+[230/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/linear_add/q8/q8_linear_add_gemm_splitk.cu.o
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("min") from a __host__ __device__ function("stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      return std::min(k, div_up(div_up(k, parts), 256) * 256);
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/mnt/hp-ex900/volta/volta-revival-main/src/ops/linear/common/stream_dp4a.cuh(100): warning #20013-D: calling a constexpr __host__ function("const T1 &  ::std::min<int> (const T1 &, const T1 &)") from a __host__ __device__ function("ninfer::ops::detail::stream_dp4a_chunk_k") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+
+[231/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/causal_cache/prompt_i8_fa2.cu.o
+[232/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/causal_cache/small_t_nvfp4.cu.o
+[233/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/causal_cache/small_t_fp8.cu.o
+[234/393] Building CUDA object src/ops/CMakeFiles/ninfer_ops.dir/softmax_attention/dense/causal_cache/small_t_k8v4.cu.o
+[235/393] Linking CXX static library src/ops/libninfer_ops.a
+[236/393] Linking CXX static library src/models/libninfer_model_loading.a
+[237/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/embedded/qwen3_6_chat_template.cpp.o
+[238/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/embedded/qwen3_8_chat_template.cpp.o
+[239/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/frontend/bundled_templates.cpp.o
+[240/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/frontend/digest.cpp.o
+[241/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/execution/numeric_tripwire.cpp.o
+[242/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/frontend/reasoning_loop.cpp.o
+[243/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/execution/steering.cpp.o
+[244/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/execution/visual_scatter.cpp.o
+[245/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/embedded/qwen3_6_35b_a3b_kv_value_means.cpp.o
+[246/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/embedded/inkling2_mini_kv_value_means.cpp.o
+[247/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/embedded/qwen3_8_27b_kv_value_means.cpp.o
+[248/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/execution/ffn.cpp.o
+[249/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/execution/mtp.cpp.o
+[250/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/frontend/prompt_layout.cpp.o
+[251/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/execution/value_centring.cpp.o
+[252/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/execution/lora.cpp.o
+[253/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/state/decoder_state.cpp.o
+[254/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/frontend/control_vector.cpp.o
+[255/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/execution/gdn.cpp.o
+[256/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/state/state_image.cpp.o
+[257/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/execution/attention.cpp.o
+[258/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/frontend/output_session.cpp.o
+[259/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/frontend/media_cache.cpp.o
+[260/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/context_work.cpp.o
+[261/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/context_rows.cpp.o
+[262/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/execution/vision.cpp.o
+[263/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/frontend/tool_call_parser.cpp.o
+[264/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/execution/vision_overlay.cpp.o
+[265/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/execution/draft.cpp.o
+[266/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/round_buffers.cpp.o
+[267/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/execution/parameters.cpp.o
+[268/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/vision_control.cpp.o
+[269/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/prefix_identity.cpp.o
+[270/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/frontend/processor.cpp.o
+[271/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/measurement.cpp.o
+[272/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/frontend/tool_contract.cpp.o
+[273/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/frontend/graft.cpp.o
+[274/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/storage/checkpoint_image_codec.cpp.o
+[275/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/frontend/chat_template.cpp.o
+[276/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/program.cpp.o
+[277/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/residency.cpp.o
+[278/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/execution/text.cpp.o
+[279/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/frontend/tool_grammar.cpp.o
+[280/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/logprobs.cpp.o
+[281/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/grammar_masks.cpp.o
+[282/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/graphs.cpp.o
+[283/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/score_decode.cpp.o
+[284/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/decode.cpp.o
+[285/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/storage/draft_context.cpp.o
+[286/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/prefill.cpp.o
+[287/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/planning/graph_profiles.cpp.o
+[288/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/planning/source.cpp.o
+[289/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/planning/startup.cpp.o
+[290/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/frontend/frontend.cpp.o
+[291/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/lossy/selection.cpp.o
+[292/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/storage/sequence.cpp.o
+[293/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/planning/request_plan.cpp.o
+[294/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/program_impl.cpp.o
+[295/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/storage/graft_checkpoint.cpp.o
+[296/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/dflash2/program.cpp.o
+[297/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/storage/checkpoints.cpp.o
+[298/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/execution/expert_stream.cpp.o
+[299/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/lossy/gap_map.cpp.o
+[300/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/storage/checkpoint_image.cpp.o
+[301/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/program/ngram_volume.cpp.o
+[302/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/program/rope_positions.cpp.o
+[303/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/program/vram_monitor.cpp.o
+[304/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/transactions/capture.cpp.o
+[305/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/transactions/commit.cpp.o
+[306/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/program/expert_cache/expert_cache.cpp.o
+[307/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/execution/lora.cpp.o
+[308/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/program/expert_cache/expert_state.cpp.o
+[309/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/program/fold_stream.cpp.o
+[310/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/execution/parameters.cpp.o
+[311/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/speculative/mtp.cpp.o
+[312/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/speculative/target_verification.cpp.o
+[313/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/transactions/pause.cpp.o
+[314/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/program/ram_slots.cpp.o
+[315/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/lossy/phases.cpp.o
+[316/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/execution/vision.cpp.o
+[317/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/execution/forward.cpp.o
+[318/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/execution/hc_int8_copies.cpp.o
+[319/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/dsv4/execution/ffn.cpp.o
+[320/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/transactions/binding.cpp.o
+[321/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/transactions/replay.cpp.o
+[322/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/program/dflash2_drafter.cpp.o
+[323/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/lossy/scout.cpp.o
+[324/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/dsv4/execution/attention.cpp.o
+[325/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/dsv4/execution/engram.cpp.o
+[326/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/program/expert_residency.cpp.o
+[327/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/dsv4/execution/forward.cpp.o
+[328/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/inkling2/program/dense_q8.cpp.o
+[329/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/inkling2/frontend/constraint.cpp.o
+[330/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/program/checkpoint_image.cpp.o
+[331/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/transactions/context_transaction.cpp.o
+[332/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/inkling2/program/dflash2_program.cpp.o
+[333/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/console_log.cpp.o
+[334/393] Building CXX object src/runtime/CMakeFiles/ninfer_engine.dir/contract/sampling.cpp.o
+[335/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/program/context_cache.cpp.o
+[336/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/dsv4/execution/expert_source.cpp.o
+[337/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/dsv4/program/program.cpp.o
+[338/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen3_5/program/transactions/reclaim.cpp.o
+[339/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/inkling2/program/global_kv_pool.cpp.o
+[340/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/inkling2/program/dspark_program.cpp.o
+[341/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/program/nvme_tier.cpp.o
+[342/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/dsv4/execution/engram_sidecar.cpp.o
+[343/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/inkling2/program/vision_program.cpp.o
+[344/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/anthropic_reasoning_store.cpp.o
+[345/393] Building CXX object src/runtime/CMakeFiles/ninfer_engine.dir/engine/dsv4_instance.cpp.o
+[346/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/props.cpp.o
+[347/393] Building CXX object src/runtime/CMakeFiles/ninfer_engine.dir/engine/model_instance.cpp.o
+[348/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/inkling2/program/text_program.cpp.o
+[349/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/inkling2/frontend/frontend.cpp.o
+[350/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/request_events.cpp.o
+[351/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/openai_responses_state.cpp.o
+[352/393] Building CXX object src/runtime/CMakeFiles/ninfer_engine.dir/engine/qwen4_exp_instance.cpp.o
+[353/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/openai_chat_response.cpp.o
+[354/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/openai_chat_request.cpp.o
+[355/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/inkling2/program/adapters.cpp.o
+[356/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/openai_responses_store.cpp.o
+[357/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/openai_common.cpp.o
+[358/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/operational_log.cpp.o
+[359/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/metrics.cpp.o
+[360/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/anthropic_messages_request.cpp.o
+[361/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/unload_memory.cpp.o
+[362/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/translate.cpp.o
+[363/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/slots_report.cpp.o
+[364/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/openai_responses_response.cpp.o
+[365/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/model_catalog.cpp.o
+[366/393] Building CXX object apps/CMakeFiles/ninfer.dir/cli/ninfer_main.cpp.o
+[367/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/request_validation.cpp.o
+[368/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/model_registry.cpp.o
+[369/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/generation_service.cpp.o
+[370/393] Building CXX object apps/CMakeFiles/ninfer_cli.dir/cli/main.cpp.o
+[371/393] Building CXX object apps/CMakeFiles/ninfer_cli.dir/cli/options.cpp.o
+[372/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/serve_options.cpp.o
+[373/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/load_report.cpp.o
+[374/393] Building CXX object src/runtime/CMakeFiles/ninfer_engine.dir/engine/inkling2_core.cpp.o
+[375/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/http_transport.cpp.o
+[376/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/openai_chat_http.cpp.o
+[377/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/anthropic_messages_response.cpp.o
+[378/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/request_log.cpp.o
+[379/393] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/program/program.cpp.o
+[380/393] Linking CXX static library src/models/libninfer_model_runtime.a
+[381/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/anthropic_messages_http.cpp.o
+[382/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/openai_responses_request.cpp.o
+[383/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/routed_model.cpp.o
+[384/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/openai_responses_http.cpp.o
+[385/393] Building CXX object apps/CMakeFiles/ninfer-serve.dir/serve/main.cpp.o
+[386/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/http_server.cpp.o
+[387/393] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/router_server.cpp.o
+[388/393] Building CXX object src/runtime/CMakeFiles/ninfer_engine.dir/engine/engine.cpp.o
+[389/393] Linking CXX static library src/runtime/libninfer_engine.a
+[390/393] Linking CXX static library src/serve/libninfer_serve.a
+[391/393] Linking CXX static library apps/libninfer_cli.a
+[392/393] Linking CXX executable apps/ninfer
+[393/393] Linking CXX executable apps/ninfer-serve
