@@ -1,0 +1,17 @@
+[model] qwen4-35B-A3B-udq4xl
+PROMPT: 'The capital of France is'
+  finish: length tokens: 0 TheTheThe: 0
+  content  : ''
+  reasoning: 'The!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!'
+PROMPT: 'Count from 1 to 20, separated by commas.'
+  finish: length tokens: 0 TheTheThe: 0
+  content  : ''
+  reasoning: 'The!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!'
+PROMPT: 'List the first five planets of the solar system.'
+  finish: length tokens: 0 TheTheThe: 0
+  content  : ''
+  reasoning: 'The!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!'
+PROMPT: 'What is 17 * 23? Answer with just the number.'
+  finish: length tokens: 0 TheTheThe: 0
+  content  : ''
+  reasoning: '1!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!'

@@ -317,3 +317,153 @@ W4_CTX=131072 ./serve-w4-launch.sh <label> --vram-headroom-mib 1024 --device-sta
   ninfer-serve 569,100,064（07:56:11Z 新）。
 - 小坑：gh api -X DELETE 无 -o/-w 短旗标（该发空跑，--clobber 反正顶替了）；
   残留清理 pushremote（坏 URL）+ /tmp/.ghcred（27 B 残值）。
+---
+
+## 11. W7 GRAPHFIX（12-15 02:07–05:07 攻坚 + wrap 收尾；操作方 = graphfix worker → 参谋 → wrap worker）
+
+> 承接 §10：wave-6 把损坏元凶钉在 CUDA graph capture/replay，唯一修法 = graph 层源码。
+> W7 = 两级假设 + 验尸 + 常驻恢复。前 worker 04:57:18 repetition-loop 死在写报告（exit 2 /
+> 184 calls / 14.4M tok，subtask 输出 309 B 残骸，strategist volta-graphfix.log 仅 694 B 桩），
+> 工作产物全在盘上；wrap worker 接常驻恢复 + 验尸 + 落盘。**SHORT = repo reports/W7-SHORT.md。**
+
+### 11.0 裁决一行版
+
+| # | 假设/事件 | 裁决 | 判据 |
+|---|---|---|---|
+| ⓪ | skip-wait 竞态/排序（每轮强制 host sync 可洗掉） | **死** | sync 后 needle30 0/30、TheTheThe 30/30 ×85、dec 184.4 = graph-on 基线同签名 ⇒ 确定性 bake 错误 |
+| ① | 交接移出 capture 区（compute 变体 + 显式 fork/join 事件） | **败** | needle30 0/30、TheTheThe=0、**新签名 The!!!!**、dec 107.8；build-2..5 全 garbage |
+| B4 | 阶段 B 系二进制连 no-graph 路径也坏 | **实锤** | ng 实例 4 问全 garbage、dec 80–102 ≠ 48–51；ng 提速 50→80 tok/s + garbage = 共享路径被改 |
+| trace | 跨 GPU 交接残差数据层 | **健康** | front-out == back-in shape/bytes/mean/absmax/采样逐项相同（556 行） |
+| 恢复 | v14-slots1 + --no-cuda-graph 回装 | **30/30** | needle30 30/30、TheTheThe 0、dec 50.8、pid 163217 |
+
+### 11.1 阶段 A（⓪ 竞态确认）—— w7dbg，02:50–02:55
+
+- 实例: label w7dbg，02:50:06 起，graph-on + `NINFER_DEBUG_STAGE_SYNC=1`（build-1 二进制）。
+  env 门 = **program.cpp `stage_sync_debug()`**（static bool，读 env 一次）：置位时 graph 保留
+  composed staged body 且每次 replay launch 后 `cudaStreamSynchronize` —— 隔离「排空竞态 vs
+  结构缺陷」。diff 位置结论: 在 **program.cpp**（不在 forward.cpp）。
+- needle30@2K 30 连发（logs/w7-needle30-2k-phaseA.log + results 逐 run）: **hits 0/30、
+  TheTheThe 30/30（thethe 中位 85/run，全 85）、dec 中位 184.4**（run0 181.2 起）、
+  prefill_tps_wall 1263–1270、ttft 1.68–1.70 s、cache_n=0、prompt_tokens ~2083–2203。
+- 对照: graph-on v14 基线 = TheTheThe 30/30 @183.7。sync 全等 ⇒ **竞态/排序说死**：错误是
+  capture 烘焙内容的确定性错误，不是跨流时序。dec 184.4 ≈ 183.7 ⇒ sync 开销对 5.4 ms/step
+  可忽略（自洽：排空没改变任何数值路径）。
+
+### 11.2 阶段 B（① 交接移出 capture 区）—— w7fix-gon，04:19–04:36
+
+- 手术三件（diff 全文 = artifacts/w7-src-diffs/，`.bak-w7` 02:44 为 pre-w7 快照）:
+  - **forward.cpp +184 行**: 新变体 `run_staged_front_compute()`（rank-0 embed + front 层
+    [0,split)，handoff 的 send/recv 在 **launch stream** 上跑；stage_x **先在 rank-1 arena
+    分配**——capture 期与 replay 期地址必须同一，graph 烘焙后 replay 不再跑分配）+
+    `run_staged_back_compute()`（rank-1 **显式事件 fork/join**：stage_fork_ 记在 launch stream、
+    rank-1 stream wait；stage_join_ 记在 rank-1 stream、entry wait。关键注释 = **receiver
+    skip-wait 规则**：wait 合法仅当 slot 的最后一条 filled 记录发生在本流 capture 内，而
+    跨 capture 交接恰好触发 skip ⇒ rank-1 stream 不再 join capture ⇒ rank-1 层只在 capture
+    期跑、replay 读旧 slot 数据 —— 故用显式事件强制 fork）。另有 **rows_->slot_kv[slot]/
+    slot_state[slot] 暂换**为 handoff slot（GDN/QSA 直接解析 rows_->slot_*[segment.slot] 而非
+    换过的成员）+ `w7_residual_probe()`/`w7_probe_staged()` D2H 探针（mean/absmax/前 4 值，
+    32 B head，bf16）。
+  - **forward.h +31 行**: 上述函数/结构声明 + `StagedCompute{valid,slot,bytes,stage_x}` 成员 +
+    stage_fork_/stage_join_ 事件成员。
+  - **program.cpp +83 行**: `stage_sync_debug()` 门选 composed body vs compute 变体（3 个调用
+    点: part-graph / round-graph / verify 路径）+ replay 唤醒处探针（front/front-A2/back/back-A2
+    + logits argmax dump）。
+- 构建链: build-1（02:45 全量，阶段 A）→ build-2/3（03:16/03:22 仅 forward.cpp，① 迭代）→
+  build-4（03:57 全量）→ build-5（04:19 全量 = B4）。**build-4→5 子 delta 无中间 .bak 快照，
+  不可从盘上恢复**（net 状态 = 四份 diff；04:18 末次编辑 = program.cpp + forward.h）。
+- 实例: label w7fix-gon，**04:19:48 起（build-5 二进制，graph-on）**，04:36:55.898 server stopped。
+  日志 [w7]×14（capture 期 front/back/fork/join 打印）+ [w7p]×1435（每轮探针）+ [resid]×12。
+- **w7fix-gon 结果**: probe-phaseB4（04:20）= 4 问全 `The!!!!`/`1!!!!` garbage、req dec 110.0；
+  needle30@2K phaseB 30 连发（logs/w7-needle30-2k-phaseB.log）: **0/30、TheTheThe 0、head 全
+  The!!!!、dec 中位 107.8**、prefill 中位 79.6、ttft 1.71。
+- 早期探针: probe-phaseB（03:15）= ConnectionRefused（换实例间隙，serve 已停）；probe-phaseB2/B3
+  （03:16/03:22，build-2/3 时代）= 同款 The!!!! garbage。
+- 裁决: **① 没修好**——签名位移 TheTheThe→The!!!! = handoff 路径耦合实锤（动交接编排就换签名），
+  build-2..5 三轮迭代全 garbage。
+
+### 11.3 B4 系连 no-graph 也坏（重点线索）—— w7fix-ng 各轮，04:36–05:07
+
+- **probe-ngcompute（04:37）**: 4 问全 The!!!! garbage。归属: w7fix-gon 04:36:55.898 停，探针
+  日志写于 04:37:xx ⇒ 打的是紧跟着起的 no-graph 实例（ng 轮次，build-5 系二进制）；serve 侧
+  日志被同 label 后续重启截断（只存活探针 stdout）。
+- **trace 插曲**: 04:41 `.bak-w7-trace` + trace 构建（forward.cpp:909 trace 门 `trace_calls < 0`
+  → `begin >= stage_split_ && trace_calls < 400`，翻成 back 层含 T=1 decode 全 trace）→ ng 轮
+  （trace 二进制）采集 → **trace-back-ng.txt 04:49 提取（556 行）** → trace2 构建 04:51（仅
+  forward.cpp；tracebak→current net = 1 行门）→ **ng 重启 04:51:53（label w7fix-ng，pid
+  151915，trace2 二进制）**。
+- **trace2 探针（04:52，17×23 = 38 prompt）**: 答 `1#-,'.#,0"'2#2&'-&.'$"#0-'1/,((,#(%%)$&'`
+  garbage，**dec 80.3**（w7-probe-trace2.json）。
+- **参谋 live 复验（04:59:51–55，pid 151915）**: req#2–5 四问全 `The!!!!`/`1!!!!`，
+  **dec 86.2–102.2 ≠ 基线 48–51** ⇒ no-graph + B4 系二进制 = 烧脑实锤。
+- **二进制归属注**: build/apps/ninfer-serve（mtime 04:51）md5 `58a37f1386577e7bc3c90f9c9d0593a9`
+  （569,166,872 B）= **trace2 构建产物**（阶段 A+B 源 + trace 门 ON）。任务卡标「B4/build-5
+  md5 58a37f」——build-5（04:19）为同源减 trace 门翻转；58a37f 严格对应 trace2 二进制。
+  任务卡存证 = `ninfer-serve-w7b4.bak`（wrap worker 05:07 从 live 复制）。
+- **ng 提速 + garbage = 共享路径被改动的最强线索**: no-graph 基线 48–51 tok/s → B4 系 80–102
+  tok/s。compute 变体在 eager 路径也生效（分配次序「rank1 landing 先取」/rows_->slot 暂换/
+  fork-join 事件），eager 也坏 ⇒ 病在变体共享逻辑，不只 capture。
+- **[w7p] 签名**（gon 日志 + trace 尾部一致）: front/front-A2 干净且相等（残差 == staged 交接
+  缓冲）、**back/back-A2 = NaN、logits am=0 全零**；而 per-layer [resid] L20–25 mean/absmax
+  健康（0.007–0.013 / 29–54）⇒ 病在**回传交接（back→rank-0 residual_）/尾段**，不在 back 层
+  逐层计算。graph-on（110 tok/s）与 no-graph（80–102 tok/s）同签名。
+
+### 11.4 trace-back-ng（556 行）—— 数据层健康
+
+- 内容: [resid] front-out / back-in 逐项对照（shape=8192x22、bytes=360448、mean=0.007499、
+  absmax=29.7500、zeros=0、采样 8 值**全部相同**）+ back 层 L20–25 逐层 trace + 尾部 [w7]/[w7p]。
+- 「ng」何指: 采集自 **no-graph 实例**（w7fix-ng label 轮次，trace 二进制、门 ON）——即
+  §11.3 的 ng 轮；trace 门 ON 需 04:41 trace 构建后的二进制，文件 04:49 提取（早于 ng 重启
+  04:51:53，原 serve 日志随同 label 重启被截断，仅存此提取件）。
+- 裁决: 跨 GPU 交接的残差**数据层正确** ⇒ 病不在交接数据，在 graph/共享路径 **bake 的内容**
+  （rows 指针？slot 常量？rope？索引层）。
+
+### 11.5 源码 diff 盘点（B 系列手术记录）
+
+- 四份 diff（artifacts/w7-src-diffs/）: forward.cpp 184 行 / forward.h 31 行 / program.cpp
+  83 行 / **tracebak→current 仅 2 行**（1 行 = trace 门翻转，见 11.3）。
+- **trace 插桩当前源码里还在**: forward.cpp:909 门 = `begin >= stage_split_ && trace_calls < 400`
+  （W7 从 `trace_calls < 0` OFF 翻 ON）；[resid] 逐层 trace 代码 = W6 时代 diag_residual 族；
+  [w7]/[w7p] 探针（forward.cpp 计算变体内 + program.cpp replay 唤醒处）全保留。
+- `.bak-w7`（02:44）= 三文件 pre-w7 快照；`.bak-w7-trace`（04:41）= forward.cpp 门翻前快照。
+- **core/stage_link.cu 未动**（mtime 12-14 00:15，无 .bak-w7）——W7 手术对象 = forward.cpp/
+  forward.h/program.cpp。
+- 当前源 md5: forward.cpp 134d8a9f…、forward.h e78f5d50…、program.cpp 57a6629d…、
+  stage_link.cu 626b8600…（全表 = artifacts/w7-src-diffs/ 头部）。
+
+### 11.6 下一级线索（③ 深手术方向）
+
+1. **bake 内容候选**: rows 指针 / slot 常量 / rope / 索引层——trace 已排除交接数据本身。
+2. **共享路径线索**: B4 系 eager 也坏 + 提速（50→80–102 tok/s）⇒ compute 变体的共享逻辑
+   （分配次序 / rows_->slot 暂换 / fork-join 事件）是最大嫌疑；**先回 composed body、修 bake
+   内容**，不再搬交接位置。
+3. **最近刀口 = 回传交接**: [w7p] back=NaN + logits=0 而 L20–25 逐层健康 ⇒ 查 back→rank-0 的
+   return handoff（recv_payload 写 residual_ 一段）与 rows_->slot_kv/slot_state 暂换的还原。
+4. 手术对象从 stage_link.cu 转向 **forward.cpp/program.cpp capture 编排**（11.2 的三件即地图）。
+5. graph 税背景（§10）: 183.7 vs 50.2 = 3.65×；修好 graph 路径 = 提速 3.65× 的奖品。
+
+### 11.7 常驻恢复（wrap worker，05:06–05:07）
+
+- B4 存证: `cp build/apps/ninfer-serve ninfer-serve-w7b4.bak`（58a37f… 保住）。
+- 恢复: `cp ninfer-serve-v14slots1.bak build/apps/ninfer-serve.new && mv -f`（避开 ETXTBSY）
+  → md5 复核 `c18dce0a399820bfac9cf1a583e106ab` ✓。
+- 停: pid 151915（PPID=1，ss -ltnp :8080 单点确认；TERM → 8 s 后 PORT-FREE、GPU0/1 释放；
+  未用宽 pkill）。
+- 起: label **w7wrap2-ng**，05:06:24，pid **163217**，同 launcher NC 裸配
+  （--vram-headroom-mib 1024 --device-state-slots 1 --no-cuda-graph，W4_CTX=131072）；
+  warmup dec 47.21（eager 区间自洽）。
+- 验证: probe 4 问全干净（Paris / 计数 / planets / **391 finish=stop**）、TheTheThe 0；
+  needle30@2K **30/30、TheTheThe 0、dec 中位 50.8**、ttft 0.1 s。
+  logs/w7wrap2-restore-probe.log + w7wrap2-restore-needle2k.log。
+- **pid 链**: 3807613（w6wrap-ng 12-14 15:10）→ [w7dbg 02:50 / w7fix-gon 04:19 / ng 各轮，
+  pid 未留档] → 151915（w7fix-ng 04:51:53）→ **163217（w7wrap2-ng 05:06:24，现）**。
+
+### 11.8 验尸与落盘（wrap worker）
+
+- 前 worker 死因: repetition loop（同款 split-2/wave-6 签名），死在写最终报告；产物全在盘上
+  （5 次 build、2 份 needle30、7 份 probe、31 KB trace）——盘证纪律第 N 次救场。
+- wrap 产物: ninfer-serve-w7b4.bak（存证）+ artifacts/w7-src-diffs/（4 diff + 源 md5）+
+  logs/w7wrap2-{launch,restore-probe,restore-needle2k}.log + logs/w7-needle30-2k-prevresults.bak.json
+  （phaseB 现场 needle 结果备份）+ 本 §11 + W7-SHORT.md。
+- 归档: artifacts/w7wrap/（AC922 暂存 → Dell /media/dxc/System1/ac922-volta/artifacts/w7wrap/）；
+  repo: notes/（本文件）+ reports/W7-SHORT.md + logs/（w7 关键日志）→ 一次 push。
+- Release 资产不动（等用户门）。

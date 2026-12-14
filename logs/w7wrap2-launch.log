@@ -1,0 +1,1 @@
+serve pid: 163217 | log: /mnt/hp-ex900/volta/serve8080-w4-w7wrap2-ng.log | ctx: 131072 | extra: --vram-headroom-mib 1024 --device-state-slots 1 --no-cuda-graph
