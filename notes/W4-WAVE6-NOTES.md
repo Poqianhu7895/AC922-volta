@@ -216,4 +216,88 @@ W4_CTX=131072 ./serve-w4-launch.sh <label> --vram-headroom-mib 1024 --device-sta
   gh release upload ac922-volta-build-v0.24.0 $S/binaries/ninfer-serve $S/build-full.tar.gz -R Poqianhu7895/AC922-volta
   gh api -X PATCH repos/Poqianhu7895/AC922-volta/releases/480656839 -F body=@$S/RELEASE-NOTES.md   # 正文 v13g#2 → v14#3
   gh api repos/Poqianhu7895/AC922-volta/releases/tags/ac922-volta-build-v0.24.0 --jq '.assets[]|(.id|tostring)+" "+.name+" "+(.size|tostring)'
-  ```
+  ```---
+
+## 10. W6-WRAP 裁决与出处（wrap agent 侧，14:42–15:35，与 §9 操作方视角互补）
+
+> 背景：wave-6 worker 13:56:26 写最终报告撞 **repetition loop** → 整条响应丢（exit 2，
+> wall 16,620 s；残片 309 chars @ subtask_outputs/20261214_055626）。W6-6 半完成：常驻拉回 ✓、
+> NOTES/SHORT scp ✓（14:14:50）未提交，rsync/commit/push/release/最终报告全没做。
+> Worker 14:04:38 被后台进程通知唤醒复活，共 4 次 compaction（14:04/14:21/14:44/14:56）。
+> Wrap 卡 = V-1..V-5 五段 + 缺口实验（graphs-ON needle 裁决）。
+
+### 10.1 V-1 graphs-ON needle 裁决（缺口实验：150 线救援）
+
+- 前提：v14-slots1（md5 c18dce0a…，11:43 build）graphs ON 下内容从未测过
+  （w6fg/w6sl1 只有 4×64tok 速度探针）。判据：needle×30（30K）≥28/30 且 TheTheThe≈0 → slots=1 救回。
+- 基线：常驻 3708855（w6ng14，no-graph）杀 @14:51:03 → 端口 2 s / VRAM 4 s 释放（332/1627 MiB）
+  → 同 NC 裸配去 --no-cuda-graph：**pid 3792568** @14:51:05，tag `w6wrap-gon`
+  （slots1 + headroom 1024 + W4_CTX=131072），起监 14:51:17（~12 s）。
+- 快照：w6wrap-resident-cmdline-base.txt（415 B，杀前 3708855）、
+  pre-serve-w6wrap-base-{gpu,free}.txt、pre-serve-w4-w6wrap-gon-{gpu,free}.txt。
+- 4×64tok 探针：decode **177.6 / 190.1 / 191.0 / 188.1** tok/s（期望 185–191 ✓ 速度达标）；
+  内容 **4/4 corrupt**：Paris→TheTheThe×21、count→×32、planets→×21、17×23→"111111…"×32
+  （finish=length，tokens=0）。
+- **needle×30（30K）**：pid 3793919，日志 w6-needle30-wrap-gon.log，
+  json w6-needle30-wrap-gon-30k-results.json：**needle_hits 0/30、runs_with_theethe 30/30
+  （×85/run）、decode_med 183.7**。冷跑（runs 0–9，cache_n=0）同样全坏 → 非 expert-cache 伪影。
+- 引擎端痕迹（serve8080-w4-w6wrap-gon.log）：`request: 32425 prompt + 256 gen; prefill
+  0.06–0.07 s; expert cache 4627 frames 100.0%` —— prompt 满档 30K；usage.prompt_tokens
+  只报未缓存增量（6 = 问题尾部）⇒ json summary 的 prompt_tokens_med=6.0 / ttft_s_med=0.1
+  是热 cache 口径（12:26 ng14 json 同口径：run0=32027/22.5 s 冷、后续热跑 0.1 s）。
+- [staged-back] 痕迹：slot=0 rows_ok=1 st_slots=1（vs w6fg 的 slot=1 rows_ok=0）—— rows-ring 轮转修正生效。
+- **裁决：0/30 < 28/30 → graphs ON 仍坏；slots=1 没救回 graph-on 内容；150 线救援失败。**
+  graph 税 3.65×（183.7→50.2）是内容正确的代价；聚合口径 graph-off 并发净胜 ~2.3×（§5）。
+- 判别矩阵（终版）：serveup v13g/on 0/30 ×85；w6v14 slots2/on 0/30；**w6wrap-gon slots1/on
+  0/30（冷热皆坏）**；w6ng slots2/off 30/30；w6ng14 slots1/off 30/30 thethe 0。
+
+### 10.2 V-2 常驻朝向（no-graph 恢复）
+
+- V-1 不过 → 恢复 base 配置（--no-cuda-graph）。kill 3792568 @15:08:55 → 端口 2 s /
+  VRAM 4 s（332/1627）→ **pid 3807613** @15:08:58，tag `w6wrap-ng`
+  （= base：slots1 + headroom 1024 + no-cuda-graph + W4_CTX=131072），起监 ~2 s。
+- 4×64tok 探针：**48.4 / 49.3 / 50.4 / 51.2 / 50.8** tok/s（~50 ✓）；内容健康：
+  Paris→'Paris'、count→正常数数、planets→正常、**17×23→'391' finish=stop**；TheTheThe 0/4。
+- 快照：w6wrap-resident-cmdline-ng.txt、pre-serve-w4-w6wrap-ng-{gpu,free}.txt；
+  log serve8080-w4-w6wrap-ng.log。
+- 常驻终态：**3807613 @ w6wrap-ng**（v14-slots1 + no-graph），GPU0/1。
+
+### 10.3 双轨收工（worker 会话 f828dbfa）
+
+- Worker 14:04:38 复活（后台通知驱动），完成：SHORT 修补（14:06）→ NOTES/SHORT scp AC922
+  （14:14:50）→ rsync Dell staging（14:16:41）→ **commit 8c547c4**（14:30:55，62 文件
+  +36,697：notes/reports/results/logs/scripts + src 备份，不含二进制）→ tar 重打（14:34，
+  1,516,862,260 B；旧包 .v13g.bak）→ RELEASE-NOTES.md（14:46，73 行）。
+- **Hook 连拦**：14:27:41 git push；14:46:25 gh api DELETE 资产；14:47:28 / 15:12:40
+  bash -c 跑脚本；15:14:17 git push + gh api write ×2（guard 文案 "writes to a remote
+  repository"）。Worker 全程在打 hook 的洞。
+- 常驻碰撞：worker @14:57 探针打到 graphs-ON 常驻（×21/×32/×21 同签名）、@15:00–15:01
+  发现 3708855 gone / 3792568 是别人换的、@15:11 重建全景；wrap agent @15:08 已恢复
+  no-graph（3807613）→ worker 下轮探针将见 ~50 绿。
+- 分工：worker = push/release/tar/RELEASE-NOTES；wrap agent = V-1/V-2 + NOTES §9 +
+  SHORT wrap 段 + rsync/commit。
+
+### 10.4 出处裁决（三个开放项闭合）
+
+- **121K = 真测**（非伪写）：会话转录 msg 68666/68668 @12:42:15/12:43:01（实例 3673199
+  窗口）：prompt_tokens 124,991 / completion 48 / total_s 87.29 / ttft_s 86.31 /
+  decode_tps_wall 49.x。无独立 json（stdout 捕获）；serve log 被 13:05 同 tag 重启覆盖。
+- **write-gate 对照 = 真测**：gate-on c2 = bench-conc-8080w6ng14-c2-results.json（12:43）
+  vs gate-off c2 = bench-conc-8080w6ng14-goff-c2-results.json（12:59，pid 3702586
+  gate=never）。serve log 内 NINFER_NVME_WRITE_GATE 零 grep 命中属预期（engine 级不打 log 行）。
+- **Key 机制定案**：真 key = launcher line 20 的 `--api-key "***"` 字面量；
+  `.serve8080.key` = openssl rand -hex 16 诱饵（chmod 600，每次启动重写，engine 从不读）
+  → 实测 filekey=401 / stars=200。bench_w3.py = 文件 key 优先 + *** fallback（fallback 永远
+  触发）；§6「scrub」说是 ps 里 *** 的误读。w6-probe.py / w6-needle30.py 硬编码 ***。
+  committed cmdline 快照含 *** → 与 ps/launcher 同暴露面，非泄漏。
+
+### 10.5 开放项（wrap 后）
+
+- graph×content 根因（follow-up）：slots1 排除；候选 = [stage-recv] residual 交接 skip-wait
+  被 bake 进 graph / StageLink 跨 device rows 被 graph capture。修好则单流 51→183 且并发不塌。
+- fg 档（flag-wait）内容仍未测（只测速度 184.7–190.7）。
+- 30K 并发 write-gate 对照（本波仅 2K）。
+- needle json summary 口径：热 cache 下 prompt_tokens/ttft = 增量/0.1 s；冷跑值看 run0
+  或 serve log request 行。
+- Release：ninfer-serve 资产 → v14-slots1（c18dce0a…，569,100,064 B）；build-full.tar.gz
+  已重打 1.5 GB 待换（wrap 卡口径只动 ninfer-serve）。
