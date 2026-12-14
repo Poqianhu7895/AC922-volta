@@ -1,0 +1,1 @@
+3602310       1       17:40 /mnt/hp-ex900/volta/build/apps/ninfer-serve /mnt/hp-ex900/volta/models/qwen4-35b-a3b-udq4xl.ninfer --host 0.0.0.0 --port 8080 --api-key *** --devices 0,1 --stage-layers 20,20 --max-context 131072 --kv-dtype int8 --model-id qwen4-35B-A3B-udq4xl --vram-headroom-mib 1024 --device-state-slots 1 --no-cuda-graph

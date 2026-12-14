@@ -1,0 +1,10 @@
+# comfyui-w4-evac.txt -- ComfyUI evacuation archive (Volta serve-up 12-14, GPU0/1 -> Volta 8080)
+# generated: 2026-12-14 09:09:52
+--- pid 3479475 ---
+/mnt/nvme/comfy/miniconda3/envs/comfy/bin/python main.py --listen 0.0.0.0 --port 8191 --reserve-vram 3.5
+cwd: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI
+--- pid 3479476 ---
+/mnt/nvme/comfy/miniconda3/envs/comfy/bin/python main.py --listen 0.0.0.0 --port 8192 --reserve-vram 3.5
+cwd: /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/ComfyUI
+# notes: both ppid=1 (bare nohup, no supervisor). llama-ac922-comfy-8191.service exists but was INACTIVE (h3flex card2 lane, not the runner).
+# restore: per pid above: cd <cwd> && nohup <full args> > log 2>&1 &   (do NOT systemctl-start the 8191 unit unless user wants the h3flex lane)

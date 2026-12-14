@@ -1793,7 +1793,7 @@ public:
             auto runtime = std::make_unique<qwen3_5::execution::StageRuntime>();
             const StageLinkOptions residual{
                 .slot_bytes = dim(c_.residual_width()) * static_cast<std::size_t>(plan_.columns) * sizeof(std::uint16_t),
-                .slots      = 2};
+                .slots      = 1};
             runtime->forward.emplace_back(device_, 0, 1, residual);
             runtime->back.emplace(device_, 1, 0, residual);
             runtime->rank_fences.reserve(device_.size());
@@ -3902,6 +3902,18 @@ private:
         auto* backing = static_cast<std::byte*>(state_backing_.p);
         for (const auto& section : plan_.sections) {
             CUDA_CHECK(cudaMemsetAsync(backing + section.at + cur_ * section.bytes, 0, section.bytes, device_.stream));
+        }
+        // v14 (W6-1): rank 1's back-half state lives in its own backing (state_backing_r1_), laid out
+        // lane-for-lane exactly like rank 0's (sections_r1: at += lanes * bytes). The loop above never
+        // cleared it, so every fresh request's back half started from the previous request's GDN
+        // recurrent state, QSA index-key tails and PLE history -- the split-path content corruption
+        // (needle 0/30, TheTheThe, hallucinated answer codes). Single-card never showed it: one
+        // backing, zeroed once by this same function.
+        if (plan_.stage_split > 0) {
+            auto* backing_r1 = static_cast<std::byte*>(state_backing_r1_.p);
+            for (const auto& section : plan_.sections_r1) {
+                CUDA_CHECK(cudaMemsetAsync(backing_r1 + section.at + cur_ * section.bytes, 0, section.bytes, device_.stream));
+            }
         }
     }
 

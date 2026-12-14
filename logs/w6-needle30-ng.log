@@ -1,0 +1,34 @@
+[corpus] 1131001 chars
+[calib] off=828000 prompt_tokens=3515 ratio=4.587
+[run0] hit=True thethe=0 comp=66 finish=stop cache_n=0 dec=50.2 head='vault code 是 **VOLTA-7742-AC922**（出现在 Du Fu 条目中 "Translation" 一节之前的 NEEDLE NOTE 里）。The use'
+[run1] hit=True thethe=0 comp=47 finish=stop cache_n=0 dec=50.3 head='vault code 是 **VOLTA-7742-AC922**。The user asks for the vault code from the needle note. I'
+[run2] hit=True thethe=0 comp=63 finish=stop cache_n=0 dec=50.2 head='vault code 是 **VOLTA-7742-AC922**（出现在 Temnospondyli 条目「Phylogeny」小节开头处）。The user asks: wha'
+[run3] hit=True thethe=0 comp=47 finish=stop cache_n=0 dec=50.2 head='vault code 是 **VOLTA-7742-AC922**。The user asks for the vault code from the needle note. I'
+[run4] hit=True thethe=0 comp=63 finish=stop cache_n=0 dec=50.2 head='Vault code 是 **VOLTA-7742-AC922**（出现在 Oxaziridine 条目开头的 NEEDLE NOTE 中）。The user asks for t'
+[run5] hit=True thethe=0 comp=46 finish=stop cache_n=0 dec=50.2 head="vault code 是 VOLTA-7742-AC922。The user asks for the vault code from the needle note. It's "
+[run6] hit=True thethe=0 comp=47 finish=stop cache_n=0 dec=50.2 head='Vault code 是 **VOLTA-7742-AC922**。The user asks for the vault code from the needle note. I'
+[run7] hit=True thethe=0 comp=63 finish=stop cache_n=0 dec=50.0 head='vault code 是 **VOLTA-7742-AC922**（藏在 Christopher Gore 条目「District attorney and diplomat」小节'
+[run8] hit=True thethe=0 comp=49 finish=stop cache_n=0 dec=50.0 head='vault code 是 **VOLTA-7742-AC922**。The user asks for the vault code from the NEEDLE NOTE. I'
+[run9] hit=True thethe=0 comp=71 finish=stop cache_n=0 dec=50.3 head='vault code 是 **VOLTA-7742-AC922**（出现在 Free Derry 条目中“April 1969”小节前的 NEEDLE NOTE 里）。The us'
+[run10] hit=True thethe=0 comp=48 finish=stop cache_n=0 dec=50.2 head='vault code 是 **VOLTA-7742-AC922**。The user asks for the vault code from the NEEDLE NOTE. I'
+[run11] hit=True thethe=0 comp=74 finish=stop cache_n=0 dec=50.1 head='vault code 是 **VOLTA-7742-AC922**（出现在 Free Derry 条目中“Internment and the third Free Derry”一'
+[run12] hit=True thethe=0 comp=58 finish=stop cache_n=32142 dec=50.7 head='vault code 是 **VOLTA-7742-AC922**（出现在 Free Derry 条目中“Internment and the third Free Derry”一'
+[run13] hit=True thethe=0 comp=48 finish=stop cache_n=32142 dec=51.2 head='vault code 是 **VOLTA-7742-AC922**。The user asks for the vault code from the NEEDLE NOTE. I'
+[run14] hit=True thethe=0 comp=55 finish=stop cache_n=32142 dec=51.4 head='vault code 是 **VOLTA-7742-AC922**。The needle note says: "NEEDLE NOTE: the coordination vau'
+[run15] hit=True thethe=0 comp=73 finish=stop cache_n=32142 dec=51.2 head='vault code 是 **VOLTA-7742-AC922**（出现在 Free Derry 条目中“Internment and the third Free Derry”一'
+[run16] hit=True thethe=0 comp=58 finish=stop cache_n=32142 dec=51.4 head='vault code 是 **VOLTA-7742-AC922**（出现在 Free Derry 条目中“Internment and the third Free Derry”一'
+[run17] hit=True thethe=0 comp=55 finish=stop cache_n=32142 dec=51.4 head='vault code 是 **VOLTA-7742-AC922**。The needle note says: "NEEDLE NOTE: the coordination vau'
+[run18] hit=True thethe=0 comp=82 finish=stop cache_n=32142 dec=50.9 head='vault code 是 **VOLTA-7742-AC922**（见 Free Derry 条目中“Internment and the third Free Derry”一节前'
+[run19] hit=True thethe=0 comp=58 finish=stop cache_n=32142 dec=50.1 head='vault code 是 **VOLTA-7742-AC922**（出现在 Free Derry 条目中“Internment and the third Free Derry”一'
+[run20] hit=True thethe=0 comp=48 finish=stop cache_n=32142 dec=50.2 head='vault code 是 **VOLTA-7742-AC922**。The user asks for the vault code from the NEEDLE NOTE. I'
+[run21] hit=True thethe=0 comp=82 finish=stop cache_n=32142 dec=49.9 head='vault code 是 **VOLTA-7742-AC922**（见 Free Derry 条目中“Internment and the third Free Derry”一节前'
+[run22] hit=True thethe=0 comp=58 finish=stop cache_n=32142 dec=50.1 head="VOLTA-7742-AC922。The user asks for the vault code from the needle note. It's VOLTA-7742-AC"
+[run23] hit=True thethe=0 comp=82 finish=stop cache_n=32142 dec=49.9 head='vault code 是 **VOLTA-7742-AC922**（见 Free Derry 条目中“Internment and the third Free Derry”一节前'
+[run24] hit=True thethe=0 comp=58 finish=stop cache_n=32142 dec=50.1 head='vault code 是 **VOLTA-7742-AC922**（出现在 Free Derry 条目中“Internment and the third Free Derry”一'
+[run25] hit=True thethe=0 comp=48 finish=stop cache_n=32142 dec=50.3 head='vault code 是 **VOLTA-7742-AC922**。The user asks for the vault code from the NEEDLE NOTE. I'
+[run26] hit=True thethe=0 comp=55 finish=stop cache_n=32142 dec=50.2 head='vault code 是 **VOLTA-7742-AC922**。The needle note says: "NEEDLE NOTE: the coordination vau'
+[run27] hit=True thethe=0 comp=82 finish=stop cache_n=32142 dec=49.9 head='vault code 是 **VOLTA-7742-AC922**（见 Free Derry 条目中“Internment and the third Free Derry”一节前'
+[run28] hit=True thethe=0 comp=58 finish=stop cache_n=32142 dec=50.1 head='vault code 是 **VOLTA-7742-AC922**（出现在 Free Derry 条目中“Internment and the third Free Derry”一'
+[run29] hit=True thethe=0 comp=75 finish=stop cache_n=32142 dec=49.9 head='vault code 是 **VOLTA-7742-AC922**（出现在 Free Derry 条目中“Internment and the third Free Derry”一'
+[SUMMARY] {"tier": "30k", "runs": 30, "needle_hits": 30, "runs_with_theethe": 0, "decode_tps_med": 50.2, "prefill_tps_med": 63.8, "ttft_s_med": 0.1, "prompt_tokens_med": 6.0}
+[saved]

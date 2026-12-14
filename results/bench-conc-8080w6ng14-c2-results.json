@@ -1,0 +1,162 @@
+{
+ "server": "8080",
+ "streams": 2,
+ "tier": "2k",
+ "max_tokens": 128,
+ "ratio": 3.876201923076923,
+ "summaries": [
+  {
+   "streams": 2,
+   "tier": "2k",
+   "run": 0,
+   "max_tokens": 128,
+   "wall_start": 1797223361.3161006,
+   "wall_end": 1797223366.1820908,
+   "wall_s": 4.87,
+   "per_stream_http": [
+    200,
+    200
+   ],
+   "per_stream_ttft_s": [
+    1.455,
+    4.136
+   ],
+   "per_stream_decode_tps": [
+    51.2,
+    50.7
+   ],
+   "per_stream_completion": [
+    47,
+    37
+   ],
+   "per_stream_finish": [
+    "stop",
+    "stop"
+   ],
+   "per_stream_needle": [
+    true,
+    true
+   ],
+   "per_stream_cache_pct": [
+    null,
+    null
+   ],
+   "per_stream_prefill_tps": [
+    1283.5,
+    533.6
+   ],
+   "aggregate_decode_tps": 101.9,
+   "median_stream_decode_tps": 51.0,
+   "scale_ratio": 2.0,
+   "needle_hits": 2,
+   "answers_head": [
+    "Vault code 是 **VOLTA-7742-AC922**。",
+    "vault code 是 **VOLTA-7742-AC922**。"
+   ],
+   "errors": [],
+   "log_batch_lines": []
+  },
+  {
+   "streams": 2,
+   "tier": "2k",
+   "run": 1,
+   "max_tokens": 128,
+   "wall_start": 1797223369.1823764,
+   "wall_end": 1797223373.999171,
+   "wall_s": 4.82,
+   "per_stream_http": [
+    200,
+    200
+   ],
+   "per_stream_ttft_s": [
+    1.577,
+    3.978
+   ],
+   "per_stream_decode_tps": [
+    51.3,
+    51.3
+   ],
+   "per_stream_completion": [
+    47,
+    43
+   ],
+   "per_stream_finish": [
+    "stop",
+    "stop"
+   ],
+   "per_stream_needle": [
+    true,
+    true
+   ],
+   "per_stream_cache_pct": [
+    null,
+    null
+   ],
+   "per_stream_prefill_tps": [
+    1204.2,
+    482.1
+   ],
+   "aggregate_decode_tps": 102.6,
+   "median_stream_decode_tps": 51.3,
+   "scale_ratio": 2.0,
+   "needle_hits": 2,
+   "answers_head": [
+    "vault code 是 **VOLTA-7742-AC922**。",
+    "vault code 是 **VOLTA-7742-AC922**。"
+   ],
+   "errors": [],
+   "log_batch_lines": []
+  },
+  {
+   "streams": 2,
+   "tier": "2k",
+   "run": 2,
+   "max_tokens": 128,
+   "wall_start": 1797223376.9994478,
+   "wall_end": 1797223381.5492544,
+   "wall_s": 4.55,
+   "per_stream_http": [
+    200,
+    200
+   ],
+   "per_stream_ttft_s": [
+    3.828,
+    1.462
+   ],
+   "per_stream_decode_tps": [
+    51.3,
+    51.3
+   ],
+   "per_stream_completion": [
+    37,
+    47
+   ],
+   "per_stream_finish": [
+    "stop",
+    "stop"
+   ],
+   "per_stream_needle": [
+    true,
+    true
+   ],
+   "per_stream_cache_pct": [
+    null,
+    null
+   ],
+   "per_stream_prefill_tps": [
+    475.4,
+    1183.2
+   ],
+   "aggregate_decode_tps": 102.6,
+   "median_stream_decode_tps": 51.3,
+   "scale_ratio": 2.0,
+   "needle_hits": 2,
+   "answers_head": [
+    "vault code 是 **VOLTA-7742-AC922**。",
+    "vault code 是 **VOLTA-7742-AC922**。"
+   ],
+   "errors": [],
+   "log_batch_lines": []
+  }
+ ]
+}

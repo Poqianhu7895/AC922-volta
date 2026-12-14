@@ -1,0 +1,3 @@
+[1/5] cd /mnt/hp-ex900/volta/build/src/product && /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/bin/cmake -DSRC_DIR=/mnt/hp-ex900/volta/volta-revival-main -DIN=/mnt/hp-ex900/volta/volta-revival-main/src/product/version/version.cpp.in -DOUT=/mnt/hp-ex900/volta/build/src/product/version/version.cpp -P /mnt/hp-ex900/volta/volta-revival-main/cmake/NinferVersion.cmake
+[2/3] Linking CXX static library src/models/libninfer_model_runtime.a
+[3/3] Linking CXX executable apps/ninfer-serve

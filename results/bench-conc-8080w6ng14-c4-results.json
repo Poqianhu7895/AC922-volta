@@ -1,0 +1,216 @@
+{
+ "server": "8080",
+ "streams": 4,
+ "tier": "2k",
+ "max_tokens": 128,
+ "ratio": 4.524410774410774,
+ "summaries": [
+  {
+   "streams": 4,
+   "tier": "2k",
+   "run": 0,
+   "max_tokens": 128,
+   "wall_start": 1797223449.6806881,
+   "wall_end": 1797223460.3903153,
+   "wall_s": 10.71,
+   "per_stream_http": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "per_stream_ttft_s": [
+    4.379,
+    9.78,
+    1.898,
+    7.044
+   ],
+   "per_stream_decode_tps": [
+    50.7,
+    50.7,
+    50.7,
+    50.6
+   ],
+   "per_stream_completion": [
+    47,
+    47,
+    47,
+    47
+   ],
+   "per_stream_finish": [
+    "stop",
+    "stop",
+    "stop",
+    "stop"
+   ],
+   "per_stream_needle": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "per_stream_cache_pct": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "per_stream_prefill_tps": [
+    493.7,
+    254.8,
+    1263.2,
+    320.5
+   ],
+   "aggregate_decode_tps": 202.7,
+   "median_stream_decode_tps": 50.7,
+   "scale_ratio": 4.0,
+   "needle_hits": 4,
+   "answers_head": [
+    "vault code 是 **VOLTA-7742-AC922**。",
+    "Vault code 是 **VOLTA-7742-AC922**。",
+    "Vault code 是 **VOLTA-7742-AC922**。",
+    "vault code 是 **VOLTA-7742-AC922**。"
+   ],
+   "errors": [],
+   "log_batch_lines": []
+  },
+  {
+   "streams": 4,
+   "tier": "2k",
+   "run": 1,
+   "max_tokens": 128,
+   "wall_start": 1797223463.3907037,
+   "wall_end": 1797223473.9380736,
+   "wall_s": 10.55,
+   "per_stream_http": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "per_stream_ttft_s": [
+    1.69,
+    9.698,
+    4.369,
+    7.02
+   ],
+   "per_stream_decode_tps": [
+    50.7,
+    50.7,
+    50.7,
+    50.7
+   ],
+   "per_stream_completion": [
+    47,
+    43,
+    47,
+    57
+   ],
+   "per_stream_finish": [
+    "stop",
+    "stop",
+    "stop",
+    "stop"
+   ],
+   "per_stream_needle": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "per_stream_cache_pct": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "per_stream_prefill_tps": [
+    1304.7,
+    227.0,
+    504.7,
+    320.4
+   ],
+   "aggregate_decode_tps": 202.8,
+   "median_stream_decode_tps": 50.7,
+   "scale_ratio": 4.0,
+   "needle_hits": 4,
+   "answers_head": [
+    "vault code 是 **VOLTA-7742-AC922**。",
+    "Vault code 是 **VOLTA-7742-AC922**。",
+    "vault code 是 **VOLTA-7742-AC922**。",
+    "Vault code 是 **VOLTA-7742-AC922**。"
+   ],
+   "errors": [],
+   "log_batch_lines": []
+  },
+  {
+   "streams": 4,
+   "tier": "2k",
+   "run": 2,
+   "max_tokens": 128,
+   "wall_start": 1797223476.9384158,
+   "wall_end": 1797223486.8623703,
+   "wall_s": 9.92,
+   "per_stream_http": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "per_stream_ttft_s": [
+    9.193,
+    1.692,
+    4.23,
+    6.856
+   ],
+   "per_stream_decode_tps": [
+    50.7,
+    51.1,
+    50.7,
+    50.7
+   ],
+   "per_stream_completion": [
+    37,
+    47,
+    45,
+    37
+   ],
+   "per_stream_finish": [
+    "stop",
+    "stop",
+    "stop",
+    "stop"
+   ],
+   "per_stream_needle": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "per_stream_cache_pct": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "per_stream_prefill_tps": [
+    227.0,
+    1194.2,
+    522.0,
+    332.4
+   ],
+   "aggregate_decode_tps": 203.2,
+   "median_stream_decode_tps": 50.7,
+   "scale_ratio": 4.01,
+   "needle_hits": 4,
+   "answers_head": [
+    "vault code 是 **VOLTA-7742-AC922**。",
+    "vault code 是 **VOLTA-7742-AC922**。",
+    "Vault code 是 **VOLTA-7742-AC922**。",
+    "vault code 是 **VOLTA-7742-AC922**。"
+   ],
+   "errors": [],
+   "log_batch_lines": []
+  }
+ ]
+}

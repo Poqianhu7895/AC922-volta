@@ -1,0 +1,30 @@
+# pre-serve-w6 snapshot 2026-12-14T09:20:17+08:00
+## serve
+LISTEN 0      128          0.0.0.0:8080       0.0.0.0:*    users:(("ninfer-serve",pid=3526072,fd=3))
+LISTEN 0      128          0.0.0.0:8081       0.0.0.0:*    users:(("python3",pid=1945072,fd=27))    
+LISTEN 0      128          0.0.0.0:8088       0.0.0.0:*    users:(("octop",pid=3050014,fd=243))     
+## cmdline
+UID          PID    PPID  C STIME TTY          TIME CMD
+root     3526072       1  1 09:11 ?        00:00:08 /mnt/hp-ex900/volta/build/apps/ninfer-serve /mnt/hp-ex900/volta/models/qwen4-35b-a3b-udq4xl.ninfer --host 0.0.0.0 --port 8080 --api-key *** --devices 0,1 --stage-layers 20,20 --max-context 131072 --kv-dtype int8 --model-id qwen4-35B-A3B-udq4xl --vram-headroom-mib 1024 --device-state-slots 1
+## strays
+3526072       1       08:37 /mnt/hp-ex900/volta/build/apps/ninfer-serve /mnt/hp-ex900/volta/models/qwen4-35b-a3b-udq4xl.ninfer --host 0.0.0.0 --port 8080 --api-key *** --devices 0,1 --stage-layers 20,20 --max-context 131072 --kv-dtype int8 --model-id qwen4-35B-A3B-udq4xl --vram-headroom-mib 1024 --device-state-slots 1
+## gpu
+0, 14110 MiB, 16384 MiB
+1, 14649 MiB, 16384 MiB
+2, 12794 MiB, 16384 MiB
+3, 11793 MiB, 16384 MiB
+4, 11589 MiB, 16384 MiB
+5, 13801 MiB, 16384 MiB
+## binaries
+总用量 2215476
+drwxr-xr-x. 3 root root      4096 12月 14 09:20 .
+drwxr-xr-x. 7 root root      4096 12月 13 11:28 ..
+drwxr-xr-x. 6 root root      4096 12月 13 11:24 CMakeFiles
+-rw-r--r--. 1 root root      1550 12月 13 11:24 cmake_install.cmake
+-rw-r--r--. 1 root root    270868 12月 13 12:01 libninfer_cli.a
+-rwxr-xr-x. 1 root root 565237744 12月 13 23:04 ninfer
+-rwxr-xr-x. 1 root root 565238648 12月 13 23:04 ninfer-perplexity
+-rwxr-xr-x. 1 root root 569100064 12月 14 06:39 ninfer-serve
+-rwxr-xr-x. 1 root root 569100064 12月 14 09:20 ninfer-serve-v13g.bak
+bfa91bce2d0f7d69d8e912ea7d6d042e  build/apps/ninfer-serve
+bfa91bce2d0f7d69d8e912ea7d6d042e  build/apps/ninfer-serve-v13g.bak
