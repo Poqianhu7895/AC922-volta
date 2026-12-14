@@ -1,0 +1,4 @@
+# w6wrap V-2 resident no-graph restore 2026-12-14T15:10:23+08:00
+pid=3807613 cwd=/mnt/hp-ex900/volta/volta-revival-main
+COMMAND
+/mnt/hp-ex900/volta/build/apps/ninfer-serve /mnt/hp-ex900/volta/models/qwen4-35b-a3b-udq4xl.ninfer --host 0.0.0.0 --port 8080 --api-key *** --devices 0,1 --stage-layers 20,20 --max-context 131072 --kv-dtype int8 --model-id qwen4-35B-A3B-udq4xl --vram-headroom-mib 1024 --device-state-slots 1 --no-cuda-graph

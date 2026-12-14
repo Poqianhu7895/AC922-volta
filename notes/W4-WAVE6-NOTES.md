@@ -175,3 +175,45 @@ W4_CTX=131072 ./serve-w4-launch.sh <label> --vram-headroom-mib 1024 --device-sta
 - v14-slots1 `c18dce0a399820bfac9cf1a583e106ab`；v14-slots2 `d5f5b9c9f6a2a16875a85fcf6b383efd`；v13g `bfa91bce2d0f7d69d8e912ea7d6d042e`（均 569,100,064 B）。
 - 指针：`kv_base_r1=0x7ff7e0000000`、`r1_block_tables=0x820000000`、vmm=1、peer=set。
 - `[stage-recv]` 四实例：w6ng=0；w6v14=2（slot=1）；w6fg=2（slot=1）；w6sl1=2（slot=0）。
+
+---
+
+## 9. 收工补记（14:51–15:2x）：wrap-gon 复证 + 常驻被换 + push/release 交接
+
+### 9.1 常驻被换事件（操作方侧，14:51）
+- 14:51:03 — graph-off 常驻 **3708855**（13:05 起，13:09 探针 4 绿后一直干净）log 尾 `server stopped`（优雅停，最后 req#4 done 13:09:30）。
+- 14:51:05 — 操作方起 **w6wrap-gon**（pid **3792568**，PPID 1 nohup）：**同一 v14-slots1 二进制**（md5 `c18dce0a…` ✓、mtime 11:43:20 未变、`/proc/exe` link 活 ⇒ 无重编无偷换），NC 裸配，**graph-ON**（无 `--no-cuda-graph`），key 字面 `***`，env 仅 `W4_CTX=131072`；log `serve8080-w4-w6wrap-gon.log`。
+- 操作方 needle30（`w6-needle30-wrap-gon.log`）：**0/30 hit、TheTheThe 30/30（每条 ×85）、comp 256 finish=length、dec_med 183.7** ⇒ graph-on corruption 在**终版二进制**上复证（w6sl1 结果复现）；eager 对照（12:26 30/30 + 13:09 探针全绿）不受影响。
+
+### 9.2 探针事件定性（自探针 14:52:21–24 = graph 签名，非退化）
+- w6-probe 四题全 TheTheThe/`1111…`、finish=length、tokens=0 → 一度疑似长跑退化。
+- 定性：**wrap-gon serve 的 req#1–4 正是该探针**（prompt 27/35/32/38、max 64/96/64/64、decode 177–191 tok/s、14:52:21–24）——旧 serve listener 14:51:03 已关，探针打到的是**新 graph-on serve**。
+- ⇒ TheTheThe ×4 = graph-on 签名（decode 177–191 = graph 速度佐证）；**非 eager 回归、非垂死 serve 残留**。
+- dmesg 4× Xid 31（MMU fault）：fault 时间戳 ≤629307 s vs uptime 678210 s ⇒ **≥13.6 h 前（崩溃时代旧账）**，red herring 关闭。
+- **操作方 V-2 no-graph 拉回（15:10:23）**：停 wrap-gon（3792568，log 终笔 15:08）→ 起 **w6wrap-ng**（pid **3807613**，`--no-cuda-graph`，同 v14 NC 裸配）——**操作方亲自执行 W6-6.1 裁决**（eager 常驻）；四题探针 decode 50.8 tok/s、finish=stop（eager 签名）于 15:10:2x，15:10:34 起 idle。**归档时 :8080 = 3807613（graph-off，正确配置）**；pid 链 +2：3708855 → 3792568 → 3807613。操作方 wrap campaign 文件（baseline/V-2 cmdline 记录、pre-serve 快照、wrap-ng log、needle30 json ×2）随补记一并入库（16 文件）；secrets 重扫（真 key `grep -rlF` 全 repo）**零命中** ✓。
+
+### 9.3 Push（等用户 — unattended 审批门）
+- 本地 main = `8c547c4`（62 文件，14:30:55）+ **W6 补记 commit**（本节 + wrap-gon logs）；远端 main = `f0b41e4`（split-5 closeout）。
+- `git push` 被 approvals 门拦（本 turn 由 tar 后台通知启动 → unattended；"leave the push for the user"）。
+- 用户命令：
+  ```
+  cd /media/dxc/System1/ac922-volta/repo && TOK=$(gh auth token) && git push "https://x-access-token:***" main
+  gh api repos/Poqianhu7895/AC922-volta/commits/main --jq .sha   # 应为补记 SHA
+  ```
+
+### 9.4 Release 资产换（等用户 — 同门；四资产现全在）
+| 资产 | asset id | 现值（v13g 时代） | 换为 | md5 | size |
+|---|---|---|---|---|---|
+| ninfer-serve | 877090494 | 569,100,064 | **v14** | `c18dce0a399820bfac9cf1a583e106ab` | 569,100,064 |
+| build-full.tar.gz | 877090490 | 1,091,709,107 | **新 tar** | `6a35913cfc6c83abdf8dc305476eb2f1` | 1,516,862,260（gzip -t OK） |
+| ninfer / ninfer-perplexity | 875691853 / 875691854 | 未变 | **不换** | — | — |
+
+- 用户命令（release id **480656839**，tag `ac922-volta-build-v0.24.0`）：
+  ```
+  S=/media/dxc/System1/ac922-volta
+  gh api -X DELETE repos/Poqianhu7895/AC922-volta/releases/assets/877090494
+  gh api -X DELETE repos/Poqianhu7895/AC922-volta/releases/assets/877090490
+  gh release upload ac922-volta-build-v0.24.0 $S/binaries/ninfer-serve $S/build-full.tar.gz -R Poqianhu7895/AC922-volta
+  gh api -X PATCH repos/Poqianhu7895/AC922-volta/releases/480656839 -F body=@$S/RELEASE-NOTES.md   # 正文 v13g#2 → v14#3
+  gh api repos/Poqianhu7895/AC922-volta/releases/tags/ac922-volta-build-v0.24.0 --jq '.assets[]|(.id|tostring)+" "+.name+" "+(.size|tostring)'
+  ```

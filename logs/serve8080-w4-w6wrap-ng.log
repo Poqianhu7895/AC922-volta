@@ -1,0 +1,306 @@
+2026-12-14 15:08:58.301  INFO  settings | command line: --api-key, --device-state-slots, --devices, --host, --kv-dtype, --max-context, --model-id, --no-cuda-graph, --port, --stage-layers, --vram-headroom-mib
+[2026-12-14 15:08:58.412] [warning] ninfer-serve: ECC is ENABLED on Tesla V100-SXM2-16GB: GDDR6X stores ECC checksums in VRAM, costing ~6.25% of capacity (23,028 vs 24,564 MiB on a 24 GB card) and ~12% of memory bandwidth (measured 803 vs 902 GB/s on an RTX 3090 Ti). KV capacity and prefill suffer accordingly. ECC is off by default on GeForce; if this is not a deliberate reliability choice, disable it with `nvidia-smi -e 0` and reboot.
+2026-12-14 15:08:58.412  INFO  starting engine
+[p2p-probe] ranks=2 peer_access=1 matrix=1111
+[qwen4-35b-a3b] RAM: 202.6 of 341.4 GiB free; every expert fits in RAM (19.9 GiB pinned)
+[qwen4-35b-a3b] RAM ledger: available 202.64 GiB of 341.45 (commit 202.77); reserve 2.00; other pins 0.00; later pins 0.25; context cache 4.00; caches 0.07; staging 0.26; growth 1.00 -> experts 20.97 GiB of 20.97 needed (banks 19.92 + margin 1.00); every expert fits in RAM
+2026-12-14 15:08:59.572  INFO  loading weights | 23.0 GiB
+2026-12-14 15:09:07.439  INFO  weights ready | 23.0 GiB | 7.9s | 2.92 GiB/s
+[qwen4-35b-a3b] PCIe link to the GPU: 44.7 GB/s measured; prefill calls of up to 4096 tokens; decode promotion interval 2 tokens after warmup (0 disables)
+[qwen4-35b-a3b] stage kv: kv_base=0x820000000 kv_base_r1=0x7ff800000000 r1_block_tables=0x820000000 table_off=0 table_bytes=8192 vmm=1 peer=set
+[qwen4-35b-a3b] expert cache: restored the 2313 most-used experts from the last session (5.0 GiB in 0.12 s)
+[qwen4-35b-a3b] expert cache: 4627 frames (9.92 GiB, 45.2% of the 10240 routed experts); KV 131072 tokens INT8, 382 MiB backed (grows to 1402 MiB from the frames)
+[qwen4-35b-a3b] VRAM sizing: free 11438 of 15360 MiB; no display; to allocate 0; reserve 256 (2 graphs); headroom 1024 (set) -> expert frames 4627 (9.92 GiB)
+[qwen4-35b-a3b] context cache: 4.00 GiB pinned Host tier (5991 slabs of 700 KiB, ready in 0.4 s); a checkpoint is 62 MiB of state plus 0.68 MiB per 64 tokens of KV (a 32K-token one 412 MiB)
+[qwen4-35b-a3b] VRAM: 641 MiB in use before loading; model 1.99 GiB, KV 0.37 GiB (up to 1.37), workspace 0.51 GiB, expert cache 4627 experts (9.9 GiB); 1254 MiB free after startup
+2026-12-14 15:09:08.835  INFO  engine ready | qwen4-35b-a3b-udq4xl | total 10.4s | weights 3.03 GiB | cuda sync spin
+2026-12-14 15:09:08.835  INFO  capacity | KV 131,072 tokens, int8, explicit | pages 2,048/2,048 | runtime 12.5 GiB | free 1.23 GiB
+2026-12-14 15:09:08.835  INFO  context | history on | 1 active + 1 extra device states | host 4.00 GiB
+[resid] front-out shape=8192x22 bytes=360448 n=32768 mean=0.007499 absmax=29.7500 zeros=0 0.0200 -0.1289 0.0034 0.7227 -1.1875 0.3262 0.3184 -0.6641
+[staged-back] #1 next_slot=0 nseg=0
+[staged-back] rank1_ws=work work_ranks=2 residual_ranks=0
+[resid] back-in   shape=8192x22 bytes=360448 n=32768 mean=0.007499 absmax=29.7500 zeros=0 0.0200 -0.1289 0.0034 0.7227 -1.1875 0.3262 0.3184 -0.6641
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x6e173950 dst_n=10 src=0x6e17fe50 src_n=10
+[resid] back-out  shape=8192x22 bytes=360448 n=32768 mean=0.062283 absmax=204.0000 zeros=0 2.6875 -1.5469 0.4062 1.8047 -1.1016 1.6094 0.4336 6.0000
+[resid] final     shape=8192x22 bytes=360448 n=32768 mean=0.062283 absmax=204.0000 zeros=0 2.6875 -1.5469 0.4062 1.8047 -1.1016 1.6094 0.4336 6.0000
+[resid] front-out shape=8192x1 bytes=16384 n=8192 mean=0.002992 absmax=1.5625 zeros=0 0.1865 -0.0718 0.0178 -0.1289 -0.1445 -0.0708 -0.0344 -0.1504
+[staged-back] #2 next_slot=0 nseg=0
+[staged-back] rank1_ws=work work_ranks=2 residual_ranks=0
+[resid] back-in   shape=8192x1 bytes=16384 n=8192 mean=0.002992 absmax=1.5625 zeros=0 0.1865 -0.0718 0.0178 -0.1289 -0.1445 -0.0708 -0.0344 -0.1504
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff886bf3f80 dst_n=10 src=0x6e17fe50 src_n=10
+[resid] back-out  shape=8192x1 bytes=16384 n=8192 mean=0.023552 absmax=14.8125 zeros=0 1.8203 0.8594 -2.1719 0.1338 -1.3438 -1.2031 0.1953 -0.9766
+[resid] final     shape=8192x1 bytes=16384 n=8192 mean=0.023552 absmax=14.8125 zeros=0 1.8203 0.8594 -2.1719 0.1338 -1.3438 -1.2031 0.1953 -0.9766
+[resid] front-out shape=8192x1 bytes=16384 n=8192 mean=0.002893 absmax=2.4375 zeros=0 0.1089 0.0378 0.0659 -0.1562 -0.1221 0.1895 -0.0806 -0.4121
+[staged-back] #3 next_slot=0 nseg=0
+[resid] back-in   shape=8192x1 bytes=16384 n=8192 mean=0.002893 absmax=2.4375 zeros=0 0.1089 0.0378 0.0659 -0.1562 -0.1221 0.1895 -0.0806 -0.4121
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b96e07e0 dst_n=10 src=0x6e17fe50 src_n=10
+[resid] back-out  shape=8192x1 bytes=16384 n=8192 mean=0.019454 absmax=13.5625 zeros=0 4.5000 0.1240 -0.5195 -0.4570 -2.0625 -1.5000 -0.2168 -3.2656
+[resid] final     shape=8192x1 bytes=16384 n=8192 mean=0.019454 absmax=13.5625 zeros=0 4.5000 0.1240 -0.5195 -0.4570 -2.0625 -1.5000 -0.2168 -3.2656
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43090 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b96e07e0 dst_n=10 src=0x6e17fe50 src_n=10
+[qwen4-35b-a3b] request: 23 prompt + 4 generated tokens; prefill 0.19 s, decode 0.06 s (48.40 tok/s); expert cache 4627 frames, 89.8% of 1805 routed experts hit, 40 promotions; decode 89.6% of 540 hit, 32 promotions; since start 89.8%; n-gram rows 416 (0 cached, 0 from RAM (0% of the blocks held), 392 block reads, 0.01 s; decode 48 block reads, 0.00 s); VRAM free 1252 MiB
+2026-12-14 15:09:09.089  INFO  warmup complete | 254 ms
+2026-12-14 15:09:09.091  INFO  listening on http://0.0.0.0:8080 | model qwen4-35B-A3B-udq4xl | auth bearer
+2026-12-14 15:10:24.104  INFO  req#1 started | openai-chat stream | 1 message | max output 64 | thinking template default
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c43660 dst_n=10 src=0x6e17fe50 src_n=10
+[qwen4-35b-a3b] context cache: captured 90 tokens in 0.6 ms; Host tier 0.06 of 4.00 GiB
+[qwen4-35b-a3b] request: 27 prompt + 64 generated tokens; prefill 0.18 s, decode 1.28 s (49.26 tok/s); expert cache 4627 frames, 94.1% of 12866 routed experts hit, 394 promotions; decode 94.6% of 11340 hit, 392 promotions; since start 93.6%; n-gram rows 1440 (424 cached, 0 from RAM (0% of the blocks held), 1016 block reads, 0.02 s; decode 912 block reads, 0.02 s); VRAM free 1252 MiB
+2026-12-14 15:10:25.563  INFO  req#1 done | openai-chat | output limit | prompt 27 | output 64 | cache 0 (0.0%) | TTFT 177 ms | total 1.5s | prefill 153.8 tok/s | decode 49.3 tok/s
+2026-12-14 15:10:25.565  INFO  req#2 started | openai-chat stream | 1 message | max output 96 | thinking template default
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c452b0 dst_n=10 src=0x6e17fe50 src_n=10
+[qwen4-35b-a3b] context cache: captured 130 tokens in 0.4 ms; Host tier 0.12 of 4.00 GiB
+[qwen4-35b-a3b] request: 35 prompt + 96 generated tokens; prefill 0.20 s, decode 1.89 s (50.38 tok/s); expert cache 4627 frames, 96.7% of 18841 routed experts hit, 302 promotions; decode 97.6% of 17100 hit, 301 promotions; since start 95.4%; n-gram rows 2080 (1048 cached, 0 from RAM (0% of the blocks held), 1032 block reads, 0.03 s; decode 816 block reads, 0.02 s); VRAM free 1252 MiB
+2026-12-14 15:10:27.656  INFO  req#2 done | openai-chat | output limit | prompt 35 | output 96 | cache 0 (0.0%) | TTFT 202 ms | total 2.1s | prefill 174.6 tok/s | decode 50.4 tok/s
+2026-12-14 15:10:27.658  INFO  req#3 started | openai-chat stream | 1 message | max output 64 | thinking template default
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c95120 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c95120 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c95120 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c95120 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c95120 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c95120 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c95120 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c951b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c951b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c951b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c951b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c951b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c951b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c951b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c951b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c951b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c951b0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c953c0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c953c0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c953c0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c953c0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c953c0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c953c0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c953c0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c953c0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c953c0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c953e0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c953e0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c955d0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c955d0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c955d0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c955d0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c7fa30 dst_n=10 src=0x6e17fe50 src_n=10
+[qwen4-35b-a3b] context cache: captured 95 tokens in 0.4 ms; Host tier 0.19 of 4.00 GiB
+[qwen4-35b-a3b] request: 32 prompt + 64 generated tokens; prefill 0.18 s, decode 1.23 s (51.20 tok/s); expert cache 4627 frames, 96.9% of 13030 routed experts hit, 213 promotions; decode 97.4% of 11340 hit, 208 promotions; since start 95.8%; n-gram rows 1520 (616 cached, 0 from RAM (0% of the blocks held), 904 block reads, 0.02 s; decode 736 block reads, 0.02 s); VRAM free 1252 MiB
+2026-12-14 15:10:29.075  INFO  req#3 done | openai-chat | output limit | prompt 32 | output 64 | cache 0 (0.0%) | TTFT 184 ms | total 1.4s | prefill 175.8 tok/s | decode 51.2 tok/s
+2026-12-14 15:10:29.077  INFO  req#4 started | openai-chat stream | 1 message | max output 64 | thinking template default
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c955d0 dst_n=10 src=0x6e17fe50 src_n=10
+2026-12-14 15:10:29.091  INFO  throughput | 5.0s | prefill 18.8 tok/s (94 tok) | decode 44.2 tok/s (221 tok) | running 0 | batch 1.00 | host 23.9% (1.2s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c983c0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c955d0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c983c0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c955d0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c983c0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c955d0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c983c0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c955d0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c983c0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c955d0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c983c0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c955d0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c983c0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c955d0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c983c0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c955d0 dst_n=10 src=0x6e17fe50 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c983c0 dst_n=10 src=0x6e17fe50 src_n=10
+[qwen4-35b-a3b] context cache: captured 54 tokens in 0.4 ms; Host tier 0.25 of 4.00 GiB
+[qwen4-35b-a3b] request: 38 prompt + 17 generated tokens; prefill 0.19 s, decode 0.31 s (50.81 tok/s); expert cache 4627 frames, 95.0% of 4664 routed experts hit, 81 promotions; decode 96.3% of 2880 hit, 80 promotions; since start 95.7%; n-gram rows 864 (487 cached, 0 from RAM (0% of the blocks held), 377 block reads, 0.01 s; decode 144 block reads, 0.00 s); VRAM free 1252 MiB
+2026-12-14 15:10:29.588  INFO  req#4 done | openai-chat | stop token | prompt 38 | output 17 | cache 0 (0.0%) | TTFT 196 ms | total 512 ms | prefill 195.7 tok/s | decode 50.8 tok/s
+2026-12-14 15:10:34.091  INFO  throughput | 5.0s | prefill 7.6 tok/s (38 tok) | decode 3.2 tok/s (16 tok) | running 0 | batch 1.00 | host 2.8% (139 ms)

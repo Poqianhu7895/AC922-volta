@@ -1,0 +1,514 @@
+2026-12-14 14:51:05.753  INFO  settings | command line: --api-key, --device-state-slots, --devices, --host, --kv-dtype, --max-context, --model-id, --port, --stage-layers, --vram-headroom-mib
+[2026-12-14 14:51:05.863] [warning] ninfer-serve: ECC is ENABLED on Tesla V100-SXM2-16GB: GDDR6X stores ECC checksums in VRAM, costing ~6.25% of capacity (23,028 vs 24,564 MiB on a 24 GB card) and ~12% of memory bandwidth (measured 803 vs 902 GB/s on an RTX 3090 Ti). KV capacity and prefill suffer accordingly. ECC is off by default on GeForce; if this is not a deliberate reliability choice, disable it with `nvidia-smi -e 0` and reboot.
+2026-12-14 14:51:05.863  INFO  starting engine
+[p2p-probe] ranks=2 peer_access=1 matrix=1111
+[qwen4-35b-a3b] RAM: 202.7 of 341.4 GiB free; every expert fits in RAM (19.9 GiB pinned)
+[qwen4-35b-a3b] RAM ledger: available 202.70 GiB of 341.45 (commit 202.83); reserve 2.00; other pins 0.00; later pins 0.25; context cache 4.00; caches 0.07; staging 0.26; growth 1.00 -> experts 20.97 GiB of 20.97 needed (banks 19.92 + margin 1.00); every expert fits in RAM
+2026-12-14 14:51:07.020  INFO  loading weights | 23.0 GiB
+2026-12-14 14:51:16.111  INFO  weights ready | 23.0 GiB | 9.1s | 2.53 GiB/s
+[qwen4-35b-a3b] PCIe link to the GPU: 44.4 GB/s measured; prefill calls of up to 4096 tokens; decode promotion interval 2 tokens after warmup (0 disables)
+[qwen4-35b-a3b] stage kv: kv_base=0x820000000 kv_base_r1=0x7ff800000000 r1_block_tables=0x820000000 table_off=0 table_bytes=8192 vmm=1 peer=set
+[qwen4-35b-a3b] expert cache: restored the 2313 most-used experts from the last session (5.0 GiB in 0.12 s)
+[qwen4-35b-a3b] expert cache: 4627 frames (9.92 GiB, 45.2% of the 10240 routed experts); KV 131072 tokens INT8, 382 MiB backed (grows to 1402 MiB from the frames)
+[qwen4-35b-a3b] VRAM sizing: free 11438 of 15360 MiB; no display; to allocate 0; reserve 256 (2 graphs); headroom 1024 (set) -> expert frames 4627 (9.92 GiB)
+[qwen4-35b-a3b] context cache: 4.00 GiB pinned Host tier (5991 slabs of 700 KiB, ready in 0.4 s); a checkpoint is 62 MiB of state plus 0.68 MiB per 64 tokens of KV (a 32K-token one 412 MiB)
+[qwen4-35b-a3b] VRAM: 641 MiB in use before loading; model 1.99 GiB, KV 0.37 GiB (up to 1.37), workspace 0.51 GiB, expert cache 4627 experts (9.9 GiB); 1254 MiB free after startup
+2026-12-14 14:51:17.467  INFO  engine ready | qwen4-35b-a3b-udq4xl | total 11.6s | weights 3.03 GiB | cuda sync spin
+2026-12-14 14:51:17.467  INFO  capacity | KV 131,072 tokens, int8, explicit | pages 2,048/2,048 | runtime 12.5 GiB | free 1.23 GiB
+2026-12-14 14:51:17.467  INFO  context | history on | 1 active + 1 extra device states | host 4.00 GiB
+[resid] front-out shape=8192x22 bytes=360448 n=32768 mean=0.007499 absmax=29.7500 zeros=0 0.0200 -0.1289 0.0034 0.7227 -1.1875 0.3262 0.3184 -0.6641
+[staged-back] #1 next_slot=0 nseg=0
+[staged-back] rank1_ws=work work_ranks=2 residual_ranks=0
+[resid] back-in   shape=8192x22 bytes=360448 n=32768 mean=0.007499 absmax=29.7500 zeros=0 0.0200 -0.1289 0.0034 0.7227 -1.1875 0.3262 0.3184 -0.6641
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x63d33f60 dst_n=10 src=0x63d401d0 src_n=10
+[resid] back-out  shape=8192x22 bytes=360448 n=32768 mean=0.062283 absmax=204.0000 zeros=0 2.6875 -1.5469 0.4062 1.8047 -1.1016 1.6094 0.4336 6.0000
+[resid] final     shape=8192x22 bytes=360448 n=32768 mean=0.062283 absmax=204.0000 zeros=0 2.6875 -1.5469 0.4062 1.8047 -1.1016 1.6094 0.4336 6.0000
+[resid] front-out shape=8192x1 bytes=16384 n=8192 mean=0.002992 absmax=1.5625 zeros=0 0.1865 -0.0718 0.0178 -0.1289 -0.1445 -0.0708 -0.0344 -0.1504
+[staged-back] #2 next_slot=0 nseg=0
+[staged-back] rank1_ws=work work_ranks=2 residual_ranks=0
+[resid] back-in   shape=8192x1 bytes=16384 n=8192 mean=0.002992 absmax=1.5625 zeros=0 0.1865 -0.0718 0.0178 -0.1289 -0.1445 -0.0708 -0.0344 -0.1504
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff886bf3f80 dst_n=10 src=0x63d401d0 src_n=10
+[resid] back-out  shape=8192x1 bytes=16384 n=8192 mean=0.023552 absmax=14.8125 zeros=0 1.8203 0.8594 -2.1719 0.1338 -1.3438 -1.2031 0.1953 -0.9766
+[resid] final     shape=8192x1 bytes=16384 n=8192 mean=0.023552 absmax=14.8125 zeros=0 1.8203 0.8594 -2.1719 0.1338 -1.3438 -1.2031 0.1953 -0.9766
+[resid] front-out shape=8192x1 bytes=16384 n=8192 mean=0.002893 absmax=2.4375 zeros=0 0.1089 0.0378 0.0659 -0.1562 -0.1221 0.1895 -0.0806 -0.4121
+[staged-back] #3 next_slot=0 nseg=0
+[resid] back-in   shape=8192x1 bytes=16384 n=8192 mean=0.002893 absmax=2.4375 zeros=0 0.1089 0.0378 0.0659 -0.1562 -0.1221 0.1895 -0.0806 -0.4121
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b96e0820 dst_n=10 src=0x63d401d0 src_n=10
+[resid] back-out  shape=8192x1 bytes=16384 n=8192 mean=0.019454 absmax=13.5625 zeros=0 4.5000 0.1240 -0.5195 -0.4570 -2.0625 -1.5000 -0.2168 -3.2656
+[resid] final     shape=8192x1 bytes=16384 n=8192 mean=0.019454 absmax=13.5625 zeros=0 4.5000 0.1240 -0.5195 -0.4570 -2.0625 -1.5000 -0.2168 -3.2656
+[stage-recv] link=0x62bc22c0 slot=0 piece=0 skip wait cap=0 last=1
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9c42fc0 dst_n=10 src=0x63d401d0 src_n=10
+[stage-recv] link=0x613720f0 slot=0 piece=0 skip wait cap=4 last=0
+[qwen4-35b-a3b] request: 23 prompt + 4 generated tokens; prefill 0.19 s, decode 0.05 s (59.52 tok/s); expert cache 4627 frames, 91.4% of 1805 routed experts hit, 29 promotions; decode 93.1% of 540 hit, 23 promotions; since start 91.4%; n-gram rows 416 (0 cached, 0 from RAM (0% of the blocks held), 392 block reads, 0.01 s; decode 48 block reads, 0.00 s); VRAM free 1248 MiB
+2026-12-14 14:51:17.711  INFO  listening on http://0.0.0.0:8080 | model qwen4-35B-A3B-udq4xl | auth bearer
+2026-12-14 14:52:21.735  INFO  req#1 started | openai-chat stream | 1 message | max output 64 | thinking template default
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9fedad0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9ff9530 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 90 tokens in 0.6 ms; Host tier 0.06 of 4.00 GiB
+[qwen4-35b-a3b] request: 27 prompt + 64 generated tokens; prefill 0.18 s, decode 0.35 s (177.61 tok/s); expert cache 4627 frames, 96.7% of 12866 routed experts hit, 129 promotions; decode 98.2% of 11340 hit, 119 promotions; since start 96.0%; n-gram rows 1440 (1312 cached, 0 from RAM (0% of the blocks held), 128 block reads, 0.00 s; decode 24 block reads, 0.00 s); VRAM free 1248 MiB
+2026-12-14 14:52:22.274  INFO  req#1 done | openai-chat | output limit | prompt 27 | output 64 | cache 0 (0.0%) | TTFT 183 ms | total 540 ms | prefill 148.9 tok/s | decode 177.6 tok/s
+2026-12-14 14:52:22.276  INFO  req#2 started | openai-chat stream | 1 message | max output 96 | thinking template default
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9fedad0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0349f0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:52:22.711  INFO  throughput | 5.0s | prefill 12.4 tok/s (62 tok) | decode 21.4 tok/s (107 tok) | running 1 (decode-ready 1) | batch 1.00 | host 2.4% (118 ms)
+[qwen4-35b-a3b] context cache: captured 130 tokens in 0.4 ms; Host tier 0.12 of 4.00 GiB
+[qwen4-35b-a3b] request: 35 prompt + 96 generated tokens; prefill 0.20 s, decode 0.50 s (190.08 tok/s); expert cache 4627 frames, 98.6% of 18841 routed experts hit, 47 promotions; decode 99.7% of 17100 hit, 47 promotions; since start 97.5%; n-gram rows 2080 (1864 cached, 0 from RAM (0% of the blocks held), 216 block reads, 0.01 s; decode 0 block reads, 0.00 s); VRAM free 1248 MiB
+2026-12-14 14:52:22.977  INFO  req#2 done | openai-chat | output limit | prompt 35 | output 96 | cache 0 (0.0%) | TTFT 200 ms | total 702 ms | prefill 176.7 tok/s | decode 190.1 tok/s
+2026-12-14 14:52:22.979  INFO  req#3 started | openai-chat stream | 1 message | max output 64 | thinking template default
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9fedad0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba04a690 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 95 tokens in 0.4 ms; Host tier 0.19 of 4.00 GiB
+[qwen4-35b-a3b] request: 32 prompt + 64 generated tokens; prefill 0.18 s, decode 0.33 s (191.01 tok/s); expert cache 4627 frames, 98.4% of 13030 routed experts hit, 16 promotions; decode 99.9% of 11340 hit, 8 promotions; since start 97.7%; n-gram rows 1520 (1352 cached, 0 from RAM (0% of the blocks held), 168 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1248 MiB
+2026-12-14 14:52:23.495  INFO  req#3 done | openai-chat | output limit | prompt 32 | output 64 | cache 0 (0.0%) | TTFT 186 ms | total 518 ms | prefill 173.3 tok/s | decode 191.0 tok/s
+2026-12-14 14:52:23.497  INFO  req#4 started | openai-chat stream | 1 message | max output 64 | thinking template default
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9fedad0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba04cd80 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 101 tokens in 0.4 ms; Host tier 0.25 of 4.00 GiB
+[qwen4-35b-a3b] request: 38 prompt + 64 generated tokens; prefill 0.20 s, decode 0.34 s (188.05 tok/s); expert cache 4627 frames, 98.3% of 13124 routed experts hit, 85 promotions; decode 99.0% of 11340 hit, 85 promotions; since start 97.9%; n-gram rows 1616 (1328 cached, 0 from RAM (0% of the blocks held), 288 block reads, 0.01 s; decode 40 block reads, 0.00 s); VRAM free 1248 MiB
+2026-12-14 14:52:24.031  INFO  req#4 done | openai-chat | output limit | prompt 38 | output 64 | cache 0 (0.0%) | TTFT 198 ms | total 535 ms | prefill 193.8 tok/s | decode 188.0 tok/s
+2026-12-14 14:52:27.711  INFO  throughput | 5.0s | prefill 14.0 tok/s (70 tok) | decode 35.4 tok/s (177 tok) | running 0 | batch 1.00 | host 2.6% (129 ms)
+2026-12-14 14:53:04.496  INFO  req#5 started | openai-chat stream | 1 message | max output 4 | thinking template default
+[qwen4-35b-a3b] prefill lends 630 expert frames (1.35 GiB: 118 for 3483-token calls, a ring of 512 for streamed experts)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6b9fedad0 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 3477 tokens in 1.6 ms; Host tier 0.35 of 4.00 GiB
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba6e01e0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba86d180 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 3486 tokens in 0.4 ms; Host tier 0.41 of 4.00 GiB
+[qwen4-35b-a3b] request: 3483 prompt + 4 generated tokens; prefill 2.89 s, decode 0.06 s (46.77 tok/s); expert cache 4627 frames, 63.2% of 5652 routed experts hit, 2010 promotions; decode 99.3% of 540 hit, 2 promotions; since start 94.9%; n-gram rows 55776 (856 cached, 0 from RAM (0% of the blocks held), 42792 block reads, 0.56 s; decode 3 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 1 leases, 3031 experts streamed in 1273 copies, 0 left to staging, workspace peak 258 MiB of 2396, 2008 frames refilled after prefill
+2026-12-14 14:53:07.458  INFO  req#5 done | openai-chat | output limit | prompt 3,483 | output 4 | cache 0 (0.0%) | TTFT 2.9s | total 3.0s | prefill 1.20k tok/s | decode 46.8 tok/s
+2026-12-14 14:53:07.473  INFO  req#6 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] KV pool grew to 576 pages (442 MiB, +60); expert cache 4627 -> 4570 frames (0 MiB spare); VRAM free 1317 MiB, OS budget 0, used 0
+[qwen4-35b-a3b] prefill lends 651 expert frames (1.40 GiB: 139 for 4096-token calls, a ring of 512 for streamed experts)
+2026-12-14 14:53:07.711  INFO  throughput | 5.0s | prefill 696.6 tok/s (3,483 tok) | decode 0.6 tok/s (3 tok) | running 0 | batch 1.00 | host 36.8% (1.8s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba6e01e0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0768b0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:53:12.711  INFO  throughput | 5.0s | prefill 819.2 tok/s (4,096 tok) | running 1 (prefill 1) | host 35.4% (1.8s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba6e01e0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0768b0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:53:17.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 54.7% (2.7s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba6e01e0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0768b0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:53:22.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 55.7% (2.8s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba6e01e0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0768b0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:53:27.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 59.8% (3.0s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba077d70 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 33447 tokens in 1.6 ms; Host tier 0.82 of 4.00 GiB
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0768b0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba07c5d0 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 33708 tokens in 0.8 ms; Host tier 0.88 of 4.00 GiB
+[qwen4-35b-a3b] request: 33453 prompt + 256 generated tokens; prefill 22.32 s, decode 1.42 s (179.99 tok/s); expert cache 4570 frames, 92.8% of 84316 routed experts hit, 657 promotions; decode 100.0% of 45900 hit, 6 promotions; since start 93.7%; n-gram rows 539328 (153188 cached, 0 from RAM (0% of the blocks held), 325912 block reads, 3.94 s; decode 12 block reads, 0.00 s); VRAM free 1317 MiB
+[qwen4-35b-a3b] wide prefill since start: 2 leases, 18610 experts streamed in 8653 copies, 0 left to staging, workspace peak 304 MiB of 2396, 2659 frames refilled after prefill
+2026-12-14 14:53:31.247  INFO  req#6 done | openai-chat | output limit | prompt 33,453 | output 256 | cache 0 (0.0%) | TTFT 22.4s | total 23.8s | prefill 1.50k tok/s | decode 180.0 tok/s
+2026-12-14 14:53:32.711  INFO  throughput | 5.0s | prefill 956.2 tok/s (4,781 tok) | decode 51.0 tok/s (255 tok) | running 0 | batch 1.00 | host 39.1% (2.0s)
+2026-12-14 14:53:33.263  INFO  req#7 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] KV pool shrank to 512 pages; expert cache 4570 -> 4627 frames
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0768b0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba8909e0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:53:37.711  INFO  throughput | 5.0s | prefill 819.2 tok/s (4,096 tok) | running 1 (prefill 1) | host 29.6% (1.5s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba06a790 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba8909e0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:53:42.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 54.7% (2.7s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba06a790 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba8909e0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:53:47.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 55.6% (2.8s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba06a790 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba8909e0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:53:52.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 59.8% (3.0s)
+[qwen4-35b-a3b] context cache: captured 31908 tokens in 1.6 ms; Host tier 1.28 of 4.00 GiB
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba06a790 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba8909e0 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 32169 tokens in 0.8 ms; Host tier 1.34 of 4.00 GiB
+[qwen4-35b-a3b] request: 31914 prompt + 256 generated tokens; prefill 20.88 s, decode 1.41 s (180.23 tok/s); expert cache 4627 frames, 93.4% of 80506 routed experts hit, 651 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 93.6%; n-gram rows 514704 (210576 cached, 0 from RAM (0% of the blocks held), 269793 block reads, 3.37 s; decode 13 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 3 leases, 32002 experts streamed in 14901 copies, 0 left to staging, workspace peak 304 MiB of 2396, 3310 frames refilled after prefill
+2026-12-14 14:53:55.586  INFO  req#7 done | openai-chat | output limit | prompt 31,914 | output 256 | cache 0 (0.0%) | TTFT 20.9s | total 22.3s | prefill 1.53k tok/s | decode 180.2 tok/s
+2026-12-14 14:53:57.603  INFO  req#8 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] KV pool grew to 576 pages (442 MiB, +60); expert cache 4627 -> 4570 frames (0 MiB spare); VRAM free 1317 MiB, OS budget 0, used 0
+2026-12-14 14:53:57.711  INFO  throughput | 5.0s | prefill 648.4 tok/s (3,242 tok) | decode 51.0 tok/s (255 tok) | running 0 | batch 1.00 | host 28.1% (1.4s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba06a790 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0a19c0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:54:02.711  INFO  throughput | 5.0s | prefill 819.2 tok/s (4,096 tok) | running 1 (prefill 1) | host 28.0% (1.4s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba06a790 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0a19c0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:54:07.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 54.7% (2.7s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba06a790 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0a19c0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:54:12.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 55.7% (2.8s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba06a790 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0a19c0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:54:17.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 59.8% (3.0s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0a3610 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 33332 tokens in 1.6 ms; Host tier 1.75 of 4.00 GiB
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0a19c0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6badf1760 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 33593 tokens in 0.8 ms; Host tier 1.81 of 4.00 GiB
+[qwen4-35b-a3b] request: 33338 prompt + 256 generated tokens; prefill 21.88 s, decode 1.42 s (180.08 tok/s); expert cache 4570 frames, 92.6% of 84867 routed experts hit, 651 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 93.3%; n-gram rows 537488 (226891 cached, 0 from RAM (0% of the blocks held), 262509 block reads, 3.35 s; decode 10 block reads, 0.00 s); VRAM free 1317 MiB
+[qwen4-35b-a3b] wide prefill since start: 4 leases, 47581 experts streamed in 22272 copies, 0 left to staging, workspace peak 304 MiB of 2396, 3961 frames refilled after prefill
+2026-12-14 14:54:20.938  INFO  req#8 done | openai-chat | output limit | prompt 33,338 | output 256 | cache 0 (0.0%) | TTFT 21.9s | total 23.3s | prefill 1.52k tok/s | decode 180.1 tok/s
+2026-12-14 14:54:22.711  INFO  throughput | 5.0s | prefill 933.2 tok/s (4,666 tok) | decode 51.0 tok/s (255 tok) | running 0 | batch 1.00 | host 38.0% (1.9s)
+2026-12-14 14:54:22.954  INFO  req#9 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] KV pool shrank to 512 pages; expert cache 4570 -> 4627 frames
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0a19c0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6badef3d0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:54:27.711  INFO  throughput | 5.0s | prefill 819.2 tok/s (4,096 tok) | running 1 (prefill 1) | host 29.2% (1.5s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa19f70 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6badef3d0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:54:32.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 54.7% (2.7s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa19f70 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6badef3d0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:54:37.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 74.7% (3.7s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa19f70 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6badef3d0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:54:42.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 59.8% (3.0s)
+[qwen4-35b-a3b] context cache: captured 31756 tokens in 1.6 ms; Host tier 2.20 of 4.00 GiB
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa19f70 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0768b0 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 32017 tokens in 0.8 ms; Host tier 2.27 of 4.00 GiB
+[qwen4-35b-a3b] request: 31762 prompt + 256 generated tokens; prefill 21.66 s, decode 1.41 s (180.37 tok/s); expert cache 4627 frames, 93.6% of 80762 routed experts hit, 651 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 93.4%; n-gram rows 512272 (240016 cached, 0 from RAM (0% of the blocks held), 231127 block reads, 10.39 s; decode 10 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 5 leases, 60973 experts streamed in 28624 copies, 0 left to staging, workspace peak 304 MiB of 2396, 4612 frames refilled after prefill
+2026-12-14 14:54:46.057  INFO  req#9 done | openai-chat | output limit | prompt 31,762 | output 256 | cache 0 (0.0%) | TTFT 21.7s | total 23.1s | prefill 1.47k tok/s | decode 180.4 tok/s
+2026-12-14 14:54:47.711  INFO  throughput | 5.0s | prefill 618.0 tok/s (3,090 tok) | decode 51.0 tok/s (255 tok) | running 0 | batch 1.00 | host 25.5% (1.3s)
+2026-12-14 14:54:48.073  INFO  req#10 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] KV pool grew to 576 pages (442 MiB, +60); expert cache 4627 -> 4570 frames (0 MiB spare); VRAM free 1317 MiB, OS budget 0, used 0
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa19f70 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bac023c0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:54:52.711  INFO  throughput | 5.0s | prefill 819.2 tok/s (4,096 tok) | running 1 (prefill 1) | host 28.7% (1.4s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa19f70 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bac023c0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:54:57.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 54.6% (2.7s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa19f70 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bac023c0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:55:02.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 55.6% (2.8s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa19f70 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bac023c0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:55:07.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 59.8% (3.0s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bac04010 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 32835 tokens in 1.6 ms; Host tier 2.67 of 4.00 GiB
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bac02b10 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bac03fd0 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 33096 tokens in 0.8 ms; Host tier 2.74 of 4.00 GiB
+[qwen4-35b-a3b] request: 32841 prompt + 256 generated tokens; prefill 21.64 s, decode 1.41 s (180.24 tok/s); expert cache 4570 frames, 92.9% of 83595 routed experts hit, 655 promotions; decode 100.0% of 45900 hit, 4 promotions; since start 93.3%; n-gram rows 529536 (241300 cached, 0 from RAM (0% of the blocks held), 254024 block reads, 3.42 s; decode 9 block reads, 0.00 s); VRAM free 1317 MiB
+[qwen4-35b-a3b] wide prefill since start: 6 leases, 74821 experts streamed in 35256 copies, 0 left to staging, workspace peak 304 MiB of 2396, 5263 frames refilled after prefill
+2026-12-14 14:55:11.169  INFO  req#10 done | openai-chat | output limit | prompt 32,841 | output 256 | cache 0 (0.0%) | TTFT 21.7s | total 23.1s | prefill 1.52k tok/s | decode 180.2 tok/s
+2026-12-14 14:55:12.711  INFO  throughput | 5.0s | prefill 833.8 tok/s (4,169 tok) | decode 51.0 tok/s (255 tok) | running 0 | batch 1.00 | host 36.1% (1.8s)
+2026-12-14 14:55:13.184  INFO  req#11 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] KV pool shrank to 512 pages; expert cache 4570 -> 4627 frames
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bac02b10 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa1ac70 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:55:17.711  INFO  throughput | 5.0s | prefill 819.2 tok/s (4,096 tok) | running 1 (prefill 1) | host 29.0% (1.4s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bac02b10 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa1ac70 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:55:22.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 54.8% (2.7s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bac02b10 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa1ac70 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:55:27.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 55.6% (2.8s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bac02b10 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa1ac70 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:55:32.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 59.7% (3.0s)
+[qwen4-35b-a3b] context cache: captured 31852 tokens in 1.6 ms; Host tier 3.13 of 4.00 GiB
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bac02b10 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa1ac70 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 32113 tokens in 0.8 ms; Host tier 3.19 of 4.00 GiB
+[qwen4-35b-a3b] request: 31858 prompt + 256 generated tokens; prefill 20.82 s, decode 1.41 s (180.42 tok/s); expert cache 4627 frames, 93.4% of 81338 routed experts hit, 652 promotions; decode 100.0% of 45900 hit, 1 promotions; since start 93.3%; n-gram rows 513808 (227470 cached, 0 from RAM (0% of the blocks held), 244317 block reads, 3.37 s; decode 8 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 7 leases, 88213 experts streamed in 41704 copies, 0 left to staging, workspace peak 304 MiB of 2396, 5914 frames refilled after prefill
+2026-12-14 14:55:35.448  INFO  req#11 done | openai-chat | output limit | prompt 31,858 | output 256 | cache 0 (0.0%) | TTFT 20.8s | total 22.3s | prefill 1.53k tok/s | decode 180.4 tok/s
+2026-12-14 14:55:37.463  INFO  req#12 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bac02b10 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:55:37.711  INFO  throughput | 5.0s | prefill 637.2 tok/s (3,186 tok) | decode 51.0 tok/s (255 tok) | running 0 | batch 1.00 | host 27.1% (1.4s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0768b0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa1ac70 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:55:42.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 55.1% (2.8s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0768b0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:55:47.017  INFO  req#13 started | openai-chat stream | 1 message | max output 64 | thinking template default
+2026-12-14 14:55:47.711  INFO  throughput | 5.0s | prefill 819.2 tok/s (4,096 tok) | running 1 (prefill 1) | host 27.5% (1.4s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa1ac70 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0768b0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:55:52.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | waiting 1 | host 55.6% (2.8s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa1ac70 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0768b0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:55:57.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | waiting 1 | host 59.8% (3.0s)
+[qwen4-35b-a3b] context cache: captured 31446 tokens in 1.6 ms; Host tier 3.58 of 4.00 GiB
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa1ac70 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba88c1f0 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 31707 tokens in 0.8 ms; Host tier 3.65 of 4.00 GiB
+[qwen4-35b-a3b] request: 31452 prompt + 256 generated tokens; prefill 20.50 s, decode 1.41 s (180.32 tok/s); expert cache 4627 frames, 93.6% of 81012 routed experts hit, 652 promotions; decode 100.0% of 45900 hit, 1 promotions; since start 93.3%; n-gram rows 507312 (209508 cached, 0 from RAM (0% of the blocks held), 272820 block reads, 3.43 s; decode 11 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 8 leases, 101605 experts streamed in 48152 copies, 0 left to staging, workspace peak 304 MiB of 2396, 6565 frames refilled after prefill
+2026-12-14 14:55:59.400  INFO  req#12 done | openai-chat | output limit | prompt 31,452 | output 256 | cache 0 (0.0%) | TTFT 20.5s | total 21.9s | prefill 1.53k tok/s | decode 180.3 tok/s
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa1ac70 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb9f1910 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 90 tokens in 0.4 ms; Host tier 3.71 of 4.00 GiB
+[qwen4-35b-a3b] request: 27 prompt + 64 generated tokens; prefill 0.16 s, decode 0.33 s (191.63 tok/s); expert cache 4627 frames, 100.0% of 12866 routed experts hit, 0 promotions; decode 100.0% of 11340 hit, 0 promotions; since start 93.5%; n-gram rows 1440 (1319 cached, 0 from RAM (0% of the blocks held), 121 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 8 leases, 101605 experts streamed in 48152 copies, 0 left to staging, workspace peak 304 MiB of 2396, 6565 frames refilled after prefill
+2026-12-14 14:55:59.890  INFO  req#13 done | openai-chat | output limit | prompt 27 | output 64 | cache 0 (0.0%) | TTFT 12.5s | total 12.9s | queue 12.4s | prefill 171.3 tok/s | decode 191.6 tok/s
+2026-12-14 14:55:59.892  INFO  req#14 started | openai-chat stream | 1 message | max output 96 | thinking template default
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa1ac70 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb9f1910 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 130 tokens in 0.4 ms; Host tier 3.77 of 4.00 GiB
+[qwen4-35b-a3b] request: 35 prompt + 96 generated tokens; prefill 0.19 s, decode 0.50 s (191.48 tok/s); expert cache 4627 frames, 99.8% of 18841 routed experts hit, 3 promotions; decode 100.0% of 17100 hit, 3 promotions; since start 93.6%; n-gram rows 2080 (1956 cached, 0 from RAM (0% of the blocks held), 124 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 8 leases, 101605 experts streamed in 48152 copies, 0 left to staging, workspace peak 304 MiB of 2396, 6565 frames refilled after prefill
+2026-12-14 14:56:00.580  INFO  req#14 done | openai-chat | output limit | prompt 35 | output 96 | cache 0 (0.0%) | TTFT 189 ms | total 689 ms | prefill 187.4 tok/s | decode 191.5 tok/s
+2026-12-14 14:56:00.582  INFO  req#15 started | openai-chat stream | 1 message | max output 64 | thinking template default
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa1ac70 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb9f1910 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 95 tokens in 0.4 ms; Host tier 3.83 of 4.00 GiB
+[qwen4-35b-a3b] request: 32 prompt + 64 generated tokens; prefill 0.18 s, decode 0.33 s (191.69 tok/s); expert cache 4627 frames, 99.9% of 13030 routed experts hit, 0 promotions; decode 100.0% of 11340 hit, 0 promotions; since start 93.8%; n-gram rows 1520 (1400 cached, 0 from RAM (0% of the blocks held), 120 block reads, 0.01 s; decode 0 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 8 leases, 101605 experts streamed in 48152 copies, 0 left to staging, workspace peak 304 MiB of 2396, 6565 frames refilled after prefill
+2026-12-14 14:56:01.091  INFO  req#15 done | openai-chat | output limit | prompt 32 | output 64 | cache 0 (0.0%) | TTFT 179 ms | total 510 ms | prefill 181.2 tok/s | decode 191.7 tok/s
+2026-12-14 14:56:01.093  INFO  req#16 started | openai-chat stream | 1 message | max output 64 | thinking template default
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa1ac70 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb9f1910 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:56:01.416  INFO  req#17 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] context cache: captured 101 tokens in 0.4 ms; Host tier 3.90 of 4.00 GiB
+[qwen4-35b-a3b] request: 38 prompt + 64 generated tokens; prefill 0.19 s, decode 0.33 s (190.75 tok/s); expert cache 4627 frames, 99.5% of 13124 routed experts hit, 11 promotions; decode 99.8% of 11340 hit, 11 promotions; since start 93.9%; n-gram rows 1616 (1440 cached, 0 from RAM (0% of the blocks held), 176 block reads, 0.00 s; decode 22 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 8 leases, 101605 experts streamed in 48152 copies, 0 left to staging, workspace peak 304 MiB of 2396, 6565 frames refilled after prefill
+2026-12-14 14:56:01.622  INFO  req#16 done | openai-chat | output limit | prompt 38 | output 64 | cache 0 (0.0%) | TTFT 193 ms | total 530 ms | prefill 198.5 tok/s | decode 190.7 tok/s
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa1ac70 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:56:02.711  INFO  throughput | 5.0s | prefill 582.4 tok/s (2,912 tok) | decode 107.8 tok/s (539 tok) | running 0 | waiting 1 | batch 1.00 | host 27.2% (1.4s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb9f1910 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa1ac70 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:56:07.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 57.6% (2.9s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb9f1910 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa1ac70 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:56:12.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 55.3% (2.8s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb9f1910 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baa1ac70 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:56:17.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 57.7% (2.9s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb9f1910 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb9f1910 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:56:22.711  INFO  throughput | 5.0s | prefill 1.25k tok/s (6,259 tok) | decode 31.6 tok/s (158 tok) | running 1 (decode-ready 1) | batch 1.00 | host 47.3% (2.4s)
+[qwen4-35b-a3b] context cache: no Host room for this request's endpoint (394 MiB); the next turn resumes from the prompt's checkpoint
+[qwen4-35b-a3b] request: 30835 prompt + 256 generated tokens; prefill 20.19 s, decode 1.41 s (181.21 tok/s); expert cache 4627 frames, 93.9% of 80558 routed experts hit, 652 promotions; decode 100.0% of 45900 hit, 1 promotions; since start 93.9%; n-gram rows 497440 (198542 cached, 0 from RAM (0% of the blocks held), 269298 block reads, 3.60 s; decode 11 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 9 leases, 114997 experts streamed in 54712 copies, 0 left to staging, workspace peak 304 MiB of 2396, 7216 frames refilled after prefill
+2026-12-14 14:56:23.245  INFO  req#17 done | openai-chat | output limit | prompt 30,835 | output 256 | cache 0 (0.0%) | TTFT 20.4s | total 21.8s | queue 207 ms | prefill 1.53k tok/s | decode 181.2 tok/s
+2026-12-14 14:56:25.261  INFO  req#18 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:56:27.711  INFO  throughput | 5.0s | decode 19.4 tok/s (97 tok) | running 0 | batch 1.00 | host 0.6% (31.3 ms)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb9f1910 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:56:32.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 55.8% (2.8s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb9f1910 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:56:37.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 55.3% (2.8s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb9f1910 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:56:42.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 57.7% (2.9s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb9f19b0 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 31841 tokens in 2.1 ms; Host tier 3.84 of 4.00 GiB
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb9f19b0 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 32102 tokens in 0.9 ms; Host tier 3.90 of 4.00 GiB
+[qwen4-35b-a3b] request: 31847 prompt + 256 generated tokens; prefill 20.77 s, decode 1.41 s (180.38 tok/s); expert cache 4627 frames, 93.9% of 81175 routed experts hit, 652 promotions; decode 100.0% of 45900 hit, 1 promotions; since start 93.9%; n-gram rows 513632 (218062 cached, 0 from RAM (0% of the blocks held), 259423 block reads, 3.34 s; decode 11 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 10 leases, 128389 experts streamed in 61360 copies, 0 left to staging, workspace peak 304 MiB of 2396, 7867 frames refilled after prefill
+2026-12-14 14:56:47.470  INFO  req#18 done | openai-chat | output limit | prompt 31,847 | output 256 | cache 0 (0.0%) | TTFT 20.8s | total 22.2s | prefill 1.53k tok/s | decode 180.4 tok/s
+2026-12-14 14:56:47.711  INFO  throughput | 5.0s | prefill 1.45k tok/s (7,271 tok) | decode 51.0 tok/s (255 tok) | running 0 | batch 1.00 | host 56.7% (2.8s)
+2026-12-14 14:56:49.486  INFO  req#19 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb9f19b0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:56:52.711  INFO  throughput | 5.0s | prefill 819.2 tok/s (4,096 tok) | running 1 (prefill 1) | host 28.9% (1.4s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb9f19b0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:56:57.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 54.6% (2.7s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb9f19b0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:57:02.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 55.7% (2.8s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:57:07.711  INFO  throughput | 5.0s | prefill 819.2 tok/s (4,096 tok) | running 1 (prefill 1) | host 29.7% (1.5s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb9f1990 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 32419 tokens in 1.9 ms; Host tier 3.84 of 4.00 GiB
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba88c9f0 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 32680 tokens in 0.9 ms; Host tier 3.91 of 4.00 GiB
+[qwen4-35b-a3b] request: 32425 prompt + 256 generated tokens; prefill 21.10 s, decode 1.41 s (180.35 tok/s); expert cache 4627 frames, 93.9% of 81152 routed experts hit, 651 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 93.9%; n-gram rows 522880 (376668 cached, 0 from RAM (0% of the blocks held), 124360 block reads, 2.20 s; decode 10 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 11 leases, 141781 experts streamed in 68008 copies, 0 left to staging, workspace peak 304 MiB of 2396, 8518 frames refilled after prefill
+2026-12-14 14:57:12.030  INFO  req#19 done | openai-chat | output limit | prompt 32,425 | output 256 | cache 0 (0.0%) | TTFT 21.1s | total 22.6s | prefill 1.54k tok/s | decode 180.3 tok/s
+2026-12-14 14:57:12.711  INFO  throughput | 5.0s | prefill 1.57k tok/s (7,849 tok) | decode 51.0 tok/s (255 tok) | running 0 | batch 1.00 | host 61.1% (3.1s)
+2026-12-14 14:57:14.046  INFO  req#20 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb9f1970 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:57:17.711  INFO  throughput | 5.0s | prefill 819.2 tok/s (4,096 tok) | running 1 (prefill 1) | host 30.2% (1.5s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb9f1970 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:57:22.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 54.7% (2.7s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb9f1970 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:57:27.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 55.6% (2.8s)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bae09e30 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:57:32.711  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 59.9% (3.0s)
+[qwen4-35b-a3b] context cache: captured 32419 tokens in 1.6 ms; Host tier 3.85 of 4.00 GiB
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bae0a630 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 32680 tokens in 0.7 ms; Host tier 3.91 of 4.00 GiB
+[qwen4-35b-a3b] request: 32425 prompt + 256 generated tokens; prefill 21.15 s, decode 1.41 s (180.30 tok/s); expert cache 4627 frames, 93.9% of 81154 routed experts hit, 651 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 93.9%; n-gram rows 522880 (415212 cached, 0 from RAM (0% of the blocks held), 89715 block reads, 1.91 s; decode 10 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 12 leases, 155173 experts streamed in 74656 copies, 0 left to staging, workspace peak 304 MiB of 2396, 9169 frames refilled after prefill
+2026-12-14 14:57:36.640  INFO  req#20 done | openai-chat | output limit | prompt 32,425 | output 256 | cache 0 (0.0%) | TTFT 21.2s | total 22.6s | prefill 1.53k tok/s | decode 180.3 tok/s
+2026-12-14 14:57:37.711  INFO  throughput | 5.0s | prefill 750.6 tok/s (3,753 tok) | decode 51.0 tok/s (255 tok) | running 0 | batch 1.00 | host 30.5% (1.5s)
+2026-12-14 14:57:38.656  INFO  req#21 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] context cache: resumed at 32419 of 32425 prompt tokens (409 MiB restored in 10.0 ms)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bae0a630 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 32680 tokens in 1.0 ms; Host tier 3.91 of 4.00 GiB
+[qwen4-35b-a3b] request: 32425 prompt + 256 generated tokens; prefill 0.07 s, decode 1.38 s (184.59 tok/s); expert cache 4627 frames, 100.0% of 46545 routed experts hit, 3 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 94.2%; n-gram rows 4176 (4176 cached, 0 from RAM (0% of the blocks held), 0 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 12 leases, 155173 experts streamed in 74656 copies, 0 left to staging, workspace peak 304 MiB of 2396, 9169 frames refilled after prefill
+2026-12-14 14:57:40.129  INFO  req#21 done | openai-chat | output limit | prompt 32,425 | output 256 | cache 32,419 (100.0%, checkpoint) | TTFT 91.4 ms | total 1.5s | prefill 91.6 tok/s | decode 184.6 tok/s
+2026-12-14 14:57:42.145  INFO  req#22 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] context cache: resumed at 32419 of 32425 prompt tokens (409 MiB restored in 10.8 ms)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb2010b0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:57:42.711  INFO  throughput | 5.0s | prefill 2.4 tok/s (12 tok) | decode 68.8 tok/s (344 tok) | running 1 (decode-ready 1) | batch 1.00 | host 2.8% (140 ms)
+[qwen4-35b-a3b] context cache: captured 32680 tokens in 0.7 ms; Host tier 3.91 of 4.00 GiB
+[qwen4-35b-a3b] request: 32425 prompt + 256 generated tokens; prefill 0.06 s, decode 1.38 s (184.64 tok/s); expert cache 4627 frames, 100.0% of 46548 routed experts hit, 0 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 94.4%; n-gram rows 4176 (4176 cached, 0 from RAM (0% of the blocks held), 0 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 12 leases, 155173 experts streamed in 74656 copies, 0 left to staging, workspace peak 304 MiB of 2396, 9169 frames refilled after prefill
+2026-12-14 14:57:43.616  INFO  req#22 done | openai-chat | output limit | prompt 32,425 | output 256 | cache 32,419 (100.0%, checkpoint) | TTFT 90.2 ms | total 1.5s | prefill 94.3 tok/s | decode 184.6 tok/s
+2026-12-14 14:57:45.632  INFO  req#23 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] context cache: resumed at 32419 of 32425 prompt tokens (409 MiB restored in 10.0 ms)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bae0a630 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 32680 tokens in 0.7 ms; Host tier 3.91 of 4.00 GiB
+[qwen4-35b-a3b] request: 32425 prompt + 256 generated tokens; prefill 0.06 s, decode 1.38 s (184.63 tok/s); expert cache 4627 frames, 100.0% of 46545 routed experts hit, 0 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 94.6%; n-gram rows 4176 (4176 cached, 0 from RAM (0% of the blocks held), 0 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 12 leases, 155173 experts streamed in 74656 copies, 0 left to staging, workspace peak 304 MiB of 2396, 9169 frames refilled after prefill
+2026-12-14 14:57:47.102  INFO  req#23 done | openai-chat | output limit | prompt 32,425 | output 256 | cache 32,419 (100.0%, checkpoint) | TTFT 89.4 ms | total 1.5s | prefill 94.1 tok/s | decode 184.6 tok/s
+2026-12-14 14:57:47.711  INFO  throughput | 5.0s | prefill 1.2 tok/s (6 tok) | decode 84.2 tok/s (421 tok) | running 0 | batch 1.00 | host 2.7% (135 ms)
+2026-12-14 14:57:49.118  INFO  req#24 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] context cache: resumed at 32419 of 32425 prompt tokens (409 MiB restored in 10.0 ms)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0a16e0 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 32680 tokens in 1.0 ms; Host tier 3.91 of 4.00 GiB
+[qwen4-35b-a3b] request: 32425 prompt + 256 generated tokens; prefill 0.06 s, decode 1.38 s (184.61 tok/s); expert cache 4627 frames, 100.0% of 46545 routed experts hit, 0 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 94.8%; n-gram rows 4176 (4176 cached, 0 from RAM (0% of the blocks held), 0 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 12 leases, 155173 experts streamed in 74656 copies, 0 left to staging, workspace peak 304 MiB of 2396, 9169 frames refilled after prefill
+2026-12-14 14:57:50.589  INFO  req#24 done | openai-chat | output limit | prompt 32,425 | output 256 | cache 32,419 (100.0%, checkpoint) | TTFT 89.0 ms | total 1.5s | prefill 94.4 tok/s | decode 184.6 tok/s
+2026-12-14 14:57:52.605  INFO  req#25 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] context cache: resumed at 32419 of 32425 prompt tokens (409 MiB restored in 10.6 ms)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bae0ab80 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:57:52.711  INFO  throughput | 5.0s | prefill 2.4 tok/s (12 tok) | decode 51.8 tok/s (259 tok) | running 1 (decode-ready 1) | batch 1.00 | host 2.4% (118 ms)
+[qwen4-35b-a3b] context cache: captured 32680 tokens in 0.9 ms; Host tier 3.91 of 4.00 GiB
+[qwen4-35b-a3b] request: 32425 prompt + 256 generated tokens; prefill 0.06 s, decode 1.38 s (184.67 tok/s); expert cache 4627 frames, 100.0% of 46548 routed experts hit, 0 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 95.0%; n-gram rows 4176 (4176 cached, 0 from RAM (0% of the blocks held), 0 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 12 leases, 155173 experts streamed in 74656 copies, 0 left to staging, workspace peak 304 MiB of 2396, 9169 frames refilled after prefill
+2026-12-14 14:57:54.077  INFO  req#25 done | openai-chat | output limit | prompt 32,425 | output 256 | cache 32,419 (100.0%, checkpoint) | TTFT 90.5 ms | total 1.5s | prefill 93.8 tok/s | decode 184.7 tok/s
+2026-12-14 14:57:56.093  INFO  req#26 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] context cache: resumed at 32419 of 32425 prompt tokens (409 MiB restored in 10.0 ms)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0a16e0 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 32680 tokens in 0.7 ms; Host tier 3.91 of 4.00 GiB
+[qwen4-35b-a3b] request: 32425 prompt + 256 generated tokens; prefill 0.06 s, decode 1.38 s (184.65 tok/s); expert cache 4627 frames, 100.0% of 46545 routed experts hit, 0 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 95.2%; n-gram rows 4176 (4176 cached, 0 from RAM (0% of the blocks held), 0 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 12 leases, 155173 experts streamed in 74656 copies, 0 left to staging, workspace peak 304 MiB of 2396, 9169 frames refilled after prefill
+2026-12-14 14:57:57.563  INFO  req#26 done | openai-chat | output limit | prompt 32,425 | output 256 | cache 32,419 (100.0%, checkpoint) | TTFT 89.2 ms | total 1.5s | prefill 94.6 tok/s | decode 184.7 tok/s
+2026-12-14 14:57:57.711  INFO  throughput | 5.0s | prefill 1.2 tok/s (6 tok) | decode 101.2 tok/s (506 tok) | running 0 | batch 1.00 | host 3.1% (157 ms)
+2026-12-14 14:57:59.579  INFO  req#27 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] context cache: resumed at 32419 of 32425 prompt tokens (409 MiB restored in 10.0 ms)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0a16e0 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 32680 tokens in 1.0 ms; Host tier 3.91 of 4.00 GiB
+[qwen4-35b-a3b] request: 32425 prompt + 256 generated tokens; prefill 0.07 s, decode 1.38 s (184.65 tok/s); expert cache 4627 frames, 100.0% of 46545 routed experts hit, 0 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 95.4%; n-gram rows 4176 (4176 cached, 0 from RAM (0% of the blocks held), 0 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 12 leases, 155173 experts streamed in 74656 copies, 0 left to staging, workspace peak 304 MiB of 2396, 9169 frames refilled after prefill
+2026-12-14 14:58:01.051  INFO  req#27 done | openai-chat | output limit | prompt 32,425 | output 256 | cache 32,419 (100.0%, checkpoint) | TTFT 90.7 ms | total 1.5s | prefill 92.2 tok/s | decode 184.7 tok/s
+2026-12-14 14:58:02.711  INFO  throughput | 5.0s | prefill 1.2 tok/s (6 tok) | decode 51.0 tok/s (255 tok) | running 0 | batch 1.00 | host 1.8% (92.2 ms)
+2026-12-14 14:58:03.068  INFO  req#28 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] context cache: resumed at 32419 of 32425 prompt tokens (409 MiB restored in 10.8 ms)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6bb400090 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 32680 tokens in 0.7 ms; Host tier 3.91 of 4.00 GiB
+[qwen4-35b-a3b] request: 32425 prompt + 256 generated tokens; prefill 0.07 s, decode 1.38 s (184.60 tok/s); expert cache 4627 frames, 100.0% of 46548 routed experts hit, 0 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 95.5%; n-gram rows 4176 (4176 cached, 0 from RAM (0% of the blocks held), 0 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 12 leases, 155173 experts streamed in 74656 copies, 0 left to staging, workspace peak 304 MiB of 2396, 9169 frames refilled after prefill
+2026-12-14 14:58:04.541  INFO  req#28 done | openai-chat | output limit | prompt 32,425 | output 256 | cache 32,419 (100.0%, checkpoint) | TTFT 92.5 ms | total 1.5s | prefill 91.6 tok/s | decode 184.6 tok/s
+2026-12-14 14:58:06.558  INFO  req#29 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] context cache: resumed at 32419 of 32425 prompt tokens (409 MiB restored in 10.0 ms)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0a1b00 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:58:07.711  INFO  throughput | 5.0s | prefill 2.4 tok/s (12 tok) | decode 90.2 tok/s (451 tok) | running 1 (decode-ready 1) | batch 1.00 | host 3.4% (168 ms)
+[qwen4-35b-a3b] context cache: captured 32680 tokens in 0.7 ms; Host tier 3.91 of 4.00 GiB
+[qwen4-35b-a3b] request: 32425 prompt + 256 generated tokens; prefill 0.06 s, decode 1.38 s (184.67 tok/s); expert cache 4627 frames, 100.0% of 46545 routed experts hit, 0 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 95.7%; n-gram rows 4176 (4176 cached, 0 from RAM (0% of the blocks held), 0 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 12 leases, 155173 experts streamed in 74656 copies, 0 left to staging, workspace peak 304 MiB of 2396, 9169 frames refilled after prefill
+2026-12-14 14:58:08.029  INFO  req#29 done | openai-chat | output limit | prompt 32,425 | output 256 | cache 32,419 (100.0%, checkpoint) | TTFT 90.6 ms | total 1.5s | prefill 92.5 tok/s | decode 184.7 tok/s
+2026-12-14 14:58:10.045  INFO  req#30 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] context cache: resumed at 32419 of 32425 prompt tokens (409 MiB restored in 10.0 ms)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0a1fd0 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 32680 tokens in 0.9 ms; Host tier 3.91 of 4.00 GiB
+[qwen4-35b-a3b] request: 32425 prompt + 256 generated tokens; prefill 0.07 s, decode 1.38 s (184.63 tok/s); expert cache 4627 frames, 100.0% of 46545 routed experts hit, 0 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 95.8%; n-gram rows 4176 (4176 cached, 0 from RAM (0% of the blocks held), 0 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 12 leases, 155173 experts streamed in 74656 copies, 0 left to staging, workspace peak 304 MiB of 2396, 9169 frames refilled after prefill
+2026-12-14 14:58:11.517  INFO  req#30 done | openai-chat | output limit | prompt 32,425 | output 256 | cache 32,419 (100.0%, checkpoint) | TTFT 90.8 ms | total 1.5s | prefill 91.8 tok/s | decode 184.6 tok/s
+2026-12-14 14:58:12.711  INFO  throughput | 5.0s | prefill 1.2 tok/s (6 tok) | decode 62.8 tok/s (314 tok) | running 0 | batch 1.00 | host 2.2% (108 ms)
+2026-12-14 14:58:13.533  INFO  req#31 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] context cache: resumed at 32419 of 32425 prompt tokens (409 MiB restored in 10.7 ms)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0a28c0 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 32680 tokens in 0.9 ms; Host tier 3.91 of 4.00 GiB
+[qwen4-35b-a3b] request: 32425 prompt + 256 generated tokens; prefill 0.07 s, decode 1.38 s (184.65 tok/s); expert cache 4627 frames, 100.0% of 46548 routed experts hit, 0 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 95.9%; n-gram rows 4176 (4176 cached, 0 from RAM (0% of the blocks held), 0 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 12 leases, 155173 experts streamed in 74656 copies, 0 left to staging, workspace peak 304 MiB of 2396, 9169 frames refilled after prefill
+2026-12-14 14:58:15.006  INFO  req#31 done | openai-chat | output limit | prompt 32,425 | output 256 | cache 32,419 (100.0%, checkpoint) | TTFT 91.6 ms | total 1.5s | prefill 92.1 tok/s | decode 184.6 tok/s
+2026-12-14 14:58:17.022  INFO  req#32 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] context cache: resumed at 32419 of 32425 prompt tokens (409 MiB restored in 10.0 ms)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba0a28c0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:58:17.711  INFO  throughput | 5.0s | prefill 2.4 tok/s (12 tok) | decode 73.2 tok/s (366 tok) | running 1 (decode-ready 1) | batch 1.00 | host 2.9% (145 ms)
+[qwen4-35b-a3b] context cache: captured 32680 tokens in 0.7 ms; Host tier 3.91 of 4.00 GiB
+[qwen4-35b-a3b] request: 32425 prompt + 256 generated tokens; prefill 0.06 s, decode 1.38 s (184.52 tok/s); expert cache 4627 frames, 100.0% of 46545 routed experts hit, 0 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 96.0%; n-gram rows 4176 (4176 cached, 0 from RAM (0% of the blocks held), 0 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 12 leases, 155173 experts streamed in 74656 copies, 0 left to staging, workspace peak 304 MiB of 2396, 9169 frames refilled after prefill
+2026-12-14 14:58:18.494  INFO  req#32 done | openai-chat | output limit | prompt 32,425 | output 256 | cache 32,419 (100.0%, checkpoint) | TTFT 89.8 ms | total 1.5s | prefill 93.3 tok/s | decode 184.5 tok/s
+2026-12-14 14:58:20.510  INFO  req#33 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] context cache: resumed at 32419 of 32425 prompt tokens (409 MiB restored in 10.0 ms)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baee3bb0 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 32680 tokens in 1.0 ms; Host tier 3.91 of 4.00 GiB
+[qwen4-35b-a3b] request: 32425 prompt + 256 generated tokens; prefill 0.06 s, decode 1.38 s (184.62 tok/s); expert cache 4627 frames, 100.0% of 46545 routed experts hit, 0 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 96.2%; n-gram rows 4176 (4176 cached, 0 from RAM (0% of the blocks held), 0 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 12 leases, 155173 experts streamed in 74656 copies, 0 left to staging, workspace peak 304 MiB of 2396, 9169 frames refilled after prefill
+2026-12-14 14:58:21.982  INFO  req#33 done | openai-chat | output limit | prompt 32,425 | output 256 | cache 32,419 (100.0%, checkpoint) | TTFT 90.4 ms | total 1.5s | prefill 92.5 tok/s | decode 184.6 tok/s
+2026-12-14 14:58:22.711  INFO  throughput | 5.0s | prefill 1.2 tok/s (6 tok) | decode 79.8 tok/s (399 tok) | running 0 | batch 1.00 | host 2.6% (130 ms)
+2026-12-14 14:58:23.997  INFO  req#34 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] context cache: resumed at 32419 of 32425 prompt tokens (409 MiB restored in 10.7 ms)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baee3bb0 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 32680 tokens in 0.7 ms; Host tier 3.91 of 4.00 GiB
+[qwen4-35b-a3b] request: 32425 prompt + 256 generated tokens; prefill 0.07 s, decode 1.38 s (184.66 tok/s); expert cache 4627 frames, 100.0% of 46548 routed experts hit, 0 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 96.3%; n-gram rows 4176 (4176 cached, 0 from RAM (0% of the blocks held), 0 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 12 leases, 155173 experts streamed in 74656 copies, 0 left to staging, workspace peak 304 MiB of 2396, 9169 frames refilled after prefill
+2026-12-14 14:58:25.470  INFO  req#34 done | openai-chat | output limit | prompt 32,425 | output 256 | cache 32,419 (100.0%, checkpoint) | TTFT 91.4 ms | total 1.5s | prefill 92.0 tok/s | decode 184.7 tok/s
+2026-12-14 14:58:27.486  INFO  req#35 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] context cache: resumed at 32419 of 32425 prompt tokens (409 MiB restored in 10.0 ms)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baee46b0 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:58:27.711  INFO  throughput | 5.0s | prefill 2.4 tok/s (12 tok) | decode 56.2 tok/s (281 tok) | running 1 (decode-ready 1) | batch 1.00 | host 2.5% (124 ms)
+[qwen4-35b-a3b] context cache: captured 32680 tokens in 0.7 ms; Host tier 3.91 of 4.00 GiB
+[qwen4-35b-a3b] request: 32425 prompt + 256 generated tokens; prefill 0.06 s, decode 1.38 s (184.66 tok/s); expert cache 4627 frames, 100.0% of 46545 routed experts hit, 0 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 96.4%; n-gram rows 4176 (4176 cached, 0 from RAM (0% of the blocks held), 0 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 12 leases, 155173 experts streamed in 74656 copies, 0 left to staging, workspace peak 304 MiB of 2396, 9169 frames refilled after prefill
+2026-12-14 14:58:28.959  INFO  req#35 done | openai-chat | output limit | prompt 32,425 | output 256 | cache 32,419 (100.0%, checkpoint) | TTFT 90.0 ms | total 1.5s | prefill 93.0 tok/s | decode 184.7 tok/s
+2026-12-14 14:58:30.975  INFO  req#36 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] context cache: resumed at 32419 of 32425 prompt tokens (409 MiB restored in 10.0 ms)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6baee3eb0 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 32680 tokens in 1.0 ms; Host tier 3.91 of 4.00 GiB
+[qwen4-35b-a3b] request: 32425 prompt + 256 generated tokens; prefill 0.06 s, decode 1.38 s (184.61 tok/s); expert cache 4627 frames, 100.0% of 46545 routed experts hit, 0 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 96.5%; n-gram rows 4176 (4176 cached, 0 from RAM (0% of the blocks held), 0 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 12 leases, 155173 experts streamed in 74656 copies, 0 left to staging, workspace peak 304 MiB of 2396, 9169 frames refilled after prefill
+2026-12-14 14:58:32.448  INFO  req#36 done | openai-chat | output limit | prompt 32,425 | output 256 | cache 32,419 (100.0%, checkpoint) | TTFT 90.5 ms | total 1.5s | prefill 92.3 tok/s | decode 184.6 tok/s
+2026-12-14 14:58:32.711  INFO  throughput | 5.0s | prefill 1.2 tok/s (6 tok) | decode 96.8 tok/s (484 tok) | running 0 | batch 1.00 | host 3.1% (155 ms)
+2026-12-14 14:58:34.464  INFO  req#37 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] context cache: resumed at 32419 of 32425 prompt tokens (409 MiB restored in 10.7 ms)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba06ba00 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 32680 tokens in 0.9 ms; Host tier 3.91 of 4.00 GiB
+[qwen4-35b-a3b] request: 32425 prompt + 256 generated tokens; prefill 0.06 s, decode 1.38 s (184.60 tok/s); expert cache 4627 frames, 100.0% of 46548 routed experts hit, 0 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 96.6%; n-gram rows 4176 (4176 cached, 0 from RAM (0% of the blocks held), 0 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 12 leases, 155173 experts streamed in 74656 copies, 0 left to staging, workspace peak 304 MiB of 2396, 9169 frames refilled after prefill
+2026-12-14 14:58:35.936  INFO  req#37 done | openai-chat | output limit | prompt 32,425 | output 256 | cache 32,419 (100.0%, checkpoint) | TTFT 91.0 ms | total 1.5s | prefill 92.6 tok/s | decode 184.6 tok/s
+2026-12-14 14:58:37.711  INFO  throughput | 5.0s | prefill 1.2 tok/s (6 tok) | decode 51.0 tok/s (255 tok) | running 0 | batch 1.00 | host 1.8% (92.5 ms)
+2026-12-14 14:58:37.952  INFO  req#38 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] context cache: resumed at 32419 of 32425 prompt tokens (409 MiB restored in 10.0 ms)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba06ba00 dst_n=10 src=0x63d401d0 src_n=10
+[qwen4-35b-a3b] context cache: captured 32680 tokens in 0.7 ms; Host tier 3.91 of 4.00 GiB
+[qwen4-35b-a3b] request: 32425 prompt + 256 generated tokens; prefill 0.06 s, decode 1.38 s (184.68 tok/s); expert cache 4627 frames, 100.0% of 46545 routed experts hit, 0 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 96.6%; n-gram rows 4176 (4176 cached, 0 from RAM (0% of the blocks held), 0 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 12 leases, 155173 experts streamed in 74656 copies, 0 left to staging, workspace peak 304 MiB of 2396, 9169 frames refilled after prefill
+2026-12-14 14:58:39.423  INFO  req#38 done | openai-chat | output limit | prompt 32,425 | output 256 | cache 32,419 (100.0%, checkpoint) | TTFT 89.9 ms | total 1.5s | prefill 93.0 tok/s | decode 184.7 tok/s
+2026-12-14 14:58:41.439  INFO  req#39 started | openai-chat stream | 1 message | max output 256 | thinking template default
+[qwen4-35b-a3b] context cache: resumed at 32419 of 32425 prompt tokens (409 MiB restored in 10.0 ms)
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba09dcd0 dst_n=10 src=0x63d401d0 src_n=10
+[staged-back] slot=0 ring=1 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff6ba06ba00 dst_n=10 src=0x63d401d0 src_n=10
+2026-12-14 14:58:42.711  INFO  throughput | 5.0s | prefill 2.4 tok/s (12 tok) | decode 94.6 tok/s (473 tok) | running 1 (decode-ready 1) | batch 1.00 | host 3.4% (172 ms)
+[qwen4-35b-a3b] context cache: captured 32680 tokens in 1.0 ms; Host tier 3.91 of 4.00 GiB
+[qwen4-35b-a3b] request: 32425 prompt + 256 generated tokens; prefill 0.07 s, decode 1.38 s (184.54 tok/s); expert cache 4627 frames, 100.0% of 46545 routed experts hit, 0 promotions; decode 100.0% of 45900 hit, 0 promotions; since start 96.7%; n-gram rows 4176 (4176 cached, 0 from RAM (0% of the blocks held), 0 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 1249 MiB
+[qwen4-35b-a3b] wide prefill since start: 12 leases, 155173 experts streamed in 74656 copies, 0 left to staging, workspace peak 304 MiB of 2396, 9169 frames refilled after prefill
+2026-12-14 14:58:42.912  INFO  req#39 done | openai-chat | output limit | prompt 32,425 | output 256 | cache 32,419 (100.0%, checkpoint) | TTFT 90.6 ms | total 1.5s | prefill 92.3 tok/s | decode 184.5 tok/s
+2026-12-14 14:58:47.711  INFO  throughput | 5.0s | decode 7.4 tok/s (37 tok) | running 0 | batch 1.00 | host 0.2% (11.3 ms)
+2026-12-14 15:08:55.874  INFO  server stopped
