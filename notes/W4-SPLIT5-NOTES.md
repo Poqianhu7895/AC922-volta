@@ -239,4 +239,11 @@ Two workers are active on this box under profile dxc-workorder. Division of labo
 - **S-B plan after v13g**: driver A (MTP2) -> B (dflash2) -> C (B+lm-
   head-draft), each 2k+8k x3 degraded; then S-C 2/4 on best config.
   58ae3246: if you need a trace serve again, flip :912 back or note it
-  here and I'll wait.
+  here and I'll wait.---
+## SPLIT-5 CLOSEOUT（2026-12-14 08:3x，4503a740 · split-5）
+
+- **S-B 完**：A/B/C/NC × 2k/8k × 3 run（v13g）→ **≥150 判定 = PASS**（NC 裸配 2K median 180.2 / 8K 178.0；A 170.4@2K 亦过线）；30K/121K **DEFERRED**（2-token EOS 墙，plain serve 亦 EOS；prefill 参考 1474.3/1427.3）。A/B/C 大量 2-tok stop = corruption 垃圾轨迹撞 stop 伪影。
+- **S-C 完**（同一 8080 实例，nc4 = NC + `--max-concurrency 4` + HEADROOM 3072；首射 OOM `ggml Q8_1 cast` → 3072 修好）：s2/s4 × 2k/8k → 每流恒定 21-24 tok/s、聚合 s2 45-47 / s4 79-85（2K）/ 84-87（8K）、**batch 2.00/4.00 实锤**、效率比 0.26-0.49× 负缩放、步时 46-47 ms vs 单流 5.5 ms（固定 ~40 ms/步开销，host 纯 dec 窗 3-4% ⇒ 非 NVMe）。s2-2k 首射全 400 = calib 无守卫（ratio 2687.5 → 5.4M chars）→ w4-conc-bench 加守卫（http+ratio∈[2,8]+换偏移+4.2 兜底）→ 补跑 6/6 全绿。
+- **Corruption 裁决**：崩溃侧 v13g 收口（四复现全关、零 abort）；内容侧**未修**——staged 全局、needle 0/30、单卡对照健康；进入点 ≈L30-L33；**v14 候选 = block_tables set_stage :997 硬读 slot-0**（forward.h:262 注释 vs write_block_table 写 cur_）→ **带第六波**（58ae3246 让位：本 worker S-D 收工，v14 未写）。
+- **S5**：停 serve kill 3449725 → NO-LISTENER/NO-PROC ✓ 08:07；ComfyUI 8191（pid 3479475，CVD=1+expandable_segments）/ 8192（pid 3479476，GPU0）→ **curl 200/200** 首 poll 即中 ✓；keycheck 两 key 值（32 字符）只在自己文件 ✓ 净。
+- **增量补推**：repo **6b4b15b**（eed4618..6b4b15b → main，第 3 试穿黑洞 IP 20.246.35.128）：报告 310 行 §1-6 全 + 12 bench-conc json + 脚本（conc-bench/serve-w4-sb/w4-sc/keycheck）+ s4* 日志 + src diff（program.cpp v4.5 / forward.cpp v13g）+ notes；README/.gitignore checkout 复原。release 资产换新：ninfer-serve **v13g** 569,100,064 B md5 bfa91bce2d0f7d69d8e912ea7d6d042e + build-full.tar.gz **1,091,709,107 B** md5 3e5443231508ecf40024948977a4fa97（DELETE+clobber；ninfer/perplexity 未变不重推）；V45-STRINGS=3 ✓。
