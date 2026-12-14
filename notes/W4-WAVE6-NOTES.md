@@ -300,4 +300,20 @@ W4_CTX=131072 ./serve-w4-launch.sh <label> --vram-headroom-mib 1024 --device-sta
 - needle json summary 口径：热 cache 下 prompt_tokens/ttft = 增量/0.1 s；冷跑值看 run0
   或 serve log request 行。
 - Release：ninfer-serve 资产 → v14-slots1（c18dce0a…，569,100,064 B）；build-full.tar.gz
-  已重打 1.5 GB 待换（wrap 卡口径只动 ninfer-serve）。
+  已重打 1.5 GB 待换（wrap 卡口径只动 ninfer-serve）。### 10.6 V-4 落档（15:33–15:57，wrap agent）
+
+- 二进制回灌：AC922 build/apps/ninfer-serve → Dell binaries/ninfer-serve
+  （569,100,064 B，md5 c18dce0a399820bfac9cf1a583e106ab 验毕 = v14-slots1）。
+- push 机制：**exec-argv 脱敏层**吃 argv 里的 credential@host 模式 → token-in-URL
+  三发全死「URL rejected: Port number」（内联 / 脚本文件 / remote add 皆然；
+  脚本盘上完好而 bash 侧 argv 变 ***）。真救星 = **gh credential helper 一直装着**
+  （credential.https://github.com.helper = !/usr/bin/gh auth git-credential）→
+  plain `git push origin main` 直通：f0b41e4..5abda6c，gh api 验活 ✓。
+  （任务卡 TOK=$(gh auth token) URL 招防 capture 层，防不住 exec 层。）
+- release 换资产（tag ac922-volta-build-v0.24.0）：ninfer-serve 旧 id 877090494（v13g）
+  → `gh release upload --clobber` 新传：id RA_kwDOWR9BJ840XMC4、569,100,064 B、
+  2026-12-14T07:56:11Z。四资产验毕：build-full.tar.gz 1,091,709,107（00:42:17Z 不动）/
+  ninfer 565,237,744（12-13）/ ninfer-perplexity 565,238,648（12-13）/
+  ninfer-serve 569,100,064（07:56:11Z 新）。
+- 小坑：gh api -X DELETE 无 -o/-w 短旗标（该发空跑，--clobber 反正顶替了）；
+  残留清理 pushremote（坏 URL）+ /tmp/.ghcred（27 B 残值）。
