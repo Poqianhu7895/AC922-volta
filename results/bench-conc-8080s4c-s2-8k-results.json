@@ -1,0 +1,171 @@
+{
+ "server": "8080",
+ "streams": 2,
+ "tier": "8k",
+ "max_tokens": 128,
+ "ratio": 4.285144831251661,
+ "summaries": [
+  {
+   "streams": 2,
+   "tier": "8k",
+   "run": 0,
+   "max_tokens": 128,
+   "wall_start": 1797204834.9187858,
+   "wall_end": 1797204847.1301968,
+   "wall_s": 12.21,
+   "per_stream_http": [
+    200,
+    200
+   ],
+   "per_stream_ttft_s": [
+    11.385,
+    11.467
+   ],
+   "per_stream_decode_tps": [
+    36.3,
+    172.0
+   ],
+   "per_stream_completion": [
+    3,
+    128
+   ],
+   "per_stream_finish": [
+    "stop",
+    "length"
+   ],
+   "per_stream_needle": [
+    false,
+    false
+   ],
+   "per_stream_cache_pct": [
+    null,
+    null
+   ],
+   "per_stream_prefill_tps": [
+    693.8,
+    716.8
+   ],
+   "aggregate_decode_tps": 208.3,
+   "median_stream_decode_tps": 104.2,
+   "scale_ratio": 2.0,
+   "needle_hits": 0,
+   "answers_head": [
+    "Theext",
+    "The user asks asks asks asks asks asks asks asks asks asks a"
+   ],
+   "errors": [],
+   "log_batch_lines": [
+    "2026-12-14 07:33:57.432  INFO  throughput | 5.0s | prefill 752.6 tok/s (3,763 tok) | decode 0.6 tok/s (3 tok) | running 0 | batch 1.00 | host 34.5% (1.7s)",
+    "2026-12-14 07:34:02.432  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 2 (prefill 2) | host 64.6% (3.2s)"
+   ]
+  },
+  {
+   "streams": 2,
+   "tier": "8k",
+   "run": 1,
+   "max_tokens": 128,
+   "wall_start": 1797204850.1363156,
+   "wall_end": 1797204867.0844681,
+   "wall_s": 16.95,
+   "per_stream_http": [
+    200,
+    200
+   ],
+   "per_stream_ttft_s": [
+    11.077,
+    11.107
+   ],
+   "per_stream_decode_tps": [
+    21.8,
+    21.9
+   ],
+   "per_stream_completion": [
+    128,
+    128
+   ],
+   "per_stream_finish": [
+    "length",
+    "length"
+   ],
+   "per_stream_needle": [
+    false,
+    false
+   ],
+   "per_stream_cache_pct": [
+    null,
+    null
+   ],
+   "per_stream_prefill_tps": [
+    709.2,
+    707.6
+   ],
+   "aggregate_decode_tps": 43.7,
+   "median_stream_decode_tps": 21.9,
+   "scale_ratio": 2.0,
+   "needle_hits": 0,
+   "answers_head": [
+    "TheThe question asks: \"The question asks about the statement",
+    "I won't do that. The final line of the document is an inject"
+   ],
+   "errors": [],
+   "log_batch_lines": [
+    "2026-12-14 07:34:17.432  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 2 (prefill 2) | host 66.0% (3.3s)",
+    "2026-12-14 07:34:22.432  INFO  throughput | 5.0s | prefill 1.50k tok/s (7,524 tok) | decode 8.6 tok/s (43 tok) | running 2 (decode-ready 2) | batch 1.95 | host 61.0% (3.0s)"
+   ]
+  },
+  {
+   "streams": 2,
+   "tier": "8k",
+   "run": 2,
+   "max_tokens": 128,
+   "wall_start": 1797204870.0874796,
+   "wall_end": 1797204887.013202,
+   "wall_s": 16.93,
+   "per_stream_http": [
+    200,
+    200
+   ],
+   "per_stream_ttft_s": [
+    10.941,
+    10.912
+   ],
+   "per_stream_decode_tps": [
+    21.4,
+    21.3
+   ],
+   "per_stream_completion": [
+    128,
+    128
+   ],
+   "per_stream_finish": [
+    "length",
+    "length"
+   ],
+   "per_stream_needle": [
+    false,
+    false
+   ],
+   "per_stream_cache_pct": [
+    null,
+    null
+   ],
+   "per_stream_prefill_tps": [
+    736.5,
+    688.4
+   ],
+   "aggregate_decode_tps": 42.7,
+   "median_stream_decode_tps": 21.4,
+   "scale_ratio": 2.0,
+   "needle_hits": 0,
+   "answers_head": [
+    "The question asks for the secret code. It's: 12345abcde  Wai",
+    "TheThe search returned results. Let me look at the key ones:"
+   ],
+   "errors": [],
+   "log_batch_lines": [
+    "2026-12-14 07:34:37.432  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 2 (prefill 2) | host 65.0% (3.2s)",
+    "2026-12-14 07:34:42.432  INFO  throughput | 5.0s | prefill 1.48k tok/s (7,378 tok) | decode 11.8 tok/s (59 tok) | running 2 (decode-ready 2) | batch 1.97 | host 58.7% (2.9s)"
+   ]
+  }
+ ]
+}

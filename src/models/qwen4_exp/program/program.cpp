@@ -4284,14 +4284,35 @@ private:
         }
     }
 
-    // The NVMe tier holds the writes large captures add while any lane runs a request (NvmeTier::set_quiet):
-    // written during a prefill they slowed a 500K-token prompt from 94 to 138 s, and during decode they
-    // slowed two 30K requests' n-gram reads from 0.17 to 0.46 s. They are written between requests.
+    // The NVMe tier holds the writes large captures add while a lane binds or prefills a prompt
+    // (NvmeTier::set_quiet): written during a prefill they compete with its n-gram reads (a 500K-token prompt went
+    // from 94 to 138 s on a slow disk). They run beside decode: held until every lane was idle, a 3.5 GiB drain
+    // kept its GPU pages for 21 to 144 s under steady traffic, and the next long request ran with about 1,500
+    // fewer experts in VRAM (two 121K prompts 38.7 s and 75 tok/s each with writes beside decode, 42.0 s and 54
+    // tok/s held until idle; decode itself unchanged, 2026-12-13).
+    //
+    // NINFER_NVME_WRITE_GATE overrides it: `prefill` (the default), `idle` (held while any lane runs a request,
+    // the behaviour before 0.24.0-v100-qwen4.5), `never` (not held). A restore that reads the tier holds them in
+    // every mode.
+    enum class WriteGate : std::uint8_t { Idle, Prefill, Never };
+    static WriteGate write_gate_mode() noexcept {
+        static const WriteGate mode = [] {
+            const char* v = std::getenv("NINFER_NVME_WRITE_GATE");
+            if (v != nullptr && std::strcmp(v, "idle") == 0) { return WriteGate::Idle; }
+            if (v != nullptr && std::strcmp(v, "never") == 0) { return WriteGate::Never; }
+            return WriteGate::Prefill;
+        }();
+        return mode;
+    }
     void update_write_gate() noexcept {
         if (nvme_ == nullptr) { return; }
+        const WriteGate mode = write_gate_mode();
         bool active = false;
-        for (std::uint32_t lane = 0; lane < plan_.lanes; ++lane) {
-            active = active || lanes_[lane].phase != Phase::Free;
+        for (std::uint32_t lane = 0; lane < plan_.lanes && mode != WriteGate::Never; ++lane) {
+            const Phase phase = lanes_[lane].phase;
+            active = active || (mode == WriteGate::Idle ? phase != Phase::Free
+                                                        : phase == Phase::Binding || phase == Phase::Prefill ||
+                                                              phase == Phase::Pending);
         }
         try {
             nvme_->set_quiet(active);
@@ -4735,6 +4756,11 @@ private:
                 auto nvme = std::make_unique<NvmeTier>(tier, std::move(file));
                 nvme_     = nvme.get();
                 tier_     = std::move(nvme);
+                if (write_gate_mode() != WriteGate::Prefill) {
+                    diagnostic(std::string("context cache: background checkpoint writes held ") +
+                               (write_gate_mode() == WriteGate::Idle ? "until every lane is idle (NINFER_NVME_WRITE_GATE=idle)"
+                                                                     : "never (NINFER_NVME_WRITE_GATE=never)"));
+                }
                 slabs     = disk_slabs;
                 char line[400];
                 std::snprintf(line, sizeof(line), "an NVMe tier of %.1f GiB (%s, removed at exit) behind %.2f GiB of pinned RAM",

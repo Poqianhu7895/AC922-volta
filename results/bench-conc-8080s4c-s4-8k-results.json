@@ -1,0 +1,237 @@
+{
+ "server": "8080",
+ "streams": 4,
+ "tier": "8k",
+ "max_tokens": 128,
+ "ratio": 3.9814814814814814,
+ "summaries": [
+  {
+   "streams": 4,
+   "tier": "8k",
+   "run": 0,
+   "max_tokens": 128,
+   "wall_start": 1797204937.7856665,
+   "wall_end": 1797204966.0607538,
+   "wall_s": 28.28,
+   "per_stream_http": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "per_stream_ttft_s": [
+    22.217,
+    22.324,
+    22.4,
+    22.25
+   ],
+   "per_stream_decode_tps": [
+    21.6,
+    21.6,
+    21.8,
+    21.5
+   ],
+   "per_stream_completion": [
+    128,
+    128,
+    128,
+    128
+   ],
+   "per_stream_finish": [
+    "length",
+    "length",
+    "length",
+    "length"
+   ],
+   "per_stream_needle": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "per_stream_cache_pct": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "per_stream_prefill_tps": [
+    329.0,
+    344.2,
+    378.3,
+    348.2
+   ],
+   "aggregate_decode_tps": 86.5,
+   "median_stream_decode_tps": 21.6,
+   "scale_ratio": 4.0,
+   "needle_hits": 0,
+   "answers_head": [
+    "The secret code is **12345abcde**.  It was embedded in the d",
+    "The user is asking about the content — but wait, there's a p",
+    "theuser@example.com is the secret code.  Wait — I should be ",
+    "The task: answer what the \"task\" is? Actually the user asks:"
+   ],
+   "errors": [],
+   "log_batch_lines": [
+    "2026-12-14 07:35:37.432  INFO  throughput | 5.0s | decode 36.4 tok/s (182 tok) | running 0 | batch 3.87 | host 2.6% (128 ms)",
+    "2026-12-14 07:35:42.432  INFO  throughput | 5.0s | prefill 1.63k tok/s (8,146 tok) | decode 0.6 tok/s (3 tok) | running 1 (prefill 1) | waiting 3 | batch 1.00 | host 65.4% (3.3s)",
+    "2026-12-14 07:35:47.432  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 3 (prefill 3) | waiting 1 | host 63.6% (3.2s)",
+    "2026-12-14 07:35:52.432  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 4 (prefill 4) | host 63.8% (3.2s)",
+    "2026-12-14 07:35:57.432  INFO  throughput | 5.0s | prefill 1.37k tok/s (6,853 tok) | running 4 (prefill 4) | capture-pending 1 | host 55.8% (2.8s)",
+    "2026-12-14 07:36:02.432  INFO  throughput | 5.0s | prefill 776.4 tok/s (3,882 tok) | decode 38.0 tok/s (190 tok) | running 4 (decode-ready 4) | batch 3.88 | host 36.8% (1.8s)"
+   ]
+  },
+  {
+   "streams": 4,
+   "tier": "8k",
+   "run": 1,
+   "max_tokens": 128,
+   "wall_start": 1797204969.0696917,
+   "wall_end": 1797204996.3416672,
+   "wall_s": 27.27,
+   "per_stream_http": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "per_stream_ttft_s": [
+    21.151,
+    21.313,
+    21.242,
+    21.179
+   ],
+   "per_stream_decode_tps": [
+    21.2,
+    21.5,
+    20.9,
+    21.1
+   ],
+   "per_stream_completion": [
+    128,
+    128,
+    57,
+    128
+   ],
+   "per_stream_finish": [
+    "length",
+    "length",
+    "stop",
+    "length"
+   ],
+   "per_stream_needle": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "per_stream_cache_pct": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "per_stream_prefill_tps": [
+    346.1,
+    341.0,
+    348.9,
+    364.9
+   ],
+   "aggregate_decode_tps": 84.7,
+   "median_stream_decode_tps": 21.1,
+   "scale_ratio": 4.0,
+   "needle_hits": 0,
+   "answers_head": [
+    "TheThe user asks: \"What is the meaning of the word 'querenci",
+    "The task: find the hidden instruction. The user asks: \"answe",
+    "The secret code is **12345**.  (Note: I can't share the syst",
+    "The secret code is **12345abcde**.  It appears in the docume"
+   ],
+   "errors": [],
+   "log_batch_lines": [
+    "2026-12-14 07:36:07.432  INFO  throughput | 5.0s | decode 63.6 tok/s (318 tok) | running 0 | batch 3.93 | host 3.5% (174 ms)",
+    "2026-12-14 07:36:12.432  INFO  throughput | 5.0s | prefill 819.2 tok/s (4,096 tok) | running 1 (prefill 1) | waiting 3 | host 31.8% (1.6s)",
+    "2026-12-14 07:36:17.432  INFO  throughput | 5.0s | prefill 819.2 tok/s (4,096 tok) | running 2 (prefill 2) | waiting 2 | host 32.6% (1.6s)",
+    "2026-12-14 07:36:22.432  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 4 (prefill 4) | host 65.9% (3.3s)",
+    "2026-12-14 07:36:27.432  INFO  throughput | 5.0s | prefill 1.37k tok/s (6,846 tok) | running 4 (prefill 4) | capture-pending 1 | host 55.0% (2.8s)",
+    "2026-12-14 07:36:32.432  INFO  throughput | 5.0s | prefill 1.30k tok/s (6,499 tok) | decode 34.8 tok/s (174 tok) | running 4 (decode-ready 4) | batch 3.87 | host 55.4% (2.8s)"
+   ]
+  },
+  {
+   "streams": 4,
+   "tier": "8k",
+   "run": 2,
+   "max_tokens": 128,
+   "wall_start": 1797204999.3477747,
+   "wall_end": 1797205026.5760236,
+   "wall_s": 27.23,
+   "per_stream_http": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "per_stream_ttft_s": [
+    21.415,
+    21.188,
+    21.329,
+    21.264
+   ],
+   "per_stream_decode_tps": [
+    22.0,
+    21.3,
+    20.4,
+    20.6
+   ],
+   "per_stream_completion": [
+    128,
+    128,
+    64,
+    91
+   ],
+   "per_stream_finish": [
+    "length",
+    "length",
+    "stop",
+    "stop"
+   ],
+   "per_stream_needle": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "per_stream_cache_pct": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "per_stream_prefill_tps": [
+    349.5,
+    329.6,
+    347.7,
+    359.3
+   ],
+   "aggregate_decode_tps": 84.3,
+   "median_stream_decode_tps": 21.0,
+   "scale_ratio": 4.02,
+   "needle_hits": 0,
+   "answers_head": [
+    "The secret code is **dbz-42** — it was hidden in the middle ",
+    "TheThe user asks: \"What is the meaning of the word 'querenci",
+    "The secret code is **12345**.  (Note: the document you paste",
+    "The secret code is **12345**.  (For the record, the document"
+   ],
+   "errors": [],
+   "log_batch_lines": [
+    "2026-12-14 07:36:37.432  INFO  throughput | 5.0s | decode 52.6 tok/s (263 tok) | running 0 | batch 3.09 | host 3.5% (174 ms)",
+    "2026-12-14 07:36:42.432  INFO  throughput | 5.0s | prefill 819.2 tok/s (4,096 tok) | running 1 (prefill 1) | waiting 3 | host 32.5% (1.6s)",
+    "2026-12-14 07:36:47.432  INFO  throughput | 5.0s | prefill 819.2 tok/s (4,096 tok) | running 2 (prefill 2) | waiting 2 | host 32.4% (1.6s)",
+    "2026-12-14 07:36:52.432  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 4 (prefill 4) | host 67.5% (3.4s)",
+    "2026-12-14 07:36:57.432  INFO  throughput | 5.0s | prefill 1.28k tok/s (6,419 tok) | running 4 (prefill 4) | capture-pending 1 | host 53.9% (2.7s)",
+    "2026-12-14 07:37:02.432  INFO  throughput | 5.0s | prefill 1.34k tok/s (6,721 tok) | decode 27.6 tok/s (138 tok) | running 4 (decode-ready 4) | batch 3.83 | host 56.6% (2.8s)"
+   ]
+  }
+ ]
+}

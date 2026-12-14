@@ -1,0 +1,163 @@
+2026-12-14 05:49:55.335  INFO  settings | command line: --api-key, --devices, --host, --kv-dtype, --max-context, --model-id, --port, --stage-layers, --vram-headroom-mib
+[2026-12-14 05:49:55.446] [warning] ninfer-serve: ECC is ENABLED on Tesla V100-SXM2-16GB: GDDR6X stores ECC checksums in VRAM, costing ~6.25% of capacity (23,028 vs 24,564 MiB on a 24 GB card) and ~12% of memory bandwidth (measured 803 vs 902 GB/s on an RTX 3090 Ti). KV capacity and prefill suffer accordingly. ECC is off by default on GeForce; if this is not a deliberate reliability choice, disable it with `nvidia-smi -e 0` and reboot.
+2026-12-14 05:49:55.446  INFO  starting engine
+[p2p-probe] ranks=2 peer_access=1 matrix=1111
+[qwen4-35b-a3b] RAM: 204.2 of 341.4 GiB free; every expert fits in RAM (19.9 GiB pinned)
+[qwen4-35b-a3b] RAM ledger: available 204.18 GiB of 341.45 (commit 204.31); reserve 2.00; other pins 0.00; later pins 0.25; context cache 4.00; caches 0.07; staging 0.26; growth 1.00 -> experts 20.97 GiB of 20.97 needed (banks 19.92 + margin 1.00); every expert fits in RAM
+2026-12-14 05:49:56.599  INFO  loading weights | 23.0 GiB
+2026-12-14 05:50:05.398  INFO  weights ready | 23.0 GiB | 8.8s | 2.61 GiB/s
+[qwen4-35b-a3b] PCIe link to the GPU: 45.0 GB/s measured; prefill calls of up to 4096 tokens; decode promotion interval 2 tokens after warmup (0 disables)
+[qwen4-35b-a3b] stage kv: kv_base=0x7ffe03200000 kv_base_r1=0x7ff891000000 r1_block_tables=0x7ffe03200000 table_off=0 table_bytes=512 vmm=1 peer=set
+[qwen4-35b-a3b] expert cache: restored the 2368 most-used experts from the last session (5.1 GiB in 0.12 s)
+[qwen4-35b-a3b] expert cache: 4737 frames (10.16 GiB, 46.3% of the 10240 routed experts); KV 8192 tokens INT8, 142 MiB backed (grows to 142 MiB from the frames)
+[qwen4-35b-a3b] VRAM sizing: free 11680 of 15360 MiB; no display; to allocate 0; reserve 256 (2 graphs); headroom 1024 (set) -> expert frames 4737 (10.16 GiB)
+[qwen4-35b-a3b] context cache: 4.00 GiB pinned Host tier (5991 slabs of 700 KiB, ready in 0.4 s); a checkpoint is 62 MiB of state plus 0.68 MiB per 64 tokens of KV (a 32K-token one 412 MiB)
+[qwen4-35b-a3b] VRAM: 641 MiB in use before loading; model 1.99 GiB, KV 0.14 GiB (up to 0.14), workspace 0.51 GiB, expert cache 4737 experts (10.2 GiB); 1240 MiB free after startup
+2026-12-14 05:50:06.691  INFO  engine ready | qwen4-35b-a3b-udq4xl | total 11.2s | weights 3.03 GiB | cuda sync spin
+2026-12-14 05:50:06.691  INFO  capacity | KV 8,192 tokens, int8, explicit | pages 128/128 | runtime 11.8 GiB | free 1.21 GiB
+2026-12-14 05:50:06.691  INFO  context | history on | 1 active + 1 extra device states | host 4.00 GiB
+[resid] L00       shape=8192x22 bytes=360448 n=32768 mean=0.000130 absmax=1.5234 zeros=0 -0.0030 0.0104 -0.0020 -0.0049 -0.0037 -0.0175 -0.0056 0.0064
+[resid] L01       shape=8192x22 bytes=360448 n=32768 mean=0.000221 absmax=1.6016 zeros=0 0.0388 0.0177 0.0369 0.0342 -0.0588 -0.0214 0.0048 -0.0237
+[resid] L02       shape=8192x22 bytes=360448 n=32768 mean=0.000608 absmax=2.4062 zeros=0 0.0684 -0.0211 0.0938 0.0491 -0.0280 -0.0610 0.0253 0.0101
+[resid] L03       shape=8192x22 bytes=360448 n=32768 mean=0.000364 absmax=2.4062 zeros=0 0.1406 -0.0771 0.0659 0.0513 -0.1338 -0.0564 0.1758 -0.1289
+[resid] L04       shape=8192x22 bytes=360448 n=32768 mean=0.000155 absmax=2.7656 zeros=0 0.1748 -0.0869 0.0674 0.0894 -0.1543 -0.0092 0.1572 -0.2266
+[resid] L05       shape=8192x22 bytes=360448 n=32768 mean=-0.000363 absmax=3.0156 zeros=0 0.1621 -0.1299 0.0256 0.2363 -0.2021 0.0347 0.0947 -0.3301
+[resid] L06       shape=8192x22 bytes=360448 n=32768 mean=-0.000108 absmax=3.8594 zeros=0 0.1504 -0.1250 0.0233 0.2266 -0.2139 0.0283 0.1035 -0.3320
+[resid] L07       shape=8192x22 bytes=360448 n=32768 mean=-0.000006 absmax=5.0000 zeros=0 -0.0332 -0.1816 -0.0034 0.2383 -0.8398 0.3125 0.1572 -0.4082
+[resid] L08       shape=8192x22 bytes=360448 n=32768 mean=0.000112 absmax=5.0312 zeros=0 -0.0459 -0.1709 0.0023 0.2393 -0.8203 0.3105 0.1465 -0.4141
+[resid] L09       shape=8192x22 bytes=360448 n=32768 mean=-0.000056 absmax=5.1562 zeros=0 -0.0369 -0.1689 0.0123 0.2500 -0.8438 0.3066 0.1426 -0.4258
+[resid] L10       shape=8192x22 bytes=360448 n=32768 mean=-0.003470 absmax=18.7500 zeros=0 -0.0520 -0.1147 0.0569 0.2539 -0.8789 0.2988 0.0972 -0.3320
+[resid] L11       shape=8192x22 bytes=360448 n=32768 mean=-0.002526 absmax=22.1250 zeros=0 -0.0166 -0.0046 0.0238 0.2930 -0.9141 0.2441 0.2119 -0.3301
+[resid] L12       shape=8192x22 bytes=360448 n=32768 mean=-0.002864 absmax=25.3750 zeros=0 -0.0947 0.1016 -0.0317 0.6680 -1.1484 0.1895 0.3301 -0.5234
+[resid] L13       shape=8192x22 bytes=360448 n=32768 mean=-0.004107 absmax=25.3750 zeros=0 -0.0918 0.1016 -0.0325 0.6680 -1.1484 0.1904 0.3301 -0.5312
+[resid] L14       shape=8192x22 bytes=360448 n=32768 mean=-0.001987 absmax=25.2500 zeros=0 -0.0869 0.0972 -0.0413 0.6523 -1.1406 0.1943 0.3203 -0.5312
+[resid] L15       shape=8192x22 bytes=360448 n=32768 mean=-0.000767 absmax=24.6250 zeros=0 -0.0442 0.0996 -0.0291 0.6641 -1.1719 0.2695 0.3867 -0.7266
+[resid] L16       shape=8192x22 bytes=360448 n=32768 mean=0.002269 absmax=24.3750 zeros=0 -0.0430 0.0786 -0.0282 0.6719 -1.1797 0.2637 0.3789 -0.7461
+[resid] L17       shape=8192x22 bytes=360448 n=32768 mean=0.003211 absmax=24.2500 zeros=0 -0.0427 0.0776 -0.0280 0.6680 -1.1797 0.2637 0.3789 -0.7461
+[resid] L18       shape=8192x22 bytes=360448 n=32768 mean=0.005646 absmax=23.5000 zeros=0 0.0148 -0.1309 0.0131 0.7266 -1.1875 0.3203 0.3105 -0.6523
+[resid] L19       shape=8192x22 bytes=360448 n=32768 mean=0.007499 absmax=29.7500 zeros=0 0.0200 -0.1289 0.0034 0.7227 -1.1875 0.3262 0.3184 -0.6641
+[resid] front-out shape=8192x22 bytes=360448 n=32768 mean=0.007499 absmax=29.7500 zeros=0 0.0200 -0.1289 0.0034 0.7227 -1.1875 0.3262 0.3184 -0.6641
+[staged-back] #1 next_slot=0 nseg=0
+[staged-back] rank1_ws=work work_ranks=2 residual_ranks=0
+[resid] back-in   shape=8192x22 bytes=360448 n=32768 mean=0.007499 absmax=29.7500 zeros=0 0.0200 -0.1289 0.0034 0.7227 -1.1875 0.3262 0.3184 -0.6641
+[staged-back] slot=0 ring=2 kv_slots=1 st_slots=1 rows_ok=1 dst=0x731301a0 dst_n=10 src=0x731419e0 src_n=10
+[resid] L20       shape=8192x22 bytes=360448 n=32768 mean=0.007511 absmax=29.6250 zeros=0 0.0168 -0.1338 -0.0095 0.7227 -1.1797 0.3398 0.3203 -0.6719
+[resid] L21       shape=8192x22 bytes=360448 n=32768 mean=0.008222 absmax=29.6250 zeros=0 0.0762 -0.0820 -0.0197 0.7500 -1.2266 0.4629 0.2617 -0.5781
+[resid] L22       shape=8192x22 bytes=360448 n=32768 mean=0.013761 absmax=54.5000 zeros=0 0.0898 -0.1089 -0.0361 0.7383 -1.2734 0.4785 0.3008 -0.6641
+[resid] L23       shape=8192x22 bytes=360448 n=32768 mean=0.010049 absmax=46.7500 zeros=0 0.1279 -0.1396 -0.0840 0.7031 -1.2891 0.4941 0.3828 -0.7539
+[resid] L24       shape=8192x22 bytes=360448 n=32768 mean=0.007142 absmax=47.2500 zeros=0 0.1235 -0.1436 -0.0845 0.6953 -1.2969 0.4961 0.3828 -0.7656
+[resid] L25       shape=8192x22 bytes=360448 n=32768 mean=0.012280 absmax=42.7500 zeros=0 0.9609 -0.2334 0.7656 1.0625 -2.4219 -0.2871 0.9805 -0.6562
+[resid] L26       shape=8192x22 bytes=360448 n=32768 mean=0.022227 absmax=82.0000 zeros=0 0.9727 -0.3027 0.8086 1.1484 -2.5000 -0.2236 0.7891 -0.7305
+[resid] L27       shape=8192x22 bytes=360448 n=32768 mean=0.020649 absmax=81.5000 zeros=0 1.0938 -0.3340 0.8281 1.2266 -2.5625 -0.1729 0.8359 -0.7383
+[resid] L28       shape=8192x22 bytes=360448 n=32768 mean=0.019407 absmax=81.0000 zeros=0 1.2422 -0.4160 1.1328 1.2109 -2.5938 -0.2100 0.8594 -0.4043
+[resid] L29       shape=8192x22 bytes=360448 n=32768 mean=0.018254 absmax=81.0000 zeros=0 1.3672 -0.5664 1.1406 1.3125 -2.4844 -0.2207 0.8672 -0.4961
+[resid] L30       shape=8192x22 bytes=360448 n=32768 mean=0.016109 absmax=78.5000 zeros=0 1.4453 -0.4648 1.0000 1.2266 -2.7031 -0.3984 1.0391 -0.0249
+[resid] L31       shape=8192x22 bytes=360448 n=32768 mean=0.024166 absmax=74.5000 zeros=0 1.5703 -0.4512 1.0781 0.9141 -2.6875 -0.2852 0.9727 0.1885
+[resid] L32       shape=8192x22 bytes=360448 n=32768 mean=0.023384 absmax=74.0000 zeros=0 1.7812 -0.1216 0.9336 0.9844 -2.7656 -0.3984 1.1641 0.5664
+[resid] L33       shape=8192x22 bytes=360448 n=32768 mean=0.047326 absmax=79.0000 zeros=0 2.2188 0.0603 0.8633 1.0312 -2.4219 -0.1592 1.1484 0.7656
+[resid] L34       shape=8192x22 bytes=360448 n=32768 mean=0.050468 absmax=79.5000 zeros=0 2.2188 0.0479 0.8672 0.7539 -2.5000 -0.0099 1.3828 0.8398
+[resid] L35       shape=8192x22 bytes=360448 n=32768 mean=0.056953 absmax=79.0000 zeros=0 3.5000 0.6055 -0.4785 1.0234 -1.3906 0.4258 1.0625 2.2812
+[resid] L36       shape=8192x22 bytes=360448 n=32768 mean=0.080971 absmax=87.0000 zeros=0 3.6406 0.6055 -0.4824 1.0156 -1.3047 0.5273 1.5234 2.6250
+[resid] L37       shape=8192x22 bytes=360448 n=32768 mean=0.093647 absmax=88.0000 zeros=0 4.0312 -1.1797 -0.6680 0.5039 -2.6875 0.9336 1.8594 3.6406
+[resid] L38       shape=8192x22 bytes=360448 n=32768 mean=0.108481 absmax=127.5000 zeros=0 3.2969 -1.7812 -0.4492 1.0625 -1.0625 1.1172 1.1953 6.0312
+[resid] L39       shape=8192x22 bytes=360448 n=32768 mean=0.062283 absmax=204.0000 zeros=0 2.6875 -1.5469 0.4062 1.8047 -1.1016 1.6094 0.4336 6.0000
+[resid] back-out  shape=8192x22 bytes=360448 n=32768 mean=0.062283 absmax=204.0000 zeros=0 2.6875 -1.5469 0.4062 1.8047 -1.1016 1.6094 0.4336 6.0000
+[resid] final     shape=8192x22 bytes=360448 n=32768 mean=0.062283 absmax=204.0000 zeros=0 2.6875 -1.5469 0.4062 1.8047 -1.1016 1.6094 0.4336 6.0000
+[resid] L00       shape=8192x1 bytes=16384 n=8192 mean=0.001152 absmax=0.4199 zeros=0 0.0043 -0.0054 0.0040 -0.0135 0.0039 0.0033 -0.0247 0.0253
+[resid] L01       shape=8192x1 bytes=16384 n=8192 mean=0.001086 absmax=0.4531 zeros=0 0.0112 -0.0160 0.0093 -0.0271 0.0019 0.0025 -0.0159 0.0216
+[resid] L02       shape=8192x1 bytes=16384 n=8192 mean=0.001231 absmax=0.4492 zeros=0 0.0442 -0.0364 -0.0095 -0.0275 -0.0100 0.0085 -0.0203 0.0212
+[resid] L03       shape=8192x1 bytes=16384 n=8192 mean=0.001230 absmax=0.4531 zeros=0 0.0554 -0.0762 0.0236 -0.0302 -0.0164 0.0223 0.0092 -0.0033
+[resid] L04       shape=8192x1 bytes=16384 n=8192 mean=0.001214 absmax=0.4531 zeros=0 0.0674 -0.0576 0.0129 -0.0352 -0.0276 0.0381 -0.0049 -0.0206
+[resid] L05       shape=8192x1 bytes=16384 n=8192 mean=0.001175 absmax=0.4551 zeros=0 0.0742 -0.0430 0.0044 -0.0344 -0.0664 0.0339 -0.0137 -0.0654
+[resid] L06       shape=8192x1 bytes=16384 n=8192 mean=0.001186 absmax=0.4551 zeros=0 0.0908 -0.0459 0.0003 -0.0500 -0.0981 0.0199 0.0103 -0.0762
+[resid] L07       shape=8192x1 bytes=16384 n=8192 mean=0.001105 absmax=0.4551 zeros=0 0.1045 -0.0605 0.0022 -0.0325 -0.1055 0.0233 0.0103 -0.0923
+[resid] L08       shape=8192x1 bytes=16384 n=8192 mean=0.001041 absmax=0.4551 zeros=0 0.0996 -0.0566 -0.0077 -0.0030 -0.1172 0.0206 0.0108 -0.1011
+[resid] L09       shape=8192x1 bytes=16384 n=8192 mean=0.001095 absmax=0.4551 zeros=0 0.1025 -0.0598 -0.0111 -0.0034 -0.1338 0.0243 -0.0002 -0.1104
+[resid] L10       shape=8192x1 bytes=16384 n=8192 mean=0.000909 absmax=0.4551 zeros=0 0.1045 -0.0579 -0.0099 -0.0022 -0.1357 0.0204 -0.0006 -0.1094
+[resid] L11       shape=8192x1 bytes=16384 n=8192 mean=0.000774 absmax=0.4551 zeros=0 0.1099 -0.0613 -0.0125 0.0012 -0.1367 0.0226 0.0056 -0.1113
+[resid] L12       shape=8192x1 bytes=16384 n=8192 mean=0.000445 absmax=0.4551 zeros=0 0.1147 -0.0645 -0.0098 0.0059 -0.1377 0.0238 -0.0065 -0.1201
+[resid] L13       shape=8192x1 bytes=16384 n=8192 mean=-0.000360 absmax=0.4785 zeros=0 0.1152 -0.0618 -0.0168 0.0060 -0.1377 0.0302 -0.0098 -0.1250
+[resid] L14       shape=8192x1 bytes=16384 n=8192 mean=0.001478 absmax=0.8320 zeros=0 0.1162 -0.0598 -0.0129 0.0049 -0.1357 0.0229 -0.0056 -0.1270
+[resid] L15       shape=8192x1 bytes=16384 n=8192 mean=0.001456 absmax=0.8320 zeros=0 0.1187 -0.0596 -0.0156 0.0031 -0.1396 0.0239 -0.0063 -0.1270
+[resid] L16       shape=8192x1 bytes=16384 n=8192 mean=0.001723 absmax=0.8320 zeros=0 0.1196 -0.0593 -0.0154 0.0033 -0.1387 0.0189 -0.0049 -0.1289
+[resid] L17       shape=8192x1 bytes=16384 n=8192 mean=0.001707 absmax=1.1328 zeros=0 0.1357 -0.0659 -0.0166 -0.0005 -0.1357 0.0046 -0.0166 -0.1377
+[resid] L18       shape=8192x1 bytes=16384 n=8192 mean=0.003131 absmax=1.5625 zeros=0 0.1865 -0.0723 0.0181 -0.1289 -0.1445 -0.0708 -0.0342 -0.1494
+[resid] L19       shape=8192x1 bytes=16384 n=8192 mean=0.002992 absmax=1.5625 zeros=0 0.1865 -0.0718 0.0178 -0.1289 -0.1445 -0.0708 -0.0344 -0.1504
+[resid] front-out shape=8192x1 bytes=16384 n=8192 mean=0.002992 absmax=1.5625 zeros=0 0.1865 -0.0718 0.0178 -0.1289 -0.1445 -0.0708 -0.0344 -0.1504
+[staged-back] #2 next_slot=1 nseg=0
+[staged-back] rank1_ws=work work_ranks=2 residual_ranks=0
+[resid] back-in   shape=8192x1 bytes=16384 n=8192 mean=0.002992 absmax=1.5625 zeros=0 0.1865 -0.0718 0.0178 -0.1289 -0.1445 -0.0708 -0.0344 -0.1504
+[staged-back] slot=1 ring=2 kv_slots=1 st_slots=1 rows_ok=0 src=0x731419e0 src_n=10
+[resid] L20       shape=8192x1 bytes=16384 n=8192 mean=0.003214 absmax=1.5391 zeros=0 0.1865 -0.0713 0.0181 -0.1289 -0.1436 -0.0703 -0.0347 -0.1514
+[resid] L21       shape=8192x1 bytes=16384 n=8192 mean=0.000563 absmax=1.8750 zeros=0 0.1855 -0.0659 0.0143 -0.1289 -0.1445 -0.0820 -0.0383 -0.1621
+[resid] L22       shape=8192x1 bytes=16384 n=8192 mean=0.002661 absmax=2.5469 zeros=0 0.1855 -0.0588 0.0273 -0.0991 -0.1445 -0.0928 -0.0264 -0.1855
+[resid] L23       shape=8192x1 bytes=16384 n=8192 mean=0.004209 absmax=3.2500 zeros=0 0.2832 -0.1172 -0.0386 -0.0728 -0.0593 -0.0311 0.0306 -0.2461
+[resid] L24       shape=8192x1 bytes=16384 n=8192 mean=0.002557 absmax=3.2812 zeros=0 0.2598 -0.1084 -0.0488 -0.0608 -0.0520 -0.0486 0.0449 -0.2441
+[resid] L25       shape=8192x1 bytes=16384 n=8192 mean=0.005507 absmax=5.7812 zeros=0 0.3027 -0.1270 -0.1387 -0.0144 -0.1196 -0.1250 0.0308 -0.3984
+[resid] L26       shape=8192x1 bytes=16384 n=8192 mean=0.001247 absmax=6.0312 zeros=0 0.3418 -0.1147 -0.1650 -0.0099 -0.1074 -0.1729 -0.0122 -0.3594
+[resid] L27       shape=8192x1 bytes=16384 n=8192 mean=0.003324 absmax=5.9688 zeros=0 0.5117 -0.1807 -0.1162 -0.2158 -0.3633 -0.1084 -0.1895 -0.4766
+[resid] L28       shape=8192x1 bytes=16384 n=8192 mean=0.004406 absmax=6.3750 zeros=0 0.5859 -0.2354 -0.2012 -0.2637 -0.4238 0.0300 -0.0684 -0.3145
+[resid] L29       shape=8192x1 bytes=16384 n=8192 mean=0.007370 absmax=8.8750 zeros=0 0.7344 0.0014 -0.4512 -0.6172 -0.1001 -0.2500 -0.5742 -0.2930
+[resid] L30       shape=8192x1 bytes=16384 n=8192 mean=0.003242 absmax=8.8125 zeros=0 0.6836 -0.5273 0.2520 -0.6875 -0.0183 -0.1367 -0.5312 -0.5234
+[resid] L31       shape=8192x1 bytes=16384 n=8192 mean=0.007863 absmax=8.8750 zeros=0 0.8750 -0.2256 0.2930 -0.4805 -0.1069 0.0776 -0.5273 -0.2334
+[resid] L32       shape=8192x1 bytes=16384 n=8192 mean=0.012356 absmax=8.8750 zeros=0 1.0078 -0.3379 0.1250 -0.1162 -0.2109 -0.2949 -0.1816 -0.2676
+[resid] L33       shape=8192x1 bytes=16384 n=8192 mean=0.022021 absmax=13.2500 zeros=0 1.1328 0.1377 0.0547 0.0425 0.2480 -0.2637 -0.0352 0.0293
+[resid] L34       shape=8192x1 bytes=16384 n=8192 mean=0.033581 absmax=13.3125 zeros=0 2.1719 0.3945 -0.1670 -0.2969 -0.1040 -0.9688 0.2480 -0.1895
+[resid] L35       shape=8192x1 bytes=16384 n=8192 mean=0.036541 absmax=13.2500 zeros=0 2.1719 0.3477 -0.4121 -0.3945 -0.1992 -1.4375 0.5391 -0.5234
+[resid] L36       shape=8192x1 bytes=16384 n=8192 mean=0.045312 absmax=13.5000 zeros=0 2.3906 0.1318 -0.4512 -0.4941 -0.0043 -1.4688 0.5742 -0.2754
+[resid] L37       shape=8192x1 bytes=16384 n=8192 mean=0.045568 absmax=13.9375 zeros=0 2.0938 0.3711 -0.7148 -0.4727 -0.1436 -1.3828 0.5234 -0.5664
+[resid] L38       shape=8192x1 bytes=16384 n=8192 mean=0.056624 absmax=14.8750 zeros=0 2.4219 0.1631 -1.3438 -0.3320 -1.4141 -0.6016 0.9062 -1.2891
+[resid] L39       shape=8192x1 bytes=16384 n=8192 mean=0.023552 absmax=14.8125 zeros=0 1.8203 0.8594 -2.1719 0.1338 -1.3438 -1.2031 0.1953 -0.9766
+[resid] back-out  shape=8192x1 bytes=16384 n=8192 mean=0.023552 absmax=14.8125 zeros=0 1.8203 0.8594 -2.1719 0.1338 -1.3438 -1.2031 0.1953 -0.9766
+[resid] final     shape=8192x1 bytes=16384 n=8192 mean=0.023552 absmax=14.8125 zeros=0 1.8203 0.8594 -2.1719 0.1338 -1.3438 -1.2031 0.1953 -0.9766
+[resid] L00       shape=8192x1 bytes=16384 n=8192 mean=0.000264 absmax=0.8281 zeros=0 -0.0002 0.0004 0.0004 -0.0007 0.0080 -0.0035 0.0036 0.0020
+[resid] L01       shape=8192x1 bytes=16384 n=8192 mean=0.000089 absmax=0.8320 zeros=0 -0.0008 -0.0106 0.0020 -0.0132 0.0062 0.0015 -0.0070 0.0053
+[resid] L02       shape=8192x1 bytes=16384 n=8192 mean=0.000410 absmax=0.8438 zeros=0 -0.0231 -0.0134 -0.0047 0.0005 -0.0284 0.0359 -0.0444 0.0139
+[resid] L03       shape=8192x1 bytes=16384 n=8192 mean=0.000280 absmax=0.8398 zeros=0 -0.0129 -0.0444 0.0057 0.0039 -0.0410 0.1143 -0.0806 -0.0815
+[resid] L04       shape=8192x1 bytes=16384 n=8192 mean=0.000351 absmax=0.8984 zeros=0 -0.0302 -0.0243 -0.0210 0.0096 -0.0574 0.1128 -0.0972 -0.1030
+[resid] L05       shape=8192x1 bytes=16384 n=8192 mean=0.000173 absmax=0.8984 zeros=0 -0.0132 -0.0216 -0.0059 0.0248 -0.0747 0.1377 -0.0947 -0.1611
+[resid] L06       shape=8192x1 bytes=16384 n=8192 mean=0.000401 absmax=0.8984 zeros=0 -0.0221 -0.0229 -0.0101 0.0269 -0.1016 0.1504 -0.0952 -0.1553
+[resid] L07       shape=8192x1 bytes=16384 n=8192 mean=0.000359 absmax=0.8984 zeros=0 -0.0118 -0.0342 -0.0064 0.0420 -0.1328 0.1504 -0.0918 -0.1768
+[resid] L08       shape=8192x1 bytes=16384 n=8192 mean=0.000454 absmax=0.8984 zeros=0 -0.0222 -0.0332 -0.0148 0.0664 -0.1152 0.1533 -0.1001 -0.1953
+[resid] L09       shape=8192x1 bytes=16384 n=8192 mean=0.000807 absmax=0.8984 zeros=0 -0.0223 -0.0210 -0.0234 0.0659 -0.1367 0.1426 -0.1128 -0.2080
+[resid] L10       shape=8192x1 bytes=16384 n=8192 mean=0.000510 absmax=0.8984 zeros=0 -0.0281 -0.0125 -0.0315 0.0598 -0.1416 0.1455 -0.1157 -0.1973
+[resid] L11       shape=8192x1 bytes=16384 n=8192 mean=0.000466 absmax=0.8984 zeros=0 -0.0349 -0.0170 -0.0177 0.0747 -0.1416 0.1367 -0.1074 -0.2080
+[resid] L12       shape=8192x1 bytes=16384 n=8192 mean=-0.000016 absmax=0.8984 zeros=0 -0.0232 -0.0143 -0.0112 0.0967 -0.1445 0.1377 -0.1299 -0.2344
+[resid] L13       shape=8192x1 bytes=16384 n=8192 mean=-0.000268 absmax=0.8984 zeros=0 -0.0303 -0.0035 -0.0070 0.0947 -0.1504 0.1455 -0.1348 -0.2383
+[resid] L14       shape=8192x1 bytes=16384 n=8192 mean=0.001668 absmax=1.0469 zeros=0 -0.0339 0.0067 -0.0034 0.0894 -0.1357 0.1377 -0.1367 -0.2490
+[resid] L15       shape=8192x1 bytes=16384 n=8192 mean=0.002056 absmax=1.0469 zeros=0 -0.0352 0.0064 -0.0088 0.0835 -0.1367 0.1318 -0.1377 -0.2490
+[resid] L16       shape=8192x1 bytes=16384 n=8192 mean=0.002353 absmax=1.0938 zeros=0 -0.0255 -0.0031 -0.0117 0.0767 -0.1201 0.1104 -0.1318 -0.2559
+[resid] L17       shape=8192x1 bytes=16384 n=8192 mean=0.001794 absmax=1.4844 zeros=0 -0.0068 -0.0117 -0.0214 0.0776 -0.1250 0.1079 -0.1523 -0.2656
+[resid] L18       shape=8192x1 bytes=16384 n=8192 mean=0.002938 absmax=2.4375 zeros=0 0.1167 0.0280 0.0461 -0.1514 -0.1108 0.1904 -0.0801 -0.3984
+[resid] L19       shape=8192x1 bytes=16384 n=8192 mean=0.002893 absmax=2.4375 zeros=0 0.1089 0.0378 0.0659 -0.1562 -0.1221 0.1895 -0.0806 -0.4121
+[resid] front-out shape=8192x1 bytes=16384 n=8192 mean=0.002893 absmax=2.4375 zeros=0 0.1089 0.0378 0.0659 -0.1562 -0.1221 0.1895 -0.0806 -0.4121
+[staged-back] #3 next_slot=0 nseg=0
+[resid] back-in   shape=8192x1 bytes=16384 n=8192 mean=0.002893 absmax=2.4375 zeros=0 0.1089 0.0378 0.0659 -0.1562 -0.1221 0.1895 -0.0806 -0.4121
+[staged-back] slot=0 ring=2 kv_slots=1 st_slots=1 rows_ok=1 dst=0x7ff8a6bf3da0 dst_n=10 src=0x731419e0 src_n=10
+[resid] L20       shape=8192x1 bytes=16384 n=8192 mean=0.002863 absmax=2.4219 zeros=0 0.1123 0.0405 0.0679 -0.1611 -0.1162 0.1982 -0.0815 -0.4160
+[resid] L21       shape=8192x1 bytes=16384 n=8192 mean=0.000586 absmax=2.8125 zeros=0 0.1514 -0.0820 -0.0752 -0.2344 -0.1562 0.1289 -0.0986 -0.5781
+[resid] L22       shape=8192x1 bytes=16384 n=8192 mean=0.009365 absmax=3.6875 zeros=0 0.0840 -0.0815 -0.0430 -0.1689 -0.1260 0.1201 -0.1270 -0.6875
+[resid] L23       shape=8192x1 bytes=16384 n=8192 mean=0.004181 absmax=4.9062 zeros=0 0.4492 -0.0942 0.0162 -0.4434 -0.0674 0.1328 0.0967 -0.7656
+[resid] L24       shape=8192x1 bytes=16384 n=8192 mean=0.002891 absmax=4.9375 zeros=0 0.4473 -0.0903 0.0084 -0.4316 -0.0703 0.1191 0.1089 -0.7656
+[resid] L25       shape=8192x1 bytes=16384 n=8192 mean=0.006350 absmax=8.6875 zeros=0 0.2461 -0.0659 -0.0513 -0.4082 -0.0139 -0.2451 0.2119 -0.9219
+[resid] L26       shape=8192x1 bytes=16384 n=8192 mean=-0.004195 absmax=10.2500 zeros=0 0.2773 0.2256 -0.0664 -0.4102 -0.2773 -0.2852 0.2832 -0.8203
+[resid] L27       shape=8192x1 bytes=16384 n=8192 mean=-0.008562 absmax=10.3125 zeros=0 0.6016 -0.0369 -0.0195 -0.3770 -0.3008 -0.4453 0.5391 -1.3359
+[resid] L28       shape=8192x1 bytes=16384 n=8192 mean=-0.010323 absmax=10.4375 zeros=0 0.7656 -0.0608 0.0664 -0.1348 -0.5391 -0.2988 0.4609 -1.3125
+[resid] L29       shape=8192x1 bytes=16384 n=8192 mean=-0.013172 absmax=13.0625 zeros=0 0.7812 0.3223 0.0874 -0.1992 -0.0356 -0.5625 0.0291 -1.7891
+[resid] L30       shape=8192x1 bytes=16384 n=8192 mean=-0.012380 absmax=13.0625 zeros=0 1.0078 -0.0356 -0.0226 -0.0366 -0.4824 -0.7344 -0.5742 -1.6328
+[resid] L31       shape=8192x1 bytes=16384 n=8192 mean=-0.009661 absmax=13.1250 zeros=0 0.9336 0.1289 -0.0549 -0.2168 -0.5078 -0.6602 -0.1699 -1.5312
+[resid] L32       shape=8192x1 bytes=16384 n=8192 mean=-0.009059 absmax=13.1875 zeros=0 0.9883 0.0304 0.8828 -0.7500 -0.1226 -0.9805 -0.1318 -0.8789
+[resid] L33       shape=8192x1 bytes=16384 n=8192 mean=0.007010 absmax=11.8125 zeros=0 1.2656 -0.0216 0.7539 -0.9258 -0.2715 -1.5234 -0.1191 -0.9492
+[resid] L34       shape=8192x1 bytes=16384 n=8192 mean=0.019970 absmax=11.8125 zeros=0 2.2188 -0.1138 0.4082 -0.6719 -0.0713 -1.6016 0.1377 -1.0859
+[resid] L35       shape=8192x1 bytes=16384 n=8192 mean=0.030379 absmax=11.9375 zeros=0 2.8438 0.1748 0.5117 -0.5273 -0.9766 -2.1562 0.4062 -1.7109
+[resid] L36       shape=8192x1 bytes=16384 n=8192 mean=0.032538 absmax=12.6250 zeros=0 2.8906 -0.3203 0.4023 -0.7539 -1.2656 -2.3438 0.5820 -1.5234
+[resid] L37       shape=8192x1 bytes=16384 n=8192 mean=0.045968 absmax=13.1875 zeros=0 2.7188 -0.2090 -0.0151 -0.7383 -1.4531 -2.4531 0.8516 -1.8906
+[resid] L38       shape=8192x1 bytes=16384 n=8192 mean=0.032579 absmax=15.7500 zeros=0 3.3125 -0.1455 0.1162 0.1299 -2.1250 -2.3906 0.6406 -3.4531
+[resid] L39       shape=8192x1 bytes=16384 n=8192 mean=0.019454 absmax=13.5625 zeros=0 4.5000 0.1240 -0.5195 -0.4570 -2.0625 -1.5000 -0.2168 -3.2656
+[resid] back-out  shape=8192x1 bytes=16384 n=8192 mean=0.019454 absmax=13.5625 zeros=0 4.5000 0.1240 -0.5195 -0.4570 -2.0625 -1.5000 -0.2168 -3.2656
+[resid] final     shape=8192x1 bytes=16384 n=8192 mean=0.019454 absmax=13.5625 zeros=0 4.5000 0.1240 -0.5195 -0.4570 -2.0625 -1.5000 -0.2168 -3.2656
+[stage-recv] link=0x7403a910 slot=1 piece=0 skip wait cap=0 last=1
+[staged-back] slot=1 ring=2 kv_slots=1 st_slots=1 rows_ok=0 src=0x731419e0 src_n=10
+CUDA cleanup failed during cudaStreamEndCapture(discard): cudaErrorStreamCaptureInvalidated: operation failed due to a previous error during capture
+2026-12-14 05:50:06.945  ERROR engine worker failure | unit decode | requests req#1 | lanes 0 | failure 1/3 | recovered | StageLink recv wait: cudaErrorStreamCaptureInvalidated: operation failed due to a previous error during capture
+2026-12-14 05:50:06.945  FATAL warmup failed | 254 ms | StageLink recv wait: cudaErrorStreamCaptureInvalidated: operation failed due to a previous error during capture

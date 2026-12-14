@@ -53,3 +53,4 @@
 2026-12-14 01:42:29.207  INFO  req#2 done | openai-chat | output limit | prompt 3,750 | output 4 | cache 0 (0.0%) | TTFT 2.9s | total 3.0s | prefill 1.29k tok/s | decode 70.4 tok/s
 2026-12-14 01:42:29.217  INFO  req#3 rejected during prepare | openai-chat stream | HTTP 400 | context length exceeded | messages 1
 2026-12-14 01:42:34.155  INFO  throughput | 5.0s | prefill 0.2 tok/s (1 tok) | decode 0.6 tok/s (3 tok) | running 0 | batch 1.00 | host 0.9% (44.0 ms)
+2026-12-14 02:00:30.080  INFO  server stopped

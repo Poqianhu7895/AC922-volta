@@ -131,6 +131,11 @@ def main():
             # engine scrubs --api-key from process memory after startup; fall back
             key = "***"
             print("[auth] file key rejected (%s); using scrubbed key '***'" % st, flush=True)
+        # the served model id is case-sensitive (qwen4-35B-A3B-udq4xl, not the lowercase guess);
+        # re-fetch it with the key that just worked
+        ms = requests.get(f"http://127.0.0.1:{server}/v1/models",
+                          headers={"Authorization": f"Bearer {key}"}, timeout=10).json()
+        model = ms["data"][0]["id"]
     else:
         ms = requests.get(f"http://127.0.0.1:{server}/v1/models", timeout=10).json()
         model = ms["data"][0]["id"]

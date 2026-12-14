@@ -1,0 +1,12 @@
+[auth] file key rejected (401); using scrubbed key '***'
+[corpus] 1131001 chars, server 8080, model qwen4-35B-A3B-udq4xl
+[calib] off=552000 prompt_tokens=3814 ratio=4.228 chars/tok (ttft 2.963s)
+[30k run0] {"prompt_tokens": 30762, "completion_tokens": 2, "total_s": 20.91, "ttft_s": 20.866, "decode_tps_wall": 47.6, "prefill_tps_wall": 1474.3, "answer_head": "The", "engine": {"prefill_tps": 1475.5, "prompt_ms": 20848.0, "decode_tps": 25.6, "predicted_ms": 39.0, "cache_n": 0}, "run": 0}
+[30k run1] {"prompt_tokens": 29187, "completion_tokens": 2, "total_s": 19.77, "ttft_s": 19.728, "decode_tps_wall": 48.6, "prefill_tps_wall": 1479.5, "answer_head": "The", "engine": {"prefill_tps": 1480.8, "prompt_ms": 19710.0, "decode_tps": 26.1, "predicted_ms": 38.0, "cache_n": 0}, "run": 1}
+[30k run2] {"prompt_tokens": 30735, "completion_tokens": 2, "total_s": 23.74, "ttft_s": 23.699, "decode_tps_wall": 46.5, "prefill_tps_wall": 1296.9, "answer_head": "The", "engine": {"prefill_tps": 1298.0, "prompt_ms": 23679.0, "decode_tps": 24.9, "predicted_ms": 40.0, "cache_n": 0}, "run": 2}
+[30k SUMMARY] {"tier": "30k", "prompt_tokens_med": 30735, "ttft_s_med": 20.9, "prefill_tps_med": 1474.3, "decode_tps_med": 47.6, "total_s_med": 20.9, "engine_prefill_tps_med": 1475.5, "engine_decode_tps_med": 25.6}
+[121k run0] {"prompt_tokens": 120430, "completion_tokens": 2, "total_s": 86.47, "ttft_s": 86.407, "decode_tps_wall": 31.4, "prefill_tps_wall": 1393.7, "answer_head": "The", "engine": {"prefill_tps": 1394.7, "prompt_ms": 86346.0, "decode_tps": 16.7, "predicted_ms": 60.0, "cache_n": 0}, "run": 0}
+[121k run1] {"prompt_tokens": 119329, "completion_tokens": 2, "total_s": 83.64, "ttft_s": 83.605, "decode_tps_wall": 53.8, "prefill_tps_wall": 1427.3, "answer_head": "The", "engine": {"prefill_tps": 1428.3, "prompt_ms": 83543.0, "decode_tps": 30.4, "predicted_ms": 33.0, "cache_n": 0}, "run": 1}
+[121k run2] {"prompt_tokens": 118896, "completion_tokens": 2, "total_s": 83.28, "ttft_s": 83.242, "decode_tps_wall": 53.9, "prefill_tps_wall": 1428.3, "answer_head": "The", "engine": {"prefill_tps": 1429.4, "prompt_ms": 83181.0, "decode_tps": 30.5, "predicted_ms": 33.0, "cache_n": 0}, "run": 2}
+[121k SUMMARY] {"tier": "121k", "prompt_tokens_med": 119329, "ttft_s_med": 83.6, "prefill_tps_med": 1427.3, "decode_tps_med": 53.8, "total_s_med": 83.6, "engine_prefill_tps_med": 1428.3, "engine_decode_tps_med": 30.4}
+[saved] /mnt/hp-ex900/volta/bench-8080-results.json

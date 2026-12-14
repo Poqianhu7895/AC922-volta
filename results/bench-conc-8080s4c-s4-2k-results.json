@@ -1,0 +1,229 @@
+{
+ "server": "8080",
+ "streams": 4,
+ "tier": "2k",
+ "max_tokens": 128,
+ "ratio": 4.19921875,
+ "summaries": [
+  {
+   "streams": 4,
+   "tier": "2k",
+   "run": 0,
+   "max_tokens": 128,
+   "wall_start": 1797204889.9911268,
+   "wall_end": 1797204903.244337,
+   "wall_s": 13.25,
+   "per_stream_http": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "per_stream_ttft_s": [
+    6.731,
+    6.872,
+    6.707,
+    6.801
+   ],
+   "per_stream_decode_tps": [
+    19.7,
+    19.8,
+    19.8,
+    19.8
+   ],
+   "per_stream_completion": [
+    128,
+    113,
+    128,
+    128
+   ],
+   "per_stream_finish": [
+    "length",
+    "stop",
+    "length",
+    "length"
+   ],
+   "per_stream_needle": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "per_stream_cache_pct": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "per_stream_prefill_tps": [
+    300.0,
+    342.0,
+    330.7,
+    308.0
+   ],
+   "aggregate_decode_tps": 79.1,
+   "median_stream_decode_tps": 19.8,
+   "scale_ratio": 3.99,
+   "needle_hits": 0,
+   "answers_head": [
+    "The user asks: \"the user asks: 'the user asks: 'the user ask",
+    "The secret code is **12345abcde**.  (Note: the document you ",
+    "TheThe user asks: \"The user asks: 'What is the meaning of th",
+    "The question is in Chinese: \"The question is in Chinese: 'Th"
+   ],
+   "errors": [],
+   "log_batch_lines": [
+    "2026-12-14 07:34:47.432  INFO  throughput | 5.0s | decode 39.0 tok/s (195 tok) | running 0 | batch 1.99 | host 3.0% (148 ms)",
+    "2026-12-14 07:34:52.432  INFO  throughput | 5.0s | prefill 1.21k tok/s (6,052 tok) | decode 0.6 tok/s (3 tok) | running 1 (prefill 1) | waiting 3 | capture-pending 1 | batch 1.00 | host 50.5% (2.5s)",
+    "2026-12-14 07:34:57.432  INFO  throughput | 5.0s | prefill 1.29k tok/s (6,470 tok) | decode 9.2 tok/s (46 tok) | running 4 (decode-ready 4) | batch 3.54 | host 58.3% (2.9s)",
+    "2026-12-14 07:35:02.432  INFO  throughput | 5.0s | decode 79.2 tok/s (396 tok) | running 4 (decode-ready 4) | batch 4.00 | host 4.1% (207 ms)"
+   ]
+  },
+  {
+   "streams": 4,
+   "tier": "2k",
+   "run": 1,
+   "max_tokens": 128,
+   "wall_start": 1797204906.2518554,
+   "wall_end": 1797204918.985669,
+   "wall_s": 12.73,
+   "per_stream_http": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "per_stream_ttft_s": [
+    6.559,
+    6.722,
+    6.65,
+    6.586
+   ],
+   "per_stream_decode_tps": [
+    21.2,
+    21.3,
+    21.1,
+    21.1
+   ],
+   "per_stream_completion": [
+    128,
+    128,
+    128,
+    128
+   ],
+   "per_stream_finish": [
+    "length",
+    "length",
+    "length",
+    "length"
+   ],
+   "per_stream_needle": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "per_stream_cache_pct": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "per_stream_prefill_tps": [
+    311.0,
+    305.6,
+    308.1,
+    319.5
+   ],
+   "aggregate_decode_tps": 84.7,
+   "median_stream_decode_tps": 21.1,
+   "scale_ratio": 4.0,
+   "needle_hits": 0,
+   "answers_head": [
+    "TheThe user asks in Russian? No, they ask in Chinese: \"The u",
+    "The question asks about the secret code. Answer: 12345abcde.",
+    "The document contains a hidden sentence: \"the hidden sentenc",
+    "The user asks: \"What is the meaning of the word 'querencia' "
+   ],
+   "errors": [],
+   "log_batch_lines": [
+    "2026-12-14 07:35:07.432  INFO  throughput | 5.0s | decode 10.2 tok/s (51 tok) | running 0 | batch 3.00 | host 1.1% (54.0 ms)",
+    "2026-12-14 07:35:12.432  INFO  throughput | 5.0s | prefill 1.24k tok/s (6,175 tok) | running 3 (prefill 3) | waiting 1 | capture-pending 1 | host 57.0% (2.8s)",
+    "2026-12-14 07:35:17.432  INFO  throughput | 5.0s | prefill 414.4 tok/s (2,072 tok) | decode 75.6 tok/s (378 tok) | running 4 (decode-ready 4) | batch 3.94 | host 22.1% (1.1s)"
+   ]
+  },
+  {
+   "streams": 4,
+   "tier": "2k",
+   "run": 2,
+   "max_tokens": 128,
+   "wall_start": 1797204921.9901261,
+   "wall_end": 1797204934.5844786,
+   "wall_s": 12.59,
+   "per_stream_http": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "per_stream_ttft_s": [
+    6.539,
+    6.376,
+    6.468,
+    6.404
+   ],
+   "per_stream_decode_tps": [
+    21.1,
+    21.1,
+    21.0,
+    21.0
+   ],
+   "per_stream_completion": [
+    128,
+    128,
+    128,
+    128
+   ],
+   "per_stream_finish": [
+    "length",
+    "length",
+    "length",
+    "length"
+   ],
+   "per_stream_needle": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "per_stream_cache_pct": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "per_stream_prefill_tps": [
+    299.3,
+    293.1,
+    318.6,
+    332.9
+   ],
+   "aggregate_decode_tps": 84.2,
+   "median_stream_decode_tps": 21.1,
+   "scale_ratio": 4.0,
+   "needle_hits": 0,
+   "answers_head": [
+    "The question: \"The question asks about the secret code menti",
+    "TheThe user asks in Chinese: \"The user asks in Chinese: ' ' ",
+    "theuser@example.com.  The hidden sentence in the document st",
+    "The user asks: \"What is the meaning of the word 'querencia' "
+   ],
+   "errors": [],
+   "log_batch_lines": [
+    "2026-12-14 07:35:22.432  INFO  throughput | 5.0s | decode 26.0 tok/s (130 tok) | running 0 | batch 3.82 | host 2.0% (100 ms)",
+    "2026-12-14 07:35:27.432  INFO  throughput | 5.0s | prefill 1.21k tok/s (6,044 tok) | running 3 (prefill 3) | waiting 1 | capture-pending 1 | host 55.2% (2.8s)",
+    "2026-12-14 07:35:32.432  INFO  throughput | 5.0s | prefill 395.0 tok/s (1,975 tok) | decode 65.2 tok/s (326 tok) | running 4 (decode-ready 4) | batch 3.93 | host 21.1% (1.1s)"
+   ]
+  }
+ ]
+}

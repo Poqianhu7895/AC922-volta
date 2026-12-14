@@ -1,0 +1,17 @@
+ninja: Entering directory `build'
+[1/6] cd /mnt/hp-ex900/volta/build/src/product && /mnt/sdb-ro/nvme-backup-2026-11-27/comfy/miniconda3/envs/comfy/lib/python3.12/site-packages/cmake/data/bin/cmake -DSRC_DIR=/mnt/hp-ex900/volta/volta-revival-main -DIN=/mnt/hp-ex900/volta/volta-revival-main/src/product/version/version.cpp.in -DOUT=/mnt/hp-ex900/volta/build/src/product/version/version.cpp -P /mnt/hp-ex900/volta/volta-revival-main/cmake/NinferVersion.cmake
+[2/4] Building CXX object src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/execution/forward.cpp.o
+FAILED: src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/execution/forward.cpp.o 
+/opt/rh/gcc-toolset-12/root/usr/bin/g++ -DNINFER_SM70=1 -DNINFER_SM8X_COMPAT=1 -DUTF8PROC_STATIC -I/mnt/hp-ex900/volta/volta-revival-main/include -I/mnt/hp-ex900/volta/volta-revival-main/src -I/mnt/hp-ex900/volta/volta-revival-main/third_party/xgrammar/cpp -I/mnt/hp-ex900/volta/volta-revival-main/third_party/llama-jinja -I/mnt/hp-ex900/volta/volta-revival-main/third_party/xgrammar/include -isystem /mnt/hp-ex900/volta/volta-revival-main/third_party/xgrammar/3rdparty/picojson -isystem /usr/local/cuda-12.4/targets/ppc64le-linux/include -isystem /mnt/hp-ex900/volta/volta-revival-main/third_party -isystem /mnt/hp-ex900/volta/volta-revival-main/third_party/xgrammar/3rdparty/dlpack/include -O3 -DNDEBUG -std=gnu++20 -Wimplicit-fallthrough -Werror=implicit-fallthrough -ffile-prefix-map=/mnt/hp-ex900/volta/volta-revival-main=. -MD -MT src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/execution/forward.cpp.o -MF src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/execution/forward.cpp.o.d -o src/models/CMakeFiles/ninfer_model_runtime.dir/qwen4_exp/execution/forward.cpp.o -c /mnt/hp-ex900/volta/volta-revival-main/src/models/qwen4_exp/execution/forward.cpp
+/mnt/hp-ex900/volta/volta-revival-main/src/models/qwen4_exp/execution/forward.cpp: In member function ‘void ninfer::models::qwen4_exp::execution::Forward::layers(uint32_t, uint32_t, const ninfer::models::qwen4_exp::execution::ForwardBatch&, const ninfer::models::qwen4_exp::execution::ForwardTap*)’:
+/mnt/hp-ex900/volta/volta-revival-main/src/models/qwen4_exp/execution/forward.cpp:916:17: error: ‘diag_residual’ was not declared in this scope
+  916 |                 diag_residual(tag, residual_, device_.stream, backn, 400);
+      |                 ^~~~~~~~~~~~~
+/mnt/hp-ex900/volta/volta-revival-main/src/models/qwen4_exp/execution/forward.cpp: In function ‘void ninfer::models::qwen4_exp::execution::{anonymous}::diag_residual(const char*, const ninfer::Tensor&, cudaStream_t, int&, int)’:
+/mnt/hp-ex900/volta/volta-revival-main/src/models/qwen4_exp/execution/forward.cpp:1015:29: error: declaration of ‘cudaStreamCaptureStatus cap’ shadows a parameter
+ 1015 |     cudaStreamCaptureStatus cap = cudaStreamCaptureStatusNone;
+      |                             ^~~
+/mnt/hp-ex900/volta/volta-revival-main/src/models/qwen4_exp/execution/forward.cpp:1011:87: note: ‘int cap’ previously declared here
+ 1011 | void diag_residual(const char* tag, const Tensor& t, cudaStream_t stream, int& n, int cap = 3) {
+      |                                                                                   ~~~~^~~~~~~
+ninja: build stopped: subcommand failed.

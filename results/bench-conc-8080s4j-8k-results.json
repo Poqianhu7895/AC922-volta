@@ -1,0 +1,55 @@
+{
+ "server": "8080",
+ "streams": 1,
+ "tier": "8k",
+ "max_tokens": 128,
+ "ratio": 4.613733905579399,
+ "summaries": [
+  {
+   "streams": 1,
+   "tier": "8k",
+   "run": 0,
+   "max_tokens": 128,
+   "wall_start": 1797199931.0629253,
+   "wall_end": 1797199931.0706532,
+   "wall_s": 0.01,
+   "per_stream_http": [
+    400
+   ],
+   "per_stream_ttft_s": [
+    null
+   ],
+   "per_stream_decode_tps": [
+    null
+   ],
+   "per_stream_completion": [
+    null
+   ],
+   "per_stream_finish": [
+    null
+   ],
+   "per_stream_needle": [
+    null
+   ],
+   "per_stream_cache_pct": [
+    null
+   ],
+   "per_stream_prefill_tps": [
+    null
+   ],
+   "aggregate_decode_tps": 0,
+   "median_stream_decode_tps": null,
+   "scale_ratio": null,
+   "needle_hits": 0,
+   "answers_head": [
+    ""
+   ],
+   "errors": [
+    "{\"error\":{\"code\":\"context_length_exceeded\",\"message\":\"prepared prompt exceeds Engine max_context 8192\",\"param\":\"messages\",\"type\":\"invalid_request_error\"}}"
+   ],
+   "log_batch_lines": [
+    "2026-12-14 06:12:10.029  INFO  throughput | 5.0s | prefill 1.15k tok/s (5,759 tok) | decode 25.6 tok/s (128 tok) | running 0 | batch 1.00 | host 94.5% (4.7s)"
+   ]
+  }
+ ]
+}

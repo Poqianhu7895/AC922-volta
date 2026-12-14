@@ -1,0 +1,51 @@
+{
+ "server": "8080",
+ "streams": 1,
+ "tier": "2k",
+ "max_tokens": 128,
+ "ratio": 4.429945054945055,
+ "summaries": [
+  {
+   "streams": 1,
+   "tier": "2k",
+   "run": 0,
+   "max_tokens": 128,
+   "wall_start": 1797199925.697025,
+   "wall_end": 1797199928.1230242,
+   "wall_s": 2.43,
+   "per_stream_http": [
+    200
+   ],
+   "per_stream_ttft_s": [
+    1.696
+   ],
+   "per_stream_decode_tps": [
+    175.5
+   ],
+   "per_stream_completion": [
+    128
+   ],
+   "per_stream_finish": [
+    "length"
+   ],
+   "per_stream_needle": [
+    false
+   ],
+   "per_stream_cache_pct": [
+    null
+   ],
+   "per_stream_prefill_tps": [
+    1249.2
+   ],
+   "aggregate_decode_tps": 175.5,
+   "median_stream_decode_tps": 175.5,
+   "scale_ratio": null,
+   "needle_hits": 0,
+   "answers_head": [
+    "TheTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheThe"
+   ],
+   "errors": [],
+   "log_batch_lines": []
+  }
+ ]
+}

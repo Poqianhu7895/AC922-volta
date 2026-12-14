@@ -896,10 +896,29 @@ void Forward::run_front(const ForwardBatch& batch, std::uint32_t end, const Forw
     layers(0, end, batch, tap);
 }
 
+namespace {
+// v11 forward decl: diag_residual is defined further down (beside the four run_staged diag sites);
+// Forward::layers() near the top of the file calls it, so declare it here first. The default
+// argument (maxn = 3) lives on the definition below, so this decl carries none.
+void diag_residual(const char* tag, const Tensor& t, cudaStream_t stream, int& n, int maxn);
+} // namespace
+
 void Forward::layers(std::uint32_t begin, std::uint32_t end, const ForwardBatch& batch, const ForwardTap* tap) {
+    // ---- v11: per-layer residual trace on the staged path (first few eager calls). The layer
+    // index separates front (L00..split) from back (split..N); the tensor's T dim identifies the
+    // request. diag_residual's capture check keeps graph captures/replays quiet.
+    static thread_local std::int64_t trace_calls = 0;
+    static thread_local int backn = 0;
+    const bool trace_on = trace_calls < 0 && batch.ids.ne[0] > 1; // v11d: per-layer trace OFF — its D2H lands on the graph-capture stream
+    ++trace_calls;
     for (std::uint32_t l = begin; l < end; ++l) {
         try {
             layer(l, batch, residual_, tap);
+            if (trace_on) {
+                char tag[16];
+                std::snprintf(tag, sizeof(tag), "L%02u", l);
+                diag_residual(tag, residual_, device_.stream, backn, 2000);
+            }
         } catch (const std::exception& error) {
             throw std::runtime_error("qwen4_exp/layers/" + std::to_string(l) + ": " + error.what());
         }
@@ -989,6 +1008,57 @@ void Forward::set_stage(std::int32_t split, ForwardRowsState state_r1, ForwardRo
     stage_runtime_ = runtime;
 }
 
+namespace {
+// v10 residual diag (volta-split-4): D2H a slice of a residual tensor and print mean/absmax/zeros
+// plus the first values, to localize where a degenerate hidden state enters the staged path. Fires
+// only on eager calls (a graph capture is skipped), at most three times per call site.
+void diag_residual(const char* tag, const Tensor& t, cudaStream_t stream, int& n, int maxn = 3) {
+    if (n >= maxn) {
+        return;
+    }
+    cudaStreamCaptureStatus cap = cudaStreamCaptureStatusNone;
+    if (cudaStreamIsCapturing(stream, &cap) != cudaSuccess || cap != cudaStreamCaptureStatusNone) {
+        return;
+    }
+    ++n;
+    const std::size_t bytes = t.bytes() < 65536 ? t.bytes() : 65536;
+    unsigned char host[65536];
+    // v11d: D2H is capture-unsafe. If the cudaStreamIsCapturing gate ever misses a
+    // ThreadLocal graph capture, the sync/memcpy below would set a sticky "stream is
+    // capturing" error that the next CUDA_CHECK surfaces and kills the capture. Tolerate
+    // and clear so a gate miss degrades to a dropped sample instead of a crash.
+    if (cudaStreamSynchronize(stream) != cudaSuccess) { (void)cudaGetLastError(); return; }
+    if (cudaMemcpy(host, t.data, bytes, cudaMemcpyDeviceToHost) != cudaSuccess) { (void)cudaGetLastError(); return; }
+    const unsigned short* h = reinterpret_cast<const unsigned short*>(host);
+    const std::size_t ne = bytes / 2;
+    double sum = 0.0;
+    double absmax = 0.0;
+    std::size_t zeros = 0;
+    for (std::size_t i = 0; i < ne; ++i) {
+        union { unsigned int u; float f; } cvt;
+        cvt.u = static_cast<unsigned int>(h[i]) << 16;
+        sum += static_cast<double>(cvt.f);
+        const double a = cvt.f < 0.0f ? -static_cast<double>(cvt.f) : static_cast<double>(cvt.f);
+        if (a > absmax) {
+            absmax = a;
+        }
+        if (cvt.f == 0.0f) {
+            ++zeros;
+        }
+    }
+    std::fprintf(stderr, "[resid] %-9s shape=%dx%d bytes=%zu n=%zu mean=%.6f absmax=%.4f zeros=%zu", tag,
+                 t.ne[0], t.ne[1], t.bytes(), ne, ne ? sum / static_cast<double>(ne) : 0.0, absmax, zeros);
+    const int k = ne < 8 ? static_cast<int>(ne) : 8;
+    for (int i = 0; i < k; ++i) {
+        union { unsigned int u; float f; } cvt;
+        cvt.u = static_cast<unsigned int>(h[i]) << 16;
+        std::fprintf(stderr, " %.4f", cvt.f);
+    }
+    std::fprintf(stderr, "\n");
+    std::fflush(stderr);
+}
+} // namespace
+
 void Forward::run_staged_front(const ForwardBatch& batch, const ForwardTap* tap) {
     if (stage_split_ == 0 || stage_runtime_ == nullptr) {
         throw std::invalid_argument("Qwen4Exp forward: run_staged_front needs set_stage() bound first");
@@ -1000,6 +1070,10 @@ void Forward::run_staged_front(const ForwardBatch& batch, const ForwardTap* tap)
     const std::uint32_t slot = rt.next_slot;
     // ---- rank 0: embedding + the front layers [0, split) ----
     run_front(batch, static_cast<std::uint32_t>(stage_split_), tap);
+    {
+        static thread_local int n = 0;
+        diag_residual("front-out", residual_, entry, n);
+    }
     // ---- hand the residual to rank 1 ----
     rt.forward.front().send(residual_.data, residual_.bytes(), slot, entry);
 }
@@ -1054,6 +1128,10 @@ void Forward::run_staged_back(const ForwardBatch& batch, Tensor& logits, const F
         }
         Tensor stage_x = (rank1_ws != nullptr ? rank1_ws : work_)->alloc(DType::BF16, {W, T});
         rt.forward.front().recv(stage_x.data, stage_x.bytes(), slot, device_.stream);
+        {
+            static thread_local int n = 0;
+            diag_residual("back-in", stage_x, device_.stream, n);
+        }
         // The batch's device tensors (positions, rope, the verify path) are read through peer access,
         // so a value copy of the batch is rank 1's; the state, KV and expert views swap over.
         ForwardBatch batch_r1 = batch;
@@ -1086,6 +1164,10 @@ void Forward::run_staged_back(const ForwardBatch& batch, Tensor& logits, const F
             rows_->slot_state[slot] = state_;
         }
         layers(stage_split_, config_.num_hidden_layers, batch_r1, tap);
+        {
+            static thread_local int n = 0;
+            diag_residual("back-out", residual_, device_.stream, n);
+        }
         if (rows_slot_ok) {
             rows_->slot_kv[slot]    = std::move(saved_slot_kv);
             rows_->slot_state[slot] = std::move(saved_slot_state);
@@ -1098,6 +1180,10 @@ void Forward::run_staged_back(const ForwardBatch& batch, Tensor& logits, const F
     std::swap(experts_, experts_r1_);
     residual_ = home;
     rt.back->recv(residual_.data, residual_.bytes(), slot, entry);
+    {
+        static thread_local int n = 0;
+        diag_residual("final", residual_, entry, n);
+    }
     // Rotate the pinned slot now that both halves have used this one, so a late read of one round
     // cannot overwrite the other's and the next round's send and recv agree.
     rt.next_slot = (slot + 1) % rt.forward.front().slots();

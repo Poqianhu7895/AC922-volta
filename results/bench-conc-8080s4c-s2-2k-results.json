@@ -1,0 +1,172 @@
+{
+ "server": "8080",
+ "streams": 2,
+ "tier": "2k",
+ "max_tokens": 128,
+ "ratio": 3.876201923076923,
+ "summaries": [
+  {
+   "streams": 2,
+   "tier": "2k",
+   "run": 0,
+   "max_tokens": 128,
+   "wall_start": 1797206080.6842086,
+   "wall_end": 1797206089.3963482,
+   "wall_s": 8.71,
+   "per_stream_http": [
+    200,
+    200
+   ],
+   "per_stream_ttft_s": [
+    3.273,
+    3.303
+   ],
+   "per_stream_decode_tps": [
+    23.6,
+    23.7
+   ],
+   "per_stream_completion": [
+    128,
+    128
+   ],
+   "per_stream_finish": [
+    "length",
+    "length"
+   ],
+   "per_stream_needle": [
+    false,
+    false
+   ],
+   "per_stream_cache_pct": [
+    null,
+    null
+   ],
+   "per_stream_prefill_tps": [
+    570.7,
+    668.2
+   ],
+   "aggregate_decode_tps": 47.3,
+   "median_stream_decode_tps": 23.6,
+   "scale_ratio": 2.0,
+   "needle_hits": 0,
+   "answers_head": [
+    "TheThe user is asking a question in Chinese: \"The user is as",
+    "The question: \"What is the meaning of the word 'querencia'?\""
+   ],
+   "errors": [],
+   "log_batch_lines": [
+    "2026-12-14 07:54:42.432  INFO  throughput | 5.0s | prefill 1.20k tok/s (6,022 tok) | decode 0.2 tok/s (1 tok) | running 1 (prefill 1) | waiting 1 | batch 1.00 | host 55.5% (2.8s)",
+    "2026-12-14 07:54:47.432  INFO  throughput | 5.0s | prefill 442.6 tok/s (2,213 tok) | decode 31.8 tok/s (159 tok) | running 2 (decode-ready 2) | batch 1.99 | host 23.4% (1.2s)"
+   ]
+  },
+  {
+   "streams": 2,
+   "tier": "2k",
+   "run": 1,
+   "max_tokens": 128,
+   "wall_start": 1797206092.4065337,
+   "wall_end": 1797206100.9010072,
+   "wall_s": 8.49,
+   "per_stream_http": [
+    200,
+    200
+   ],
+   "per_stream_ttft_s": [
+    2.975,
+    3.004
+   ],
+   "per_stream_decode_tps": [
+    23.2,
+    23.3
+   ],
+   "per_stream_completion": [
+    128,
+    128
+   ],
+   "per_stream_finish": [
+    "length",
+    "length"
+   ],
+   "per_stream_needle": [
+    false,
+    false
+   ],
+   "per_stream_cache_pct": [
+    null,
+    null
+   ],
+   "per_stream_prefill_tps": [
+    638.4,
+    638.5
+   ],
+   "aggregate_decode_tps": 46.5,
+   "median_stream_decode_tps": 23.2,
+   "scale_ratio": 2.0,
+   "needle_hits": 0,
+   "answers_head": [
+    "TheThe user asks: \"What is the question?\" Wait, no. The user",
+    "The question asks: \"What is the meaning of the word 'querenc"
+   ],
+   "errors": [],
+   "log_batch_lines": [
+    "2026-12-14 07:54:52.432  INFO  throughput | 5.0s | decode 19.0 tok/s (95 tok) | running 0 | batch 1.98 | host 1.1% (56.7 ms)",
+    "2026-12-14 07:54:57.432  INFO  throughput | 5.0s | prefill 763.4 tok/s (3,817 tok) | decode 19.0 tok/s (95 tok) | running 2 (decode-ready 2) | batch 1.98 | host 34.0% (1.7s)"
+   ]
+  },
+  {
+   "streams": 2,
+   "tier": "2k",
+   "run": 2,
+   "max_tokens": 128,
+   "wall_start": 1797206103.908004,
+   "wall_end": 1797206112.4712067,
+   "wall_s": 8.56,
+   "per_stream_http": [
+    200,
+    200
+   ],
+   "per_stream_ttft_s": [
+    2.927,
+    2.9
+   ],
+   "per_stream_decode_tps": [
+    22.7,
+    22.6
+   ],
+   "per_stream_completion": [
+    128,
+    128
+   ],
+   "per_stream_finish": [
+    "length",
+    "length"
+   ],
+   "per_stream_needle": [
+    false,
+    false
+   ],
+   "per_stream_cache_pct": [
+    null,
+    null
+   ],
+   "per_stream_prefill_tps": [
+    621.8,
+    596.5
+   ],
+   "aggregate_decode_tps": 45.3,
+   "median_stream_decode_tps": 22.6,
+   "scale_ratio": 2.0,
+   "needle_hits": 0,
+   "answers_head": [
+    "The question asks: \"What is the meaning of the word 'querenc",
+    "TheThe file system is case-insensitive (macOS default). So `"
+   ],
+   "errors": [],
+   "log_batch_lines": [
+    "2026-12-14 07:55:02.432  INFO  throughput | 5.0s | decode 31.8 tok/s (159 tok) | running 0 | batch 1.99 | host 2.3% (116 ms)",
+    "2026-12-14 07:55:07.432  INFO  throughput | 5.0s | prefill 710.0 tok/s (3,550 tok) | decode 5.0 tok/s (25 tok) | running 2 (decode-ready 2) | batch 1.92 | host 33.2% (1.7s)",
+    "2026-12-14 07:55:12.432  INFO  throughput | 5.0s | decode 45.2 tok/s (226 tok) | running 2 (decode-ready 2) | batch 2.00 | host 2.9% (144 ms)"
+   ]
+  }
+ ]
+}

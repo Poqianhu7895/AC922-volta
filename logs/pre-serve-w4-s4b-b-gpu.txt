@@ -1,0 +1,7 @@
+index, memory.used [MiB], utilization.gpu [%]
+0, 332 MiB, 0 %
+1, 1627 MiB, 0 %
+2, 12794 MiB, 21 %
+3, 11793 MiB, 21 %
+4, 11589 MiB, 20 %
+5, 13801 MiB, 38 %

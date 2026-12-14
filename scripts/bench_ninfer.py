@@ -129,15 +129,6 @@ def main():
         if st != 200:
             key = "***"
             print("[auth] file key rejected (%s); using scrubbed key '***'" % st, flush=True)
-        # the serve's --model-id is case-exact (404 on wrong case); take it
-        # from /v1/models with the working key instead of hardcoding.
-        try:
-            _r = requests.get("http://127.0.0.1:8080/v1/models",
-                              headers={"Authorization": f"Bearer {key}"}, timeout=10)
-            print("[model-id] GET %s body=%s" % (_r.status_code, _r.text[:120]), flush=True)
-            model = _r.json()["data"][0]["id"]
-        except Exception as e:
-            print("[model-id] fetch failed: %s: %s" % (type(e).__name__, e), flush=True)
     else:
         url = "http://127.0.0.1:8081/v1/chat/completions"
         key = None

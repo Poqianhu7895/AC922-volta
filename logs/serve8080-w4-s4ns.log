@@ -1,0 +1,40 @@
+2026-12-14 03:20:29.334  INFO  settings | command line: --api-key, --devices, --host, --kv-dtype, --max-context, --model-id, --port
+[2026-12-14 03:20:29.458] [warning] ninfer-serve: ECC is ENABLED on Tesla V100-SXM2-16GB: GDDR6X stores ECC checksums in VRAM, costing ~6.25% of capacity (23,028 vs 24,564 MiB on a 24 GB card) and ~12% of memory bandwidth (measured 803 vs 902 GB/s on an RTX 3090 Ti). KV capacity and prefill suffer accordingly. ECC is off by default on GeForce; if this is not a deliberate reliability choice, disable it with `nvidia-smi -e 0` and reboot.
+2026-12-14 03:20:29.458  INFO  starting engine
+[qwen4-35b-a3b] RAM: 205.0 of 341.4 GiB free; every expert fits in RAM (19.9 GiB pinned)
+[qwen4-35b-a3b] RAM ledger: available 205.00 GiB of 341.45 (commit 205.13); reserve 2.00; other pins 0.00; later pins 0.25; context cache 4.00; caches 0.07; staging 0.26; growth 1.00 -> experts 20.97 GiB of 20.97 needed (banks 19.92 + margin 1.00); every expert fits in RAM
+2026-12-14 03:20:30.534  INFO  loading weights | 23.0 GiB
+2026-12-14 03:20:38.277  INFO  weights ready | 23.0 GiB | 7.7s | 2.97 GiB/s
+[qwen4-35b-a3b] PCIe link to the GPU: 44.7 GB/s measured; prefill calls of up to 4096 tokens; decode promotion interval 2 tokens after warmup (0 disables)
+[qwen4-35b-a3b] expert cache: restored the 2289 most-used experts from the last session (4.9 GiB in 0.12 s)
+[qwen4-35b-a3b] expert cache: 4599 frames (9.86 GiB, 44.9% of the 10240 routed experts); KV 8192 tokens INT8, 142 MiB backed (grows to 142 MiB from the frames)
+[qwen4-35b-a3b] VRAM sizing: free 10608 of 15360 MiB; no display; to allocate 0; reserve 256 (2 graphs); headroom 256 (auto) -> expert frames 4599 (9.86 GiB)
+[qwen4-35b-a3b] context cache: 4.00 GiB pinned Host tier (5991 slabs of 700 KiB, ready in 0.4 s); a checkpoint is 62 MiB of state plus 0.68 MiB per 64 tokens of KV (a 32K-token one 412 MiB)
+[qwen4-35b-a3b] VRAM: 641 MiB in use before loading; model 3.03 GiB, KV 0.14 GiB (up to 0.14), workspace 0.51 GiB, expert cache 4599 experts (9.9 GiB); 488 MiB free after startup
+2026-12-14 03:20:39.162  INFO  engine ready | qwen4-35b-a3b-udq4xl | total 9.7s | weights 3.03 GiB | cuda sync spin
+2026-12-14 03:20:39.162  INFO  capacity | KV 8,192 tokens, int8, explicit | pages 128/128 | runtime 10.8 GiB | free 488.6 MiB
+2026-12-14 03:20:39.162  INFO  context | history on | 1 active + 1 extra device states | host 4.00 GiB
+[qwen4-35b-a3b] request: 23 prompt + 4 generated tokens; prefill 0.18 s, decode 0.06 s (46.31 tok/s); expert cache 4599 frames, 50.1% of 3326 routed experts hit, 86 promotions; decode 52.0% of 960 hit, 66 promotions; since start 50.1%; n-gram rows 416 (0 cached, 0 from RAM (0% of the blocks held), 392 block reads, 0.01 s; decode 48 block reads, 0.00 s); VRAM free 476 MiB
+2026-12-14 03:20:39.420  INFO  warmup complete | 259 ms
+2026-12-14 03:20:39.425  INFO  listening on http://0.0.0.0:8080 | model qwen4-35B-A3B-udq4xl | auth bearer
+2026-12-14 03:21:29.217  INFO  req#1 started | openai-chat stream | 1 message | max output 32 | thinking template default
+2026-12-14 03:21:29.425  INFO  throughput | 5.0s | prefill 5.4 tok/s (27 tok) | decode 0.4 tok/s (2 tok) | running 1 (decode-ready 1) | batch 1.00 | host 1.1% (55.3 ms)
+[qwen4-35b-a3b] context cache: captured 58 tokens in 1.8 ms; Host tier 0.06 of 4.00 GiB
+[qwen4-35b-a3b] request: 27 prompt + 32 generated tokens; prefill 0.17 s, decode 0.47 s (65.40 tok/s); expert cache 4599 frames, 67.9% of 12767 routed experts hit, 785 promotions; decode 72.3% of 9920 hit, 764 promotions; since start 64.2%; n-gram rows 928 (416 cached, 0 from RAM (0% of the blocks held), 512 block reads, 0.01 s; decode 408 block reads, 0.01 s); VRAM free 476 MiB
+2026-12-14 03:21:29.866  INFO  req#1 done | openai-chat | output limit | prompt 27 | output 32 | cache 0 (0.0%) | TTFT 169 ms | total 650 ms | prefill 161.1 tok/s | decode 65.4 tok/s
+2026-12-14 03:21:29.868  INFO  req#2 started | openai-chat stream | 1 message | max output 32 | thinking template default
+[qwen4-35b-a3b] context cache: captured 66 tokens in 0.4 ms; Host tier 0.12 of 4.00 GiB
+[qwen4-35b-a3b] request: 35 prompt + 32 generated tokens; prefill 0.16 s, decode 0.42 s (73.99 tok/s); expert cache 4599 frames, 77.1% of 13236 routed experts hit, 739 promotions; decode 82.2% of 9920 hit, 720 promotions; since start 70.0%; n-gram rows 1056 (576 cached, 0 from RAM (0% of the blocks held), 480 block reads, 0.01 s; decode 264 block reads, 0.01 s); VRAM free 476 MiB
+2026-12-14 03:21:30.456  INFO  req#2 done | openai-chat | output limit | prompt 35 | output 32 | cache 0 (0.0%) | TTFT 166 ms | total 589 ms | prefill 213.4 tok/s | decode 74.0 tok/s
+2026-12-14 03:21:34.425  INFO  throughput | 5.0s | prefill 7.0 tok/s (35 tok) | decode 12.0 tok/s (60 tok) | running 0 | batch 1.00 | host 2.2% (109 ms)
+2026-12-14 03:43:04.075  INFO  req#3 started | openai-chat stream | 1 message | max output 32 | thinking template default
+2026-12-14 03:43:04.425  INFO  throughput | 5.0s | prefill 5.4 tok/s (27 tok) | decode 3.8 tok/s (19 tok) | running 1 (decode-ready 1) | batch 1.00 | host 1.3% (65.7 ms)
+[qwen4-35b-a3b] context cache: captured 58 tokens in 0.5 ms; Host tier 0.18 of 4.00 GiB
+[qwen4-35b-a3b] request: 27 prompt + 32 generated tokens; prefill 0.13 s, decode 0.34 s (92.43 tok/s); expert cache 4599 frames, 91.3% of 12767 routed experts hit, 273 promotions; decode 96.1% of 9920 hit, 255 promotions; since start 76.5%; n-gram rows 928 (925 cached, 0 from RAM (0% of the blocks held), 3 block reads, 0.00 s; decode 3 block reads, 0.00 s); VRAM free 477 MiB
+2026-12-14 03:43:04.548  INFO  req#3 done | openai-chat | output limit | prompt 27 | output 32 | cache 0 (0.0%) | TTFT 135 ms | total 475 ms | prefill 201.9 tok/s | decode 92.4 tok/s
+2026-12-14 03:43:04.550  INFO  req#4 started | openai-chat stream | 1 message | max output 32 | thinking template default
+[qwen4-35b-a3b] context cache: captured 66 tokens in 0.4 ms; Host tier 0.25 of 4.00 GiB
+[qwen4-35b-a3b] request: 35 prompt + 32 generated tokens; prefill 0.14 s, decode 0.33 s (93.10 tok/s); expert cache 4599 frames, 91.4% of 13236 routed experts hit, 287 promotions; decode 95.9% of 9920 hit, 275 promotions; since start 80.0%; n-gram rows 1056 (1055 cached, 0 from RAM (0% of the blocks held), 1 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 477 MiB
+2026-12-14 03:43:05.022  INFO  req#4 done | openai-chat | output limit | prompt 35 | output 32 | cache 0 (0.0%) | TTFT 138 ms | total 473 ms | prefill 257.4 tok/s | decode 93.1 tok/s
+2026-12-14 03:43:09.425  INFO  throughput | 5.0s | prefill 7.0 tok/s (35 tok) | decode 8.6 tok/s (43 tok) | running 0 | batch 1.00 | host 1.5% (74.9 ms)
+2026-12-14 03:47:36.677  INFO  server stopped

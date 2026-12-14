@@ -1,0 +1,143 @@
+{
+ "server": "8080",
+ "streams": 1,
+ "tier": "8k",
+ "max_tokens": 128,
+ "ratio": 4.100966429298067,
+ "summaries": [
+  {
+   "streams": 1,
+   "tier": "8k",
+   "run": 0,
+   "max_tokens": 128,
+   "wall_start": 1797202296.6995924,
+   "wall_end": 1797202302.7965147,
+   "wall_s": 6.1,
+   "per_stream_http": [
+    200
+   ],
+   "per_stream_ttft_s": [
+    5.283
+   ],
+   "per_stream_decode_tps": [
+    157.3
+   ],
+   "per_stream_completion": [
+    128
+   ],
+   "per_stream_finish": [
+    "length"
+   ],
+   "per_stream_needle": [
+    false
+   ],
+   "per_stream_cache_pct": [
+    null
+   ],
+   "per_stream_prefill_tps": [
+    1428.7
+   ],
+   "aggregate_decode_tps": 157.3,
+   "median_stream_decode_tps": 157.3,
+   "scale_ratio": null,
+   "needle_hits": 0,
+   "answers_head": [
+    "TheTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheThe"
+   ],
+   "errors": [],
+   "log_batch_lines": [
+    "2026-12-14 06:51:38.718  INFO  throughput | 5.0s | prefill 786.4 tok/s (3,932 tok) | decode 0.2 tok/s (1 tok) | running 0 | batch 1.00 | host 35.9% (1.8s)"
+   ]
+  },
+  {
+   "streams": 1,
+   "tier": "8k",
+   "run": 1,
+   "max_tokens": 128,
+   "wall_start": 1797202305.8016877,
+   "wall_end": 1797202311.1203148,
+   "wall_s": 5.32,
+   "per_stream_http": [
+    200
+   ],
+   "per_stream_ttft_s": [
+    5.281
+   ],
+   "per_stream_decode_tps": [
+    53.5
+   ],
+   "per_stream_completion": [
+    2
+   ],
+   "per_stream_finish": [
+    "stop"
+   ],
+   "per_stream_needle": [
+    false
+   ],
+   "per_stream_cache_pct": [
+    null
+   ],
+   "per_stream_prefill_tps": [
+    1428.5
+   ],
+   "aggregate_decode_tps": 53.5,
+   "median_stream_decode_tps": 53.5,
+   "scale_ratio": null,
+   "needle_hits": 0,
+   "answers_head": [
+    "The"
+   ],
+   "errors": [],
+   "log_batch_lines": [
+    "2026-12-14 06:51:43.718  INFO  throughput | 5.0s | prefill 1.51k tok/s (7,548 tok) | decode 25.4 tok/s (127 tok) | running 0 | batch 1.00 | host 59.0% (2.9s)",
+    "2026-12-14 06:51:48.718  INFO  throughput | 5.0s | prefill 819.2 tok/s (4,096 tok) | running 1 (prefill 1) | host 31.9% (1.6s)"
+   ]
+  },
+  {
+   "streams": 1,
+   "tier": "8k",
+   "run": 2,
+   "max_tokens": 128,
+   "wall_start": 1797202314.1222374,
+   "wall_end": 1797202319.670304,
+   "wall_s": 5.55,
+   "per_stream_http": [
+    200
+   ],
+   "per_stream_ttft_s": [
+    5.51
+   ],
+   "per_stream_decode_tps": [
+    53.4
+   ],
+   "per_stream_completion": [
+    2
+   ],
+   "per_stream_finish": [
+    "stop"
+   ],
+   "per_stream_needle": [
+    false
+   ],
+   "per_stream_cache_pct": [
+    null
+   ],
+   "per_stream_prefill_tps": [
+    1398.1
+   ],
+   "aggregate_decode_tps": 53.4,
+   "median_stream_decode_tps": 53.4,
+   "scale_ratio": null,
+   "needle_hits": 0,
+   "answers_head": [
+    "The"
+   ],
+   "errors": [],
+   "log_batch_lines": [
+    "2026-12-14 06:51:53.718  INFO  throughput | 5.0s | prefill 689.6 tok/s (3,448 tok) | decode 0.2 tok/s (1 tok) | running 0 | batch 1.00 | host 25.0% (1.2s)",
+    "2026-12-14 06:51:58.718  INFO  throughput | 5.0s | prefill 819.2 tok/s (4,096 tok) | running 1 (prefill 1) | host 34.2% (1.7s)"
+   ]
+  }
+ ]
+}
