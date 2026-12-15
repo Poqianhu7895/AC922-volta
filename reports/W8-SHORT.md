@@ -38,4 +38,4 @@ dec 52.3/51.8 — ≥150 关 (183.7) 是半活假象 (坏图只录 copy+tail, ra
 
 - 常驻: :8080 label **w8fix-graph** (graphs ON, slots 1, 无 BAKE env), 二进制 md5 75421eaf…。
 - 台架复用: w8-bake-{patch,bench,build,run} + w8-b2-patch.py (AC922 volta/); env NINFER_DEBUG_BAKE=1。
-- 全录: NOTES §12 + artifacts/w8wrap/ (Dell repo + AC922); commit 9974b64 (push 待网复)。
+- 全录: NOTES §12 + artifacts/w8wrap/ (Dell repo + AC922); commit febbe15 (已推)。
