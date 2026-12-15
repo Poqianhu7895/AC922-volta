@@ -1,0 +1,7 @@
+# wave-8 binary md5 (12-15)
+resident knife #3  75421eaf69a6e3af197f6052074d88cc  build/apps/ninfer-serve
+B0 recompose       c18dce0a399820bfac9cf1a583e106ab  == v14slots1 (.bak-w8)
+B1 bench dump      3322c8b4* (prefix)
+knife v1 (FATAL)   e78fba5e72614264ee330d0ea45f57c9
+75421eaf69a6e3af197f6052074d88cc  /mnt/hp-ex900/volta/build/apps/ninfer-serve
+c18dce0a399820bfac9cf1a583e106ab  /mnt/hp-ex900/volta/build/apps/ninfer-serve.bak-w8

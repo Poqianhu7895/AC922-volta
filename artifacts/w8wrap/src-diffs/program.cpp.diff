@@ -1,0 +1,25 @@
+--- volta-revival-main/src/models/qwen4_exp/program/program.cpp.bak-w8b1	2026-12-15 10:51:43.640779639 +0800
++++ volta-revival-main/src/models/qwen4_exp/program/program.cpp	2026-12-15 12:30:02.732486128 +0800
+@@ -3095,6 +3095,9 @@
+                 ++L().speculative.fallback_steps;
+             }
+             const std::int32_t position = static_cast<std::int32_t>(L().state_tokens);
++            if ((::getenv("NINFER_DEBUG_BAKE") != nullptr)) { std::fprintf(stderr, "[bake] ROUND pos=%d fr=%llu br=%llu cap=%llu\n",
++                position, static_cast<unsigned long long>(G().front_runs),
++                static_cast<unsigned long long>(G().back_runs), [this]() -> unsigned long long { cudaStreamCaptureStatus st = cudaStreamCaptureStatusNone; unsigned long long id = 0; cudaStreamGetCaptureInfo(device_.stream, &st, &id); return st == cudaStreamCaptureStatusActive ? id : 0; }()); }
+             // The layers before the PLE layer run while the host reads the round's n-gram rows from
+             // the volume; the rest of the forward follows their upload (--ngram-flag-wait: in the
+             // same graph, behind the flag the host raises once the rows are in the pinned block).
+@@ -5829,8 +5832,12 @@
+             ops::cast_fp32_to_bf16(logits32_, logits16_, device_.stream);
+         };
+         if (part == Part::Front) {
++            if ((::getenv("NINFER_DEBUG_BAKE") != nullptr)) { std::fprintf(stderr, "[bake] RP F runs=%llu ready=%d cap=%llu\n",
++                static_cast<unsigned long long>(G().front_runs), static_cast<int>(G().front_exec.ready()), [this]() -> unsigned long long { cudaStreamCaptureStatus st = cudaStreamCaptureStatusNone; unsigned long long id = 0; cudaStreamGetCaptureInfo(device_.stream, &st, &id); return st == cudaStreamCaptureStatusActive ? id : 0; }()); }
+             replay(G().front_graph, G().front_exec, G().front_runs, body);
+         } else {
++            if ((::getenv("NINFER_DEBUG_BAKE") != nullptr)) { std::fprintf(stderr, "[bake] RP B runs=%llu ready=%d cap=%llu\n",
++                static_cast<unsigned long long>(G().back_runs), static_cast<int>(G().back_exec.ready()), [this]() -> unsigned long long { cudaStreamCaptureStatus st = cudaStreamCaptureStatusNone; unsigned long long id = 0; cudaStreamGetCaptureInfo(device_.stream, &st, &id); return st == cudaStreamCaptureStatusActive ? id : 0; }()); }
+             replay(G().back_graph, G().back_exec, G().back_runs, body);
+         }
+     }

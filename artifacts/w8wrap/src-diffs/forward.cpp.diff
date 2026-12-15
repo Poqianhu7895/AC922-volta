@@ -1,0 +1,227 @@
+--- volta-revival-main/src/models/qwen4_exp/execution/forward.cpp.bak-w8b1	2026-12-15 10:51:43.640779639 +0800
++++ volta-revival-main/src/models/qwen4_exp/execution/forward.cpp	2026-12-15 12:30:02.762485106 +0800
+@@ -1059,6 +1059,17 @@
+ }
+ } // namespace
+ 
++#include <cstdlib>
++namespace {
++bool bake_on() { static const int on = ::getenv("NINFER_DEBUG_BAKE") != nullptr; return on != 0; }
++unsigned long long bake_cap(cudaStream_t s) {
++    cudaStreamCaptureStatus st = cudaStreamCaptureStatusNone;
++    unsigned long long id = 0;
++    cudaStreamGetCaptureInfo(s, &st, &id);
++    return st == cudaStreamCaptureStatusActive ? id : 0;
++}
++} // namespace
++
+ void Forward::run_staged_front(const ForwardBatch& batch, const ForwardTap* tap) {
+     if (stage_split_ == 0 || stage_runtime_ == nullptr) {
+         throw std::invalid_argument("Qwen4Exp forward: run_staged_front needs set_stage() bound first");
+@@ -1068,6 +1079,20 @@
+     // The slot this handoff uses; run_staged_back rotates it once both halves are done, so the two
+     // graph halves bake the same slot at capture time.
+     const std::uint32_t slot = rt.next_slot;
++    if (bake_on()) {
++        const auto& kv0 = rows_->slot_kv[0];
++        std::fprintf(stderr, "[bake] F cap=%llu slot=%u next=%u T=%d | res=%p/%zu | r0 lay=%p n=%zu mvk=%u bt=%p k0=%p btL=%p | ids=%p pos=%p rope=%p brope=%p lc=%p pend=%d\n",
++                     bake_cap(entry), slot, rt.next_slot, batch.ids.ne[0],
++                     static_cast<const void*>(residual_.data), residual_.bytes(),
++                     static_cast<const void*>(kv0.layers.data()), kv0.layers.size(), kv0.max_visible_keys,
++                     static_cast<const void*>(kv0.block_table.data),
++                     static_cast<const void*>(kv0.layers.at(0).k_pages.data),
++                     static_cast<const void*>(kv0.layers.at(0).block_table.data),
++                     static_cast<const void*>(batch.ids.data), static_cast<const void*>(batch.positions.data),
++                     static_cast<const void*>(batch.rope_positions.data),
++                     static_cast<const void*>(batch.block_start_rope.data),
++                     static_cast<const void*>(batch.logit_columns.data), batch.positions_end);
++    }
+     // ---- rank 0: embedding + the front layers [0, split) ----
+     run_front(batch, static_cast<std::uint32_t>(stage_split_), tap);
+     {
+@@ -1076,6 +1101,10 @@
+     }
+     // ---- hand the residual to rank 1 ----
+     rt.forward.front().send(residual_.data, residual_.bytes(), slot, entry);
++    if (bake_on()) {
++        std::fprintf(stderr, "[bake] FSEND cap=%llu slot=%u bytes=%zu\n",
++                     bake_cap(entry), slot, static_cast<std::size_t>(residual_.bytes()));
++    }
+ }
+ 
+ void Forward::run_staged_back(const ForwardBatch& batch, Tensor& logits, const ForwardTap* tap) {
+@@ -1087,6 +1116,20 @@
+     const std::int32_t W     = dim(config_.residual_width());
+     qwen3_5::execution::StageRuntime& rt = *stage_runtime_;
+     const std::uint32_t slot             = rt.next_slot;
++    if (bake_on()) {
++        std::fprintf(stderr, "[bake] B cap=%llu slot=%u next=%u T=%d W=%d | res_in=%p/%zu | kv0 lay=%p n=%zu mvk=%u k0=%p btL=%p | kv1 lay=%p n=%zu mvk=%u k0=%p btL=%p | ids=%p pos=%p rope=%p lc=%p pend=%d\n",
++                     bake_cap(entry), slot, rt.next_slot, T, W,
++                     static_cast<const void*>(residual_.data), residual_.bytes(),
++                     static_cast<const void*>(kv_.layers.data()), kv_.layers.size(), kv_.max_visible_keys,
++                     static_cast<const void*>(kv_.layers.at(0).k_pages.data),
++                     static_cast<const void*>(kv_.layers.at(0).block_table.data),
++                     static_cast<const void*>(kv_r1_.layers.data()), kv_r1_.layers.size(), kv_r1_.max_visible_keys,
++                     static_cast<const void*>(kv_r1_.layers.at(0).k_pages.data),
++                     static_cast<const void*>(kv_r1_.layers.at(0).block_table.data),
++                     static_cast<const void*>(batch.ids.data), static_cast<const void*>(batch.positions.data),
++                     static_cast<const void*>(batch.rope_positions.data),
++                     static_cast<const void*>(batch.logit_columns.data), batch.positions_end);
++    }
+     {
+         static thread_local int dbg = 0;
+         if (dbg < 3) {
+@@ -1099,9 +1142,45 @@
+         }
+     }
+     Tensor home = residual_; // the residual on rank 0's arena (run_staged_front's output), the target
++    // [w8-knife] fork/join the rank-1 block into the round graph's capture. The back graph is
++    // captured on the rank-0 stream, but the rank-1 handoff below runs on the rank-1 stream alias
++    // with no fork edge, so replay re-ran only [B_RECV2 + tail] and read a stale ring every round
++    // (frozen residual -> frozen logits -> token loop). Record on the capture stream and wait on
++    // the rank-1 stream: inside a capture the wait pulls the rank-1 stream in transitively (the
++    // branch is recorded, not executed), in eager mode both events are redundant ordering.
++    static cudaEvent_t w8_ev_fork = nullptr;
++    static cudaEvent_t w8_ev_join = nullptr;
++    if (w8_ev_fork == nullptr) {
++        cudaError_t e1 = cudaEventCreateWithFlags(&w8_ev_fork, cudaEventDisableTiming);
++        std::fprintf(stderr, "[w8-knife] create fork=%d(%p) entry=%p r1s=%p\n",
++                     (int)e1, (void*)w8_ev_fork, (void*)entry, (void*)device_.stream_for_rank(1));
++        std::fflush(stderr);
++    }
++    {
++        cudaError_t w8r1 = cudaEventRecord(w8_ev_fork, entry);
++        if (w8r1 != cudaSuccess) {
++            std::fprintf(stderr, "[w8-knife] K1 record=%d\n", (int)w8r1);
++            std::fflush(stderr);
++        }
++    }
+     // ---- rank 1: the back layers [split, N) on the second card ----
+     {
+         ScopedDeviceRank dev_guard(device_, 1); // device 1 current, the stream aliases follow
++        // [w8-knife] join the fork: rank-1 stream waits on the record above. The join event is
++        // created HERE (device 1 current) because the rank-1 stream's context rejects a record
++        // of a device-0-context event (probe: cudaEventRecord -> 400 invalid resource handle).
++        if (w8_ev_join == nullptr) {
++            cudaError_t e2 = cudaEventCreateWithFlags(&w8_ev_join, cudaEventDisableTiming);
++            if (e2 != cudaSuccess) {
++                std::fprintf(stderr, "[w8-knife] join create=%d\n", (int)e2);
++                std::fflush(stderr);
++            }
++        }
++        cudaError_t w8r2 = cudaStreamWaitEvent(device_.stream, w8_ev_fork, 0);
++        if (w8r2 != cudaSuccess) {
++            std::fprintf(stderr, "[w8-knife] K2 wait=%d\n", (int)w8r2);
++            std::fflush(stderr);
++        }
+         // The wide-lease path swaps work_ to the lent arena (a single-rank span off the residency
+         // ring); the rank-1 workspace backing then lives on the static arena use_workspace parked
+         // as residual_work_. Activate rank 1 on whichever arena actually has the backing and take
+@@ -1128,6 +1207,10 @@
+         }
+         Tensor stage_x = (rank1_ws != nullptr ? rank1_ws : work_)->alloc(DType::BF16, {W, T});
+         rt.forward.front().recv(stage_x.data, stage_x.bytes(), slot, device_.stream);
++        if (bake_on()) {
++            std::fprintf(stderr, "[bake] B_RECV cap=%llu slot=%u sx=%p/%zu\n",
++                         bake_cap(device_.stream), slot, static_cast<const void*>(stage_x.data), stage_x.bytes());
++        }
+         {
+             static thread_local int n = 0;
+             diag_residual("back-in", stage_x, device_.stream, n);
+@@ -1163,6 +1246,14 @@
+             rows_->slot_kv[slot]    = kv_;
+             rows_->slot_state[slot] = state_;
+         }
++        if (bake_on()) {
++            const auto& pub = rows_->slot_kv[static_cast<std::size_t>(slot)];
++            std::fprintf(stderr, "[bake] B_PUB cap=%llu slot=%u ok=%d | pub lay=%p n=%zu mvk=%u k0=%p btL=%p\n",
++                         bake_cap(device_.stream), slot, static_cast<int>(rows_slot_ok),
++                         static_cast<const void*>(pub.layers.data()), pub.layers.size(), pub.max_visible_keys,
++                         static_cast<const void*>(pub.layers.at(0).k_pages.data),
++                         static_cast<const void*>(pub.layers.at(0).block_table.data));
++        }
+         layers(stage_split_, config_.num_hidden_layers, batch_r1, tap);
+         {
+             static thread_local int n = 0;
+@@ -1173,6 +1264,22 @@
+             rows_->slot_state[slot] = std::move(saved_slot_state);
+         }
+         rt.back->send(residual_.data, residual_.bytes(), slot, device_.stream);
++        if (bake_on()) {
++            std::fprintf(stderr, "[bake] B_SEND cap=%llu slot=%u bytes=%zu\n",
++                         bake_cap(device_.stream), slot, static_cast<std::size_t>(residual_.bytes()));
++        }
++        // [w8-knife] join record: after the rank-1 send, on the rank-1 stream (device 1 current).
++        cudaError_t w8r3 = cudaEventRecord(w8_ev_join, device_.stream);
++        if (w8r3 != cudaSuccess) {
++            std::fprintf(stderr, "[w8-knife] K3 record=%d\n", (int)w8r3);
++            std::fflush(stderr);
++        }
++    }
++    // [w8-knife] close the fork on the capture stream (cross-device wait: proven by K2).
++    cudaError_t w8r4 = cudaStreamWaitEvent(entry, w8_ev_join, 0);
++    if (w8r4 != cudaSuccess) {
++        std::fprintf(stderr, "[w8-knife] K4 wait=%d\n", (int)w8r4);
++        std::fflush(stderr);
+     }
+     // ---- back on rank 0: the views and the residual return, then the head ----
+     std::swap(state_, state_r1_);
+@@ -1180,6 +1287,10 @@
+     std::swap(experts_, experts_r1_);
+     residual_ = home;
+     rt.back->recv(residual_.data, residual_.bytes(), slot, entry);
++    if (bake_on()) {
++        std::fprintf(stderr, "[bake] B_RECV2 cap=%llu slot=%u res=%p/%zu\n",
++                     bake_cap(entry), slot, static_cast<const void*>(residual_.data), residual_.bytes());
++    }
+     {
+         static thread_local int n = 0;
+         diag_residual("final", residual_, entry, n);
+@@ -1188,6 +1299,11 @@
+     // cannot overwrite the other's and the next round's send and recv agree.
+     rt.next_slot = (slot + 1) % rt.forward.front().slots();
+     run_tail(batch, logits);
++    if (bake_on()) {
++        std::fprintf(stderr, "[bake] TAIL cap=%llu logits=%p/%zu res=%p/%zu\n",
++                     bake_cap(entry), static_cast<const void*>(logits.data), logits.bytes(),
++                     static_cast<const void*>(residual_.data), residual_.bytes());
++    }
+ }
+ 
+ void Forward::run_staged(const ForwardBatch& batch, Tensor& logits, const ForwardTap* tap) {
+@@ -1583,6 +1699,17 @@
+             ForwardKV& kv         = rows_->slot_kv[static_cast<std::size_t>(segment.slot)];
+             ForwardState& slot    = rows_->slot_state[static_cast<std::size_t>(segment.slot)];
+             const PagedKVLayerView& cache = kv.layers.at(index);
++        if (bake_on()) {
++            static thread_local int qn = 0;
++            if (qn++ < 4000) {
++                std::fprintf(stderr, "[bake] QSA cap=%llu idx=%u mvk=%u bt=%p k0=%p v0=%p btL=%p\n",
++                             bake_cap(s), index, kv.max_visible_keys,
++                             static_cast<const void*>(kv.block_table.data),
++                             static_cast<const void*>(cache.k_pages.data),
++                             static_cast<const void*>(cache.v_pages.data),
++                             static_cast<const void*>(cache.block_table.data));
++            }
++        }
+             const Tensor positions = batch.positions.slice(0, c0, w);
+             {
+                 static thread_local int dbg = 0;
+@@ -2049,6 +2176,17 @@
+         const auto slot               = static_cast<std::size_t>(batch.slots[static_cast<std::size_t>(b)]);
+         const ForwardKV& kv           = rows_->slot_kv[slot];
+         const PagedKVLayerView& cache = kv.layers.at(index);
++        if (bake_on()) {
++            static thread_local int qn = 0;
++            if (qn++ < 4000) {
++                std::fprintf(stderr, "[bake] QSA cap=%llu idx=%u mvk=%u bt=%p k0=%p v0=%p btL=%p\n",
++                             bake_cap(s), index, kv.max_visible_keys,
++                             static_cast<const void*>(kv.block_table.data),
++                             static_cast<const void*>(cache.k_pages.data),
++                             static_cast<const void*>(cache.v_pages.data),
++                             static_cast<const void*>(cache.block_table.data));
++            }
++        }
+         const Tensor position         = batch.positions.slice(0, b, 1);
+         const Tensor rope             = batch.row_rope.slice(1, b, 1).view({1, 3});
+         ops::kv_cache_append(kn.slice(2, b, 1), v.slice(2, b, 1), position, cache, s);

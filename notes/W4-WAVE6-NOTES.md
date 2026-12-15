@@ -467,3 +467,129 @@ W4_CTX=131072 ./serve-w4-launch.sh <label> --vram-headroom-mib 1024 --device-sta
 - 归档: artifacts/w7wrap/（AC922 暂存 → Dell /media/dxc/System1/ac922-volta/artifacts/w7wrap/）；
   repo: notes/（本文件）+ reports/W7-SHORT.md + logs/（w7 关键日志）→ 一次 push。
 - Release 资产不动（等用户门）。
+## §12 — wave-8 bakefix (12-15 下发, 当日完成)
+
+**目标**: graphs ON + needle30@2K 30/30 + thethe 0 + dec ≥150 同一二进制。
+**裁决**: **B4 = graphs-ON 常驻 (label w8fix-graph, pid 509929)** — 内容三关全过 +
+c2/c4 全中; dec 52.3/51.8 的 ≥150 关 = 半活基线批判 (§12.5)。
+
+### 12.1 Phase A — fg 买断测 (fail)
+
+- fg = `--ngram-flag-wait`。pid 链: 163217 (w7wrap2-ng) → kill → 337637 (w8fg#1
+  attempt1 **FATAL: 270 MiB sysmem fallback** — PORT-FREE ≠ VRAM-FREE) → 341888 (VRAM 闸重试)。
+- probe: TheTheThe ×21/32/21、391→'1111…'。needle30@2K: **0/30、×85/run、dec 184.8** (wall 181.6)。
+- 裁决: 速度过 (184.8 ≥150) 但内容坏 ⇒ fg 不过 (旗标绕道只买速度, 图仍半活)。
+- 日志: logs/w8fg-{probe,needle2k}.log + w8fg-needle2k-results.json + w8fg-attempt1-sysmem-fatal.log。
+
+### 12.2 B0 — 退 ① hoist → composed body 基线 (复现)
+
+- 反贴 w7wrap/src-diffs 四份 → `ninja -C build ninfer-serve` (裸 ninja 会炸
+  ninfer-multi-gpu-probe 的 g++ 8.5 `<span>`)。
+- 重编 md5 **c18dce0a399820bfac9cf1a583e106ab == v14slots1** (逐位同) ✓。
+- needle10: 0/10、×85、dec 182.1 ⇒ 坏签名复现 ⇒ 基线成立。
+- 存档: build/apps/ninfer-serve.bak-w8 = c18dce0a…。
+
+### 12.3 B1 — bake diff 台架 (NINFER_DEBUG_BAKE=1, 本波交付物)
+
+- 四脚本 (AC922 volta/ + scratch): **w8-bake-patch.py** (13 锚点 dump: rows_ slot 指针/
+  slot 常量/batch.slots/lanes/rope/pend/positions_end/QSA 读值) / **w8-bake-bench.py**
+  (3 prompt × max_tokens=24, key 只打印 len+sha8) / **w8-bake-build.sh** (.bak-w8b1
+  幂等还原 → bench patch → ninja | tail -8 → md5) / **w8-bake-run.sh** (ss 单点 kill →
+  90×2s 端口闸 → 30×2s VRAM 闸 → setsid 起服 → bench → 归档)。
+- bench 二进制 md5 前缀 3322c8b4; bench 3 请求全 TheTheThe ×24 ⇒ 病在台架复现 ✓。
+- **判语⑫ capture 轮铁证** (logs/w8bake-g-full.log):
+  eager 轮 `B_RECV cap=0 | back-in 2.4375 | back-out 13.56 | B_SEND cap=0 | B_RECV2 cap=4 | TAIL cap=4`;
+  capture 轮 `F cap=1 | B cap=4 | B_RECV cap=0 | B_SEND cap=0` + `[stage-recv] skip wait cap=4 last=0`
+  ⇒ **back graph 只录到 [无 wait 的 B_RECV2 copy + tail]**。
+- **根因 (判语⑩)**: rank-1 块 (B_RECV..B_SEND, 层 20-39) 在 ScopedDeviceRank 流别名内跑,
+  capture stream 无 fork 边 ⇒ 永不入图; replay 每轮只 exec.launch() 图 ⇒ ring 冻结 ⇒
+  TheTheThe ×85。ng 腿健康因每轮真跑 rank-1 块。
+- bake 标量全对 (pend 恒 0、设备指针全稳、rope 固定 io 偏移) ⇒ 病 = **link-op 入图边界**,
+  非烘焙值 (B1 原始立意「坏烘焙值」被推翻, 台架改判 link 边界)。
+- 判语⑪ 刀可行性五点全通 (link1 同流两次 exec.launch 保序 / link2 同 capture 记真 wait /
+  ring 握手 / 无 KV 双写 / ng 冗余无害); 判语⑬ diag_residual 按传入流查 capturing ⇒ capture-safe。
+
+### 12.4 B2 — 刀: rank-1 块 fork/join 进 back graph
+
+- **刀 v1** (w8-b2-patch.py, 三锚点全 count==1: ScopedDeviceRank 行 / rank-1 注释 /
+  rank-0 注释@1236): capture stream record fork → rank-1 块首 wait; B_SEND 后 record join →
+  B_RECV2 前 wait。build 16/16 锚点绿, md5 **e78fba5e72614264ee330d0ea45f57c9**。
+- **FATAL #1**: `hyper_connection norm: invalid resource handle` + `FATAL warmup failed | 157 ms`
+  (确定性)。诊断链: TAIL dump 缺失 (死在 run_tail) → stage_link recv 全 CHECK ⇒ 非产生点 →
+  hyper_connection.cu:36 check helper, **check_launch 吃 cudaGetLastError() 陈旧槽** ⇒ instrument。
+- **刀 v1+instrument (K1-K4 错误码)**: `create fork=0 join=0` 好; **K1 record=0 ✓ K2 wait=0 ✓
+  K3 record=400 (invalidResourceHandle) ✗ K4 wait=0 ✓** (logs/w8bake-w8fix-g-FAIL1.log 铁证)
+  ⇒ **device-0 context 创建的 event 在 rank-1 (device 1) stream 上 record = 400;
+  跨 device *wait* 两方向都合法**。400 未清槽 → 被 norm op 的 check_launch 拾走 → FATAL。
+- **刀 #3 (v2 真修)**: join 事件改 **guard 内创建** (device 1 current) + B_SEND 后
+  **guard 内 record** (device_.stream = rank-1 流别名); 只有 K4 wait 留 guard 外 (entry)。
+- **v2 实测** (12:30:50, pid 464699, BAKE env): 零 K-错误行、warmup complete 272 ms、
+  **capture 轮 B_RECV cap=4 + B_SEND cap=4 + B_RECV2 cap=4 + TAIL cap=4** ⇒ rank-1 块全入图 ✓。
+- probe 4/4 干净 (391 stop, thethe 0) + needle30@2K **30/30、thethe 0** ⇒ 内容病愈。
+
+### 12.5 B3 — gauntlet
+
+| 关 | 结果 |
+|---|---|
+| ① needle30@2K ×30 | **30/30, thethe 0**, dec 52.3, ttft ~1.6 s |
+| ② needle30@30K ×30 | **30/30, thethe 0**, dec 51.8, ttft 19.6 s (prompt_tokens_med 29564) |
+| ③ probe 4 问 | **4/4** (391 finish=stop, thethe 0 ×4) |
+| ④ dec ≥150 | **52.3 / 51.8 — 基线批判** (下) |
+| ⑤ c2/c4 | c2: 10/10+10/10 @ 52.5/52.2; c4: **40/40 thethe 0** @ 52.1-52.4; 每流无落 |
+
+- **④ 基线批判**: 183.7/184.8 = **半活速度** (坏图只有 copy+tail, rank-1 20 层被整个跳过);
+  正确 graph-on = 全活 ≈ eager 50.8 − launch 开销。证据: RP F/B runs=1652 ready=1 (replay
+  每轮真发, body dump 仅首轮 264 行) + host 0.1% (2.89 ms/5s) ⇒ GPU-bound, 图无额外税。
+  **52.3 > ng 50.8 ⇒ 修复图严格优于 ng 保底** — B4 据此裁决常驻 graphs-ON。
+- **⑤ 序列化发现**: server log 窗口 `waiting 2-3 | batch 1.00` 全窗口无 batch>1 ⇒
+  **引擎串行** (prefill-lease 准入, decode 从不 >1 批) ⇒ 每流 52 = 切片速度, sum 208 是纸面数,
+  真聚合 ≈ 52。needle 40/40 全中 = 并发下内容正确性 (刀的真考验) ✓。
+- **c2/c4 台架坑 (calib 竞态)**: 同发起流 → 败者 calib 响应缺 usage/timings → prompt_tokens
+  兜底 6 → ratio 2687.5 chars/tok → chars=2104×2687.5=5.65M > corpus 1.13M → clamp off=0 →
+  整库 prompt ≈262K tok > 131072 → `rejected during prepare | HTTP 400 | context length exceeded`。
+  首跑败者全被 prepare 秒拒 ⇒ server 只见 batch=1, 并发根本没被行使。
+  **修 = 12 s 错峰起流** (calib 各自独跑)。c2 重跑 s1 calib 再 flake 一次 (空闲后首请求),
+  三跑 ratio 4.182 恢复 ⇒ flake 偶发非必现; 判据 = calib ratio ~4 而非 ~2687。
+
+### 12.6 B4 — 常驻裁决
+
+- **过 ⇒ graphs-ON 常驻**: 二进制 build/apps/ninfer-serve md5
+  **75421eaf69a6e3af197f6052074d88cc** (knife #3 + bench patch 共存, [bake]/[w8-knife] 打印均 env 门控)。
+- 常驻: label **w8fix-graph**, pid **509929**, 起 13:27:50, warmup complete **254 ms**,
+  listening **13:28:02.037**。启动行:
+  `W4_CTX=131072 setsid nohup bash ./serve-w4-launch.sh w8fix-graph --vram-headroom-mib 1024 --device-state-slots 1`
+  (graphs ON: 无 --no-cuda-graph、无 --ngram-flag-wait、无 NINFER_DEBUG_BAKE)。
+- 常驻复验: probe 4/4 (391 stop) + needle10 **10/10、thethe 0、dec 52.6** (logs/w8fix-graph-{probe,needle10}.log)。
+- banner: p2p-probe ranks=2 peer_access=1 matrix=1111; expert cache 恢复 2313 + 4627 frames
+  (9.92 GiB, 45.2%); KV 131072 INT8 382 MiB; 1255 MiB free after startup; ECC on (GDDR6X 税)。
+
+### 12.7 坑录 (wave-8 新增)
+
+1. **半活速度假象**: 坏图 183.7 ≈ 半工作量速度; 正确 graph-on 上限 ≈ eager − launch ≈ 52-60。
+   以后定 dec 门槛先问「图里到底录了什么」。
+2. **calib flake**: 空闲后首请求 usage 缺失 → ratio 兜底 6 → 整库 prompt → 400; 并发台架
+   错峰 12 s + 验 calib ratio。
+3. **bench 竞态**: run 脚本 FATAL-break 轮询会匹配 launcher 截断前的旧日志尾 (假 FATAL) ⇒
+   轮询 listening 行, 或先清日志。
+4. **背景作业判读纪律**: relaunch 脚本 scp 后漏跑, 推理层把想象输出当实收 (pid/warmup 行) —
+   probe 实查揭穿 (/proc/pid 无 + serve log 无) ⇒ **背景作业完成后必须读回真实输出再下结论**。
+5. `find -name forward.cpp | head -1` 命中 dsv4 树 (非 qwen4_exp) ⇒ 用显式路径。
+6. 跨 device event: **record 需同 device context** (或 guard 内创建); wait 两方向合法。
+7. check_launch 类错误名 (hyper_connection norm) 可能是陈旧槽 — 先 instrument 错误码再猜。
+
+### 12.8 pid 链 (wave-8 全)
+
+163217 (w7wrap2-ng) → 337637 (w8fg#1 FATAL sysmem) → 341888 (w8fg) → w8b0 → w8bake-g →
+w8fix-g#1 (e78fba5e FATAL) → w8fix-g#2 (instrument FATAL, K3=400) → 464699 (w8fix-g#3 刀 v2,
+BAKE env) → **509929 (w8fix-graph 常驻)**。
+
+### 12.9 工件索引
+
+- logs/: w8fg-*、w8b0-*、w8bake-{bench-g,build-bake,g-full,w8fix-g-full,w8fix-g-FAIL1}、
+  w8fix-{bench,bench2,needle2k,needle30k,graph-probe,graph-needle10}、w8fix-c2/{s1,s2}、
+  w8fix-c4/{s1..s4}、serve8080-w4-w8fix-g.log (刀轮全录)、serve8080-w4-w8fix-graph.log (常驻)。
+- artifacts/w8wrap/: src-diffs/{forward.cpp 227 行, forward.h 48 行 (.bak-w8 基), program.cpp 25 行}。
+- 脚本: w8-phaseA{,-retry}.sh、w8-b0{,-restore,-b0b}-build*.sh、w8-bake-{patch,bench,build,run}、
+  w8-b2-patch.py (刀 v2)、w8-b4-relaunch.sh。
+- 二进制存档链: ninfer-serve.bak-w8 (c18dce0a) / v14slots1 (c18dce0a) / v13g (bfa91bce) / w7b4 (58a37f13)。
+- md5 汇总: 常驻刀二进制 75421eaf…、B0 重编 c18dce0a…、B1 bench 3322c8b4…、刀 v1 e78fba5e…。

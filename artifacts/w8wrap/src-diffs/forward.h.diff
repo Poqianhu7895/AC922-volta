@@ -1,0 +1,48 @@
+--- volta-revival-main/src/models/qwen4_exp/execution/forward.h.bak-w8	2026-12-15 09:48:09.380896009 +0800
++++ volta-revival-main/src/models/qwen4_exp/execution/forward.h	2026-12-15 09:48:09.390895668 +0800
+@@ -563,26 +563,6 @@
+     // the two halves as separate graphs; run_staged() is the pair in one call for the eager paths.
+     void run_staged_front(const ForwardBatch& batch, const ForwardTap* tap = nullptr);
+     void run_staged_back(const ForwardBatch& batch, Tensor& logits, const ForwardTap* tap = nullptr);
+-    // W7 graphfix: the ring's two graph halves with the residual handoff moved onto the launch
+-    // stream. run_staged_front_compute is rank 0's front plus the handoff out (send_payload /
+-    // recv_payload: memcpy nodes, legal inside a capture, ordered on the stream that launches the
+-    // graph). run_staged_back_compute forks rank 1 into the capture with explicit events -- the
+-    // StageLink fences cannot pull it in, because a receiver skips the wait when the slot's last
+-    // `filled` record happened in a different capture, and that skip is exactly what stops rank 1's
+-    // stream from joining -- runs rank 1's layers, joins back, and hands the residual home. The
+-    // decode and verify graphs capture these two; the composed pair above stays for the eager paths.
+-    void run_staged_front_compute(const ForwardBatch& batch, const ForwardTap* tap = nullptr);
+-    void run_staged_back_compute(const ForwardBatch& batch, Tensor& logits, const ForwardTap* tap = nullptr);
+-
+-    // W7 debug probe: D2H-reads the head of the residual (16 bf16) and prints mean/absmax/first-
+-    // four. Called after each graph launch and after the eager round: garbage here localizes the
+-    // corruption to the leg that just ran, a clean value pushes it downstream. Host code -- the
+-    // copy and its sync run outside any capture, in replay()'s wake.
+-    void w7_residual_probe(const char* tag) noexcept;
+-    // W7 debug: the same D2H probe aimed at the staged handoff buffer (stage_x -- the rank-1 landing:
+-    // the front's recv fills it, the back's rank-1 layers consume/produce it). front-A2 vs back-A2
+-    // splits "front handoff" from "rank-1 layers".
+-    void w7_probe_staged(const char* tag) noexcept;
+     [[nodiscard]] std::int32_t stage_split() const noexcept { return stage_split_; }
+     // run_back's head half on its own: the residual_out copy, the drafter's cells, the final mixer,
+     // the gather and the projection. run_staged() calls it after the ring hands the residual back.
+@@ -829,18 +809,6 @@
+     ForwardKV kv_r1_;
+     ForwardExperts experts_r1_;
+     qwen3_5::execution::StageRuntime* stage_runtime_ = nullptr;
+-    // W7 graphfix: the compute-variant handoff's pinned slot and rank-1 landing, and the fork/join
+-    // events that pull rank 1's stream into a capture. The events are created on first use and live
+-    // as long as the process.
+-    struct StagedCompute {
+-        bool valid = false;
+-        std::uint32_t slot = 0;
+-        std::size_t bytes = 0;
+-        Tensor stage_x;
+-    };
+-    StagedCompute staged_;
+-    cudaEvent_t stage_fork_ = nullptr;
+-    cudaEvent_t stage_join_ = nullptr;
+ };
+ 
+ // The QSA indexer geometry of the configuration.

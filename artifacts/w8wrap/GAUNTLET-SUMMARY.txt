@@ -1,0 +1,10 @@
+# gauntlet summaries (12-15)
+[SUMMARY] {"tier": "2k", "runs": 30, "needle_hits": 30, "runs_with_theethe": 0, "decode_tps_med": 52.3, "prefill_tps_med": 82.2, "ttft_s_med": 0.1, "prompt_tokens_med": 6.0}
+[SUMMARY] {"tier": "30k", "runs": 30, "needle_hits": 30, "runs_with_theethe": 0, "decode_tps_med": 51.8, "prefill_tps_med": 1500.0, "ttft_s_med": 19.6, "prompt_tokens_med": 29564.0}
+[SUMMARY] {"tier": "2k", "runs": 10, "needle_hits": 10, "runs_with_theethe": 0, "decode_tps_med": 52.5, "prefill_tps_med": 1028.8, "ttft_s_med": 1.9, "prompt_tokens_med": 2022.5}
+[SUMMARY] {"tier": "2k", "runs": 10, "needle_hits": 10, "runs_with_theethe": 0, "decode_tps_med": 52.2, "prefill_tps_med": 1125.1, "ttft_s_med": 1.9, "prompt_tokens_med": 2131.0}
+[SUMMARY] {"tier": "2k", "runs": 10, "needle_hits": 10, "runs_with_theethe": 0, "decode_tps_med": 52.2, "prefill_tps_med": 688.0, "ttft_s_med": 3.3, "prompt_tokens_med": 2067.5}
+[SUMMARY] {"tier": "2k", "runs": 10, "needle_hits": 10, "runs_with_theethe": 0, "decode_tps_med": 52.1, "prefill_tps_med": 444.5, "ttft_s_med": 4.9, "prompt_tokens_med": 2198.5}
+[SUMMARY] {"tier": "2k", "runs": 10, "needle_hits": 10, "runs_with_theethe": 0, "decode_tps_med": 52.1, "prefill_tps_med": 380.1, "ttft_s_med": 5.8, "prompt_tokens_med": 2210.5}
+[SUMMARY] {"tier": "2k", "runs": 10, "needle_hits": 10, "runs_with_theethe": 0, "decode_tps_med": 52.1, "prefill_tps_med": 462.4, "ttft_s_med": 4.8, "prompt_tokens_med": 2168.0}
+[SUMMARY] {"tier": "2k", "runs": 10, "needle_hits": 10, "runs_with_theethe": 0, "decode_tps_med": 52.6, "prefill_tps_med": 1241.5, "ttft_s_med": 1.7, "prompt_tokens_med": 2140.0}
